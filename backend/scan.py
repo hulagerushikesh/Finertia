@@ -48,7 +48,9 @@ def scan_one(req, ticker: str, df: pd.DataFrame) -> dict:
                         engine_out["position"])
     hold_daily = benchmark.pct_change().fillna(0)
     hold_total = float(benchmark.iloc[-1] / benchmark.iloc[0] - 1)
-    test = sharpe_difference_test(net, hold_daily, resamples=1, seed=0)
+    # bootstrap=False: no resample is drawn at all. A single throwaway path
+    # (the old resamples=1) was still three quarters of each stock's time.
+    test = sharpe_difference_test(net, hold_daily, bootstrap=False)
 
     row = {"ticker": ticker, "status": "ok", "bars": int(len(close))}
     row.update({k: m[k] for k in KEEP})

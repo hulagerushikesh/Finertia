@@ -291,6 +291,7 @@ def sharpe_difference_test(
     benchmark_return: pd.Series,
     resamples: int = DEFAULT_RESAMPLES,
     seed: int | None = None,
+    bootstrap: bool = True,
 ) -> dict:
     """Ledoit-Wolf test of SR(strategy) − SR(benchmark) on paired daily returns.
 
@@ -299,6 +300,11 @@ def sharpe_difference_test(
     ratios, their difference, the HAC standard error, the normal p-value and
     the studentised-bootstrap p-value (the headline), or
     `{"computable": False, "reason": ...}` when the sample cannot support it.
+
+    `bootstrap=False` stops after the HAC (normal) p-value and returns only the
+    fields that need no resampling. The index scan runs this on hundreds of
+    stocks and reads only the normal p-value; drawing even one resample path
+    was three quarters of each stock's time.
     """
     if len(strategy_return) != len(benchmark_return):
         raise ValueError("the two return series must cover the same bars")
@@ -366,6 +372,19 @@ def sharpe_difference_test(
 
     statistic = difference / std_error
     p_normal = _normal_two_sided(statistic)
+
+    if not bootstrap:
+        return {
+            "computable": True,
+            "bars": int(n),
+            "strategy_sharpe": round(sr_a, 4),
+            "benchmark_sharpe": round(sr_b, 4),
+            "difference": round(difference, 4),
+            "standard_error": round(std_error, 4),
+            "statistic": round(statistic, 4),
+            "p_value_normal": round(p_normal, 4),
+            "hac_lags": int(lags),
+        }
 
     # Studentised bootstrap. Each resample draws ONE index path and applies it
     # to both series, preserving the bar-by-bar pairing, then recomputes both
