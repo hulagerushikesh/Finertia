@@ -136,7 +136,7 @@ describe("ScanPage — the S&P 500", () => {
     await userEvent.click(screen.getByRole("button", { name: "S&P 500" }));
     await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
     expect(api.runScan).toHaveBeenCalledWith(expect.anything(), "sp500");
-    expect(screen.getByRole("status")).toHaveTextContent("up to a minute");
+    expect(screen.getByRole("status")).toHaveTextContent("up to half a minute");
     finish(RESULT);
     expect(await screen.findByText(/Beat holding the stock on 1 of 3/)).toBeInTheDocument();
   });

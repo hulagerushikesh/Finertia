@@ -163,3 +163,44 @@ expected by chance; 4 skipped (listed too recently for the range).
 
 Reads budget: a first S&P 500 scan costs ~5,000 of the 50,000 free reads a
 day; repeats on the same instance cost none.
+
+### Close bundles and a lighter scan (28 Nov)
+
+Production logs put a first S&P 500 scan at 37 s: 15 s reading prices and
+16 s of engine. Both halves were waste rather than work.
+
+- **Engine.** Each stock drew one bootstrap resample the scan never read
+  (it reports the HAC p-value). That was three quarters of each stock's
+  time; `sharpe_difference_test(..., bootstrap=False)` now skips it and
+  returns the same HAC figures (tested equal to the full test's).
+- **Prices.** The read was CPU, not network: ~5,500 year documents and
+  ~2.7 million list values for the client library to decode. Every write
+  of a ticker's year documents now also writes `price_bundles/<TICKER>` in
+  the same commit: the closes and dates of that write as two byte strings,
+  plus its batch, provider and the years it covers. A write that is not one
+  batch deletes the bundle. So a bundle only ever claims the years whose
+  documents hold exactly its closes, and the year documents' rule (two
+  downloads never meet) holds unchanged. The scan uses a bundle only when
+  it covers every year asked for and comes from the current provider, and
+  reads the year documents for everything else.
+
+Staging, momentum 2016–2026, 499 of 503 stocks run, the same counts before
+and after:
+
+| | Before | After |
+|---|---|---|
+| First S&P 500 scan, server time | 30.9 s | 4.2 s (0.6 s prices, 2.7 s engine) |
+| Repeat on the same instance | 13.1 s | 2.8 s |
+| Firestore reads, first scan | ~5,500 | ~500 |
+
+Bundles appear as the nightly job rewrites each ticker, so production gets
+them on the first nightly run after the deploy; until then the scan reads
+the year documents as before, with only the engine saving. The nightly job
+writes one more document per ticker (~620 a day, inside the free 20,000).
+No Firestore rule change: `price_bundles` matches no rule, so clients are
+denied by default, and the API reads it through the Admin SDK.
+
+Not done, and now not needed for this size: a background worker with
+progress for scans. At ~4 s for the largest index the request finishes
+well inside any timeout; revisit only if scans grow (more indexes, or
+validation per stock).
