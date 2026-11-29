@@ -54,9 +54,12 @@ No errors in any scenario.
 - **gzip level 9 → 6** (`main.py`). On a 10-year response this cuts the time
   from 25 ms to 6 ms, for 74 KB on the wire instead of 68 KB. Single-request
   p50 went from 0.34 s to 0.30 s.
-- **Tried and dropped:** a vectorised bootstrap index generator. It produced
-  identical indices, but it was no faster, because generating the random
-  numbers is the real cost.
+- **Tried and dropped (27 Nov), then done differently (29 Nov):** a
+  vectorised bootstrap index generator. The first attempt was no faster; the
+  one now shipped (last block start by a running maximum, one gather) saves
+  ~40 ms of a backtest on the laptop, from the same draws, tested equal to
+  the recursion. Generating the random numbers themselves (~5 ms per 250
+  resamples) is the floor.
 
 ## Result cache (added 27 Nov, `backend/result_cache.py`)
 
@@ -125,3 +128,32 @@ per-address limits were lifted for the test and put back after.
 
 Found on the way: staging read user profiles from production's database
 (fixed in the same PR, reads only).
+
+## Same numbers, less CPU per new backtest (29 Nov)
+
+Two changes that leave every number and every byte of the response as it was
+(both tested for exact equality):
+
+- **Bootstrap indices built for every bar at once** from the same random
+  draws, in place of a loop over 2,500 bars. Used by the confidence
+  intervals, the Sharpe-difference test and the whole-grid test in validation.
+- **JSON render**: `json.dumps` takes the plain body directly and calls
+  `jsonable_encoder` only for what it cannot encode, in place of walking all
+  ~250,000 values through it first.
+
+| Ten-year AAPL momentum backtest, new set-up each time | Before | After |
+|---|---|---|
+| Laptop, compute and render (median of 7) | 284 ms | 215 ms |
+| Staging, 1 vCPU, server time (median of 16, one at a time) | 893 ms | 744 ms |
+
+About 17% on Cloud Run. What is left is the two resampling blocks (1,000
+resamples each for the intervals and the Sharpe test: ~90 and ~80 ms of the
+laptop's 215) and the random numbers they need; neither can get much cheaper
+without changing the numbers.
+
+**Against the 20 a second gate:** one vCPU now does about 1.3 new backtests a
+second; two instances about 2.7. Twenty a second of new set-ups needs either
+far more CPU (a spending decision) or less work per request, which changes
+what the page shows (fewer resamples, or intervals computed only when opened;
+both the author's decision). Repeats are already served from the result
+cache at 13 a second on one instance.
