@@ -67,7 +67,7 @@ test("the workspace keeps its run across a trip to History", async ({ page }) =>
   await register(page, freshEmail("keep"));
   await runBacktest(page);
   let backtests = 0;
-  page.on("request", (r) => r.url().includes("/api/backtest") && r.method() === "POST" && backtests++);
+  page.on("request", (r) => r.url().includes("/api/v1/backtest") && r.method() === "POST" && backtests++);
 
   await page.getByRole("link", { name: "History" }).first().click();
   await expect(page.getByRole("heading", { name: "History" })).toBeVisible();

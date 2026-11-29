@@ -1,0 +1,3 @@
+# Breaking API changes accepted on purpose (see api_contract.py).
+# One line per change, exactly as `python -m api_contract compat` prints it
+# after "BREAKING: ". Empty this file once the change is on main.

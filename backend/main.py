@@ -40,7 +40,10 @@ log.info(
     },
 )
 
-app = FastAPI(title="Finertia API", version="1.0.0")
+# Operation ids are the handler's own name (run_backtest, get_history), not
+# FastAPI's default path-and-method string, so the generated front-end client
+# (api_contract.py) gets readable names that do not change when a path does.
+app = FastAPI(title="Finertia API", version="1.0.0", generate_unique_id_function=lambda route: route.name)
 
 app.add_middleware(
     CORSMiddleware,

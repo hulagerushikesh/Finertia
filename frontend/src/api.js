@@ -1,4 +1,31 @@
 import { auth } from "./firebase";
+// Every call goes through the client generated from the API's own schema
+// (api.gen.js, see backend/api_contract.py). A route renamed or removed on the
+// server drops its export there, and this file then fails to build. Named
+// imports, not `import * as`: only a missing named import stops the build.
+// Each is aliased `gen…` because several share a name with the export here.
+import {
+  adminPatchUser as genAdminPatchUser,
+  adminRuns as genAdminRuns,
+  adminStats as genAdminStats,
+  adminUsers as genAdminUsers,
+  compareRuns as genCompareRuns,
+  deleteMyAccount as genDeleteMyAccount,
+  deleteRule as genDeleteRule,
+  exportMyData as genExportMyData,
+  getHistory as genGetHistory,
+  getRun as genGetRun,
+  listPlans as genListPlans,
+  listRules as genListRules,
+  myUsage as genMyUsage,
+  runBacktest as genRunBacktest,
+  runPortfolio as genRunPortfolio,
+  runScan as genRunScan,
+  saveRule as genSaveRule,
+  updateRule as genUpdateRule,
+  validatePortfolio as genValidatePortfolio,
+  validateStrategy as genValidateStrategy,
+} from "./api.gen";
 
 // The production site always calls its own origin, which vercel.json rewrites
 // to the production API — whatever the build was given. On 28 Nov a value
@@ -80,60 +107,48 @@ async function apiFetch(path, options = {}) {
   return data;
 }
 
-export const runBacktest = (params) =>
-  apiFetch("/api/backtest", { method: "POST", body: JSON.stringify(params) });
+/** The generated client's transport: method, URL (path and query), JSON body. */
+const send = (method, url, body) =>
+  apiFetch(url, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 
-export const validateStrategy = (params) =>
-  apiFetch("/api/validate", { method: "POST", body: JSON.stringify(params) });
+export const runBacktest = (params) => genRunBacktest(send, { body: params });
 
-export const getPlans = () => apiFetch("/api/plans");
+export const validateStrategy = (params) => genValidateStrategy(send, { body: params });
 
-export const getUsage = () => apiFetch("/api/me/usage");
+export const getPlans = () => genListPlans(send);
 
-export const exportMyData = () => apiFetch("/api/me/export");
+export const getUsage = () => genMyUsage(send);
+
+export const exportMyData = () => genExportMyData(send);
 
 // The server deletes only when `confirm` is the account's own email address.
-export const deleteMyAccount = (confirm) =>
-  apiFetch("/api/me", { method: "DELETE", body: JSON.stringify({ confirm }) });
+export const deleteMyAccount = (confirm) => genDeleteMyAccount(send, { body: { confirm } });
 
 /** Saved rules (backend/api/routes/saved_rules.py). */
-export const listRules = () => apiFetch("/api/rules");
-export const saveRule = (name, rule) =>
-  apiFetch("/api/rules", { method: "POST", body: JSON.stringify({ name, rule }) });
-export const updateRule = (id, changes) =>
-  apiFetch(`/api/rules/${id}`, { method: "PATCH", body: JSON.stringify(changes) });
-export const deleteRule = (id) => apiFetch(`/api/rules/${id}`, { method: "DELETE" });
+export const listRules = () => genListRules(send);
+export const saveRule = (name, rule) => genSaveRule(send, { body: { name, rule } });
+export const updateRule = (id, changes) => genUpdateRule(send, { rule_id: id, body: changes });
+export const deleteRule = (id) => genDeleteRule(send, { rule_id: id });
 
 /** One strategy across a tracked index (backend/scan.py). */
-export const runScan = (params, universe) =>
-  apiFetch("/api/scan", { method: "POST", body: JSON.stringify({ ...params, universe }) });
+export const runScan = (params, universe) => genRunScan(send, { body: { ...params, universe } });
 
-export const runPortfolio = (params) =>
-  apiFetch("/api/portfolio", { method: "POST", body: JSON.stringify(params) });
+export const runPortfolio = (params) => genRunPortfolio(send, { body: params });
 
-export const validatePortfolio = (params) =>
-  apiFetch("/api/portfolio/validate", { method: "POST", body: JSON.stringify(params) });
+export const validatePortfolio = (params) => genValidatePortfolio(send, { body: params });
 
-export const compareRuns = (runIds) =>
-  apiFetch("/api/compare", { method: "POST", body: JSON.stringify({ run_ids: runIds }) });
+export const compareRuns = (runIds) => genCompareRuns(send, { body: { run_ids: runIds } });
 
-export const getHistory = (limit = 20, offset = 0) =>
-  apiFetch(`/api/history?limit=${limit}&offset=${offset}`);
+export const getHistory = (limit = 20, offset = 0) => genGetHistory(send, { limit, offset });
 
-export const getHistoryRun = (runId) =>
-  apiFetch(`/api/history/${runId}`);
+export const getHistoryRun = (runId) => genGetRun(send, { run_id: runId });
 
-export const getAdminStats = () => apiFetch("/api/admin/stats");
+export const getAdminStats = () => genAdminStats(send);
 
 export const getAdminUsers = (limit = 50, offset = 0, search = "") =>
-  apiFetch(`/api/admin/users?limit=${limit}&offset=${offset}${search ? `&search=${encodeURIComponent(search)}` : ""}`);
+  genAdminUsers(send, { limit, offset, search });
 
-export const updateUser = (uid, patch) =>
-  apiFetch(`/api/admin/users/${uid}`, { method: "PATCH", body: JSON.stringify(patch) });
+export const updateUser = (uid, patch) => genAdminPatchUser(send, { target_uid: uid, body: patch });
 
-export const getAdminRuns = (limit = 50, offset = 0, filters = {}) => {
-  const params = new URLSearchParams({ limit, offset });
-  if (filters.uid) params.append("uid", filters.uid);
-  if (filters.ticker) params.append("ticker", filters.ticker);
-  return apiFetch(`/api/admin/runs?${params}`);
-};
+export const getAdminRuns = (limit = 50, offset = 0, filters = {}) =>
+  genAdminRuns(send, { limit, offset, uid: filters.uid, ticker: filters.ticker });
