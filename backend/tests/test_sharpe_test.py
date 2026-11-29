@@ -336,3 +336,28 @@ class TestGuards:
         assert r["block_length"] >= 1
         assert "sqrt(252)" in r["sharpe_definition"]
         assert "Two-sided" in r["note"]
+
+
+class TestWithoutTheBootstrap:
+    """The scan's fast path: the same HAC answer, and no resample drawn."""
+
+    def test_the_normal_answer_is_the_full_tests_own(self):
+        a, b = mixture(seed=40)
+        full = sharpe_difference_test(a, b, resamples=200, seed=40)
+        fast = sharpe_difference_test(a, b, bootstrap=False)
+        for k in ("bars", "strategy_sharpe", "benchmark_sharpe", "difference",
+                  "standard_error", "statistic", "p_value_normal", "hac_lags"):
+            assert fast[k] == full[k], k
+        # Nothing that needs a resample is reported.
+        assert "p_value" not in fast and "resamples" not in fast
+
+    def test_no_resample_is_drawn(self, monkeypatch):
+        import sharpe_test
+
+        def refuse(*a, **k):
+            raise AssertionError("bootstrap drawn")
+
+        monkeypatch.setattr(sharpe_test, "stationary_bootstrap_indices", refuse)
+        monkeypatch.setattr(sharpe_test, "choose_block_length", refuse)
+        a, b = mixture(seed=41)
+        assert sharpe_difference_test(a, b, bootstrap=False)["computable"]

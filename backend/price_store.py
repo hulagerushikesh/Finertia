@@ -20,10 +20,22 @@ from __future__ import annotations
 
 from typing import Protocol
 
+import numpy as np
 import pandas as pd
 
 COLLECTION = "prices"
 COLUMNS = ["Open", "High", "Low", "Close", "Volume"]
+
+# One document per ticker holding every close of its last write, packed as
+# bytes (planning/DATA.md, "Close bundles"). The index scan reads these: an
+# S&P 500 scan was ~5,500 year documents and ~2.7 million list values to
+# decode, which is what most of a first scan's 15 s on Cloud Run was spent
+# on. As bundles it is ~500 documents and two byte strings each.
+BUNDLES = "price_bundles"
+
+
+def _bundle_id(ticker: str) -> str:
+    return ticker.upper().replace("/", "_")
 
 
 def doc_id(ticker: str, year: int) -> str:
@@ -62,6 +74,55 @@ def doc_to_frame(doc: dict) -> pd.DataFrame:
     return frame
 
 
+def bundle_from_docs(docs: list[dict]) -> dict | None:
+    """The close bundle for one ticker's write, or None when the write is not
+    one batch from one provider (then there is no single download to bundle).
+
+    A bundle is written in the same commit as the year documents it was made
+    from and replaces the previous one, so it only ever claims the years of
+    the latest write — the years whose documents hold exactly these closes.
+    """
+    if not docs or len({d["batch"] for d in docs}) != 1:
+        return None
+    if len({d.get("provider", "yfinance") for d in docs}) != 1:
+        return None
+    ordered = sorted(docs, key=lambda d: d["year"])
+    days = [
+        pd.to_datetime(d["dates"]).values.astype("datetime64[D]").astype(np.int64)
+        for d in ordered
+    ]
+    closes = [np.asarray(d["close"], dtype=np.float64) for d in ordered]
+    first = ordered[0]
+    return {
+        "ticker": first["ticker"].upper(),
+        "batch": first["batch"],
+        "provider": first.get("provider", "yfinance"),
+        "fetched_at": first["fetched_at"],
+        "years": [int(d["year"]) for d in ordered],
+        "dates": np.concatenate(days).astype("<i4").tobytes(),
+        "close": np.concatenate(closes).astype("<f8").tobytes(),
+    }
+
+
+def bundle_to_frame(bundle: dict) -> pd.DataFrame:
+    """A bundle as doc_to_frame gives the same years read closes-only."""
+    days = np.frombuffer(bundle["dates"], dtype="<i4").astype("datetime64[D]")
+    frame = pd.DataFrame(
+        {"Close": np.frombuffer(bundle["close"], dtype="<f8").astype(np.float64)},
+        index=pd.DatetimeIndex(days.astype("datetime64[ns]")),
+    )
+    frame.index.name = "Date"
+    return frame
+
+
+def _bundles_for(docs: list[dict]) -> dict[str, dict | None]:
+    """{ticker: bundle or None} for every ticker in one put_many."""
+    by_ticker: dict[str, list[dict]] = {}
+    for d in docs:
+        by_ticker.setdefault(d["ticker"].upper(), []).append(d)
+    return {t: bundle_from_docs(ds) for t, ds in by_ticker.items()}
+
+
 class PriceStore(Protocol):
     def get_many(self, ticker: str, years: list[int]) -> dict[int, dict]:
         """Return {year: doc} for every year that exists; missing years absent."""
@@ -77,6 +138,9 @@ class PriceStore(Protocol):
     def years_for(self, ticker: str) -> list[int]:
         """Every year cached for this ticker, in any batch."""
 
+    def get_bundles(self, tickers: list[str]) -> dict[str, dict]:
+        """{ticker: close bundle} for the tickers that have one."""
+
 
 class MemoryPriceStore:
     """Dict-backed store. Process-local, so it behaves exactly like having no
@@ -84,6 +148,10 @@ class MemoryPriceStore:
 
     def __init__(self) -> None:
         self._docs: dict[str, dict] = {}
+        self._bundles: dict[str, dict] = {}
+
+    def get_bundles(self, tickers: list[str]) -> dict[str, dict]:
+        return {t.upper(): self._bundles[t.upper()] for t in tickers if t.upper() in self._bundles}
 
     def get_many(self, ticker: str, years: list[int]) -> dict[int, dict]:
         out = {}
@@ -96,6 +164,11 @@ class MemoryPriceStore:
     def put_many(self, docs: list[dict]) -> None:
         for d in docs:
             self._docs[doc_id(d["ticker"], d["year"])] = d
+        for t, bundle in _bundles_for(docs).items():
+            if bundle is None:
+                self._bundles.pop(t, None)
+            else:
+                self._bundles[t] = bundle
 
     def get_for_tickers(
         self, tickers: list[str], years: list[int], closes_only: bool = False
@@ -108,6 +181,7 @@ class MemoryPriceStore:
 
     def clear(self) -> None:
         self._docs.clear()
+        self._bundles.clear()
 
 
 class FirestorePriceStore:
@@ -158,10 +232,35 @@ class FirestorePriceStore:
         return out
 
     def put_many(self, docs: list[dict]) -> None:
+        # The bundle goes in the same commit as its year documents, so the two
+        # can never disagree; a write that is not one batch removes it.
         batch = self._db.batch()
         for d in docs:
             batch.set(self._col.document(doc_id(d["ticker"], d["year"])), d)
+        for t, bundle in _bundles_for(docs).items():
+            ref = self._db.collection(BUNDLES).document(_bundle_id(t))
+            if bundle is None:
+                batch.delete(ref)
+            else:
+                batch.set(ref, bundle)
         batch.commit()
+
+    def get_bundles(self, tickers: list[str]) -> dict[str, dict]:
+        from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+        col = self._db.collection(BUNDLES)
+        refs = [col.document(_bundle_id(t)) for t in tickers]
+        chunks = [refs[i : i + 100] for i in range(0, len(refs), 100)]
+
+        def read(chunk):
+            return [s.to_dict() for s in self._db.get_all(chunk) if s.exists]
+
+        out: dict[str, dict] = {}
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for docs in pool.map(read, chunks):
+                for d in docs:
+                    out[d["ticker"].upper()] = d
+        return out
 
     def years_for(self, ticker: str) -> list[int]:
         # Single-field equality needs no composite index. Only the year field

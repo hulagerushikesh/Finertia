@@ -175,7 +175,7 @@ export default function ScanPage() {
       </div>
       {running && UNIVERSES.find((u) => u.id === universe)?.slow && (
         <p className="text-xs text-graphite mt-3" role="status">
-          Five hundred stocks: this can take up to a minute the first time, and seconds after that.
+          Five hundred stocks: this can take up to half a minute the first time, and a few seconds after that.
         </p>
       )}
       <p className="text-2xs text-faint mt-2">

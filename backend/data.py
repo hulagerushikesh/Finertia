@@ -46,7 +46,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 from price_providers import get_provider
-from price_store import MemoryPriceStore, PriceStore, doc_to_frame, frame_to_doc
+from price_store import MemoryPriceStore, PriceStore, bundle_to_frame, doc_to_frame, frame_to_doc
 from timing import step
 
 log = logging.getLogger("finertia.data")
@@ -294,10 +294,38 @@ def cached_ohlcv_many(tickers: list[str], start: str, end: str) -> dict[str, "pd
     the frame or the NotCachedError saying why it is missing. L1 untouched."""
     years = _years_in(start, end)
     now = _now()
-    with step("prices_read"):
-        found = _get_store().get_for_tickers([t.upper() for t in tickers], years, closes_only=True)
+    store = _get_store()
+    provider = get_provider().name
     out = {}
+
+    # Close bundles first: one small document per ticker. A bundle serves a
+    # ticker only when it covers every year asked for and comes from the
+    # current provider; it is one batch by construction (price_store.py).
+    # Everything else falls through to the year documents, unchanged.
+    get_bundles = getattr(store, "get_bundles", None)
+    bundles = {}
+    if get_bundles is not None:
+        with step("prices_read_bundles"):
+            bundles = get_bundles([t.upper() for t in tickers])
+    rest = []
     for t in tickers:
+        b = bundles.get(t.upper())
+        if b is None or b.get("provider", "yfinance") != provider or not set(years) <= set(b["years"]):
+            rest.append(t)
+            continue
+        df = bundle_to_frame(b).sort_index()
+        df = df[(df.index >= pd.Timestamp(start)) & (df.index < pd.Timestamp(end))]
+        if df.empty:
+            out[t] = NotCachedError(f"{t.upper()} has no bars in this range")
+            continue
+        df.attrs["data_source"] = "cache"
+        out[t] = df
+    if not rest:
+        return out
+
+    with step("prices_read"):
+        found = store.get_for_tickers([t.upper() for t in rest], years, closes_only=True)
+    for t in rest:
         docs = found.get(t.upper(), {})
         if not _uniform(docs, years, now=now, fresh=False):
             out[t] = NotCachedError(f"{t.upper()} has no stored prices for this range yet")
