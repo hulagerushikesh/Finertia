@@ -578,3 +578,28 @@ def test_excluded_and_understated_reasons_are_all_present():
     assert set(EXCLUDED) == {"best_day", "worst_day", "num_trades"}
     assert all(len(v) > 40 for v in EXCLUDED.values())
     assert all(len(v) > 40 for v in UNDERSTATED.values())
+
+
+def _recursive_indices(n, block_length, size, rng):
+    """The bar-by-bar recursion the vectorised version replaced, kept as the
+    reference: same draws, in the same order."""
+    fresh = rng.integers(0, n, size=(size, n))
+    start_new = rng.random((size, n)) < 1.0 / block_length
+    idx = np.empty((size, n), dtype=np.int64)
+    idx[:, 0] = fresh[:, 0]
+    for t in range(1, n):
+        idx[:, t] = np.where(start_new[:, t], fresh[:, t], (idx[:, t - 1] + 1) % n)
+    return idx
+
+
+@pytest.mark.parametrize("n,block,size,seed", [
+    (1, 1.0, 3, 0), (2, 5.0, 4, 1), (50, 1.0, 7, 2), (50, 60.0, 7, 3),
+    (2520, 9.3, 40, 4), (2520, 2520.0, 5, 5), (777, 3.7, 25, 6),
+])
+def test_vectorised_indices_equal_the_recursion(n, block, size, seed):
+    """Same seed, same matrix — so every interval, p-value and stepdown that
+    reads these indices is unchanged by the speed-up."""
+    got = stationary_bootstrap_indices(n, block, size, np.random.default_rng(seed))
+    want = _recursive_indices(n, block, size, np.random.default_rng(seed))
+    assert got.dtype == want.dtype and got.shape == want.shape
+    assert np.array_equal(got, want)
