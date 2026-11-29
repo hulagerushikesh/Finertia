@@ -13,7 +13,7 @@ test("cost is entered in bps and sent as a fraction", async ({ page }) => {
   await expect(cost).toHaveValue("10");
   await cost.fill("25");
 
-  const sent = page.waitForRequest((r) => r.url().endsWith("/api/backtest") && r.method() === "POST");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/v1/backtest") && r.method() === "POST");
   await runBacktest(page);
   expect((await sent).postDataJSON().transaction_cost).toBeCloseTo(0.0025, 10);
   await expect(page.getByText(/at a flat 25 bps cost/)).toBeVisible();

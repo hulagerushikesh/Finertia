@@ -84,7 +84,7 @@ describe("apiFetch requests", () => {
     fetchMock.mockReturnValue(reply(200, []));
     await getHistory();
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/history\?limit=20&offset=0$/);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/v1\/history\?limit=20&offset=0$/);
   });
 
   it("encodes the admin search term", async () => {
@@ -97,7 +97,7 @@ describe("apiFetch requests", () => {
     fetchMock.mockReturnValue(reply(200, { deleted: true }));
     await deleteMyAccount("me@x.com");
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toMatch(/\/api\/me$/);
+    expect(url).toMatch(/\/api\/v1\/me$/);
     expect(init.method).toBe("DELETE");
     expect(JSON.parse(init.body)).toEqual({ confirm: "me@x.com" });
   });

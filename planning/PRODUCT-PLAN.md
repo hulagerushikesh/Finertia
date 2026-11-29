@@ -124,7 +124,13 @@ Decisions behind it:
   (section 6).
 - Staging: a second Cloud Run service and Vercel previews pointed at it, on the
   free tiers.
-- OpenAPI-generated front-end client.
+- ✅ OpenAPI-generated front-end client (29 Nov). `backend/api_contract.py`
+  writes the schema to `frontend/openapi.json` and the client to
+  `frontend/src/api.gen.js`; the site now calls `/api/v1`. CI fails when
+  either file is stale, when a route the site uses is gone (the build
+  breaks), and when the API would refuse a request main's front end sends
+  (a removed or narrowed field, a new required one). Responses are not typed
+  yet: the routes return plain dicts.
 - A load-test script (Locust) run against staging, numbers recorded.
 - **Gate:** staging deploys automatically and the load test reports real
   numbers.

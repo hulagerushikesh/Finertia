@@ -43,6 +43,24 @@ jobs:
       - name: Stock cards match stockResults.json
         run: python scripts/build_stock_cards.py --check
 
+      # The tests above already fail when frontend/openapi.json or the
+      # generated client is stale. This compares the API with main's schema:
+      # the site and the API deploy separately and a browser can keep the old
+      # page for hours, so a request the previous front end sends must still
+      # be accepted. A meant break is listed in backend/api_breaking_ok.txt.
+      - name: API still accepts what main's front end sends
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          if git cat-file -e FETCH_HEAD:frontend/openapi.json 2>/dev/null; then
+            git show FETCH_HEAD:frontend/openapi.json > "$RUNNER_TEMP/base-openapi.json"
+            python -m api_contract compat "$RUNNER_TEMP/base-openapi.json"
+          else
+            echo "The base branch has no frontend/openapi.json yet; nothing to compare."
+          fi
+
   frontend:
     name: Frontend build
     runs-on: ubuntu-24.04
