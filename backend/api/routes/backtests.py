@@ -32,10 +32,19 @@ router = APIRouter()
 
 
 def _render(content) -> bytes:
-    """JSON exactly as FastAPI's default response would render it."""
-    return json.dumps(
-        jsonable_encoder(content), ensure_ascii=False, allow_nan=False, indent=None, separators=(",", ":")
-    ).encode("utf-8")
+    """JSON exactly as FastAPI's default response would render it.
+
+    A backtest body is ~250,000 plain lists, dicts, floats and strings, and
+    walking all of them through jsonable_encoder first was a fifth of a
+    backtest's time. json.dumps handles those natively and hands anything
+    else (a numpy integer, a date) to jsonable_encoder, so the bytes are the
+    same (tested). A key json cannot take falls back to the whole walk.
+    """
+    opts = dict(ensure_ascii=False, allow_nan=False, indent=None, separators=(",", ":"))
+    try:
+        return json.dumps(content, default=jsonable_encoder, **opts).encode("utf-8")
+    except TypeError:
+        return json.dumps(jsonable_encoder(content), **opts).encode("utf-8")
 
 
 def _compute(req: BacktestRequest, df) -> tuple[dict, dict]:

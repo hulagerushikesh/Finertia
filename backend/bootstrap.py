@@ -366,13 +366,23 @@ def stationary_bootstrap_indices(
     fresh = rng.integers(0, n, size=(size, n))
     start_new = rng.random((size, n)) < p_new
 
-    idx = np.empty((size, n), dtype=np.int64)
-    idx[:, 0] = fresh[:, 0]
-    for t in range(1, n):
-        idx[:, t] = np.where(start_new[:, t], fresh[:, t], idx[:, t - 1] + 1)
-        # Wrap only where it is needed; the modulo on the whole column every
-        # bar is the single most expensive line in this module otherwise.
-        np.mod(idx[:, t], n, out=idx[:, t], where=idx[:, t] >= n)
+    # Same draws, same matrix as the bar-by-bar recursion
+    #     idx[t] = fresh[t] if start_new[t] else (idx[t-1] + 1) mod n
+    # but computed for every bar at once: bar t sits (t - s) steps into the
+    # block that started at s, the last start at or before t (bar 0 always
+    # starts one), so idx[t] = (fresh[s] + t - s) mod n. The loop over bars
+    # was a third of a backtest's time; this is the same numbers, tested
+    # equal to the recursion.
+    bars = np.arange(n, dtype=np.int64)
+    last_start = np.where(start_new, bars, 0)
+    del start_new
+    np.maximum.accumulate(last_start, axis=1, out=last_start)
+    idx = np.take_along_axis(fresh, last_start, axis=1)
+    del fresh
+    last_start -= bars  # now s - t, never positive
+    idx -= last_start
+    # fresh[s] < n and t - s < n, so one subtraction wraps it.
+    np.subtract(idx, n, out=idx, where=idx >= n)
     return idx
 
 
