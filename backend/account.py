@@ -7,6 +7,8 @@ What belongs to a user, and where:
 - `users/{uid}`: the profile (email, display name, plan, counters);
 - `runs` with `uid == uid`: every saved backtest;
 - `rules` with `uid == uid`: the user's saved rules (api/routes/saved_rules.py);
+- `watchlists` with `uid == uid`: the user's lists of stocks
+  (api/routes/watchlists.py);
 - `ratelimits` documents named `{limiter}:{uid}:{window}`: short-lived
   counters, keyed by uid, with nothing in them but a number;
 - the Firebase Auth account itself (email, password hash).
@@ -51,6 +53,17 @@ def _rules(db, uid):
     return db.collection("rules").where(filter=FieldFilter("uid", "==", uid))
 
 
+def _watchlists(db, uid):
+    return db.collection("watchlists").where(filter=FieldFilter("uid", "==", uid))
+
+
+def _newest_first(query) -> list[dict]:
+    return sorted(
+        ({"id": s.id, **(s.to_dict() or {})} for s in query.stream()),
+        key=lambda r: str(r.get("updatedAt") or ""), reverse=True,
+    )
+
+
 def export_account(db, uid: str, email: str, now: datetime | None = None) -> dict:
     """Everything stored about the user, as one JSON-ready dict."""
     now = now or datetime.now(timezone.utc)
@@ -62,10 +75,8 @@ def export_account(db, uid: str, email: str, now: datetime | None = None) -> dic
         "account": {"uid": uid, "email": email},
         "profile": profile.to_dict() if profile.exists else None,
         "runs": runs,
-        "rules": sorted(
-            ({"id": s.id, **(s.to_dict() or {})} for s in _rules(db, uid).stream()),
-            key=lambda r: str(r.get("updatedAt") or ""), reverse=True,
-        ),
+        "rules": _newest_first(_rules(db, uid)),
+        "watchlists": _newest_first(_watchlists(db, uid)),
         "notes": (
             "Prices are not included: they are market data, not yours, and are "
             "re-fetched when a run is re-opened. Rate-limit counters are not "
@@ -101,7 +112,8 @@ def delete_account(db, uid: str, delete_auth_user: Callable[[str], None]) -> dic
     """Remove the user's data, then the account. Safe to run again."""
     runs = _delete_query(db, _runs(db, uid))
     rules = _delete_query(db, _rules(db, uid))
+    lists = _delete_query(db, _watchlists(db, uid))
     counters = sum(_delete_query(db, _counters(db, name, uid)) for name in LIMITER_NAMES)
     db.collection("users").document(uid).delete()
     delete_auth_user(uid)
-    return {"runs": runs, "rules": rules, "rate_limit_counters": counters}
+    return {"runs": runs, "rules": rules, "watchlists": lists, "rate_limit_counters": counters}

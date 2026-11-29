@@ -12,17 +12,21 @@ import {
   compareRuns as genCompareRuns,
   deleteMyAccount as genDeleteMyAccount,
   deleteRule as genDeleteRule,
+  deleteWatchlist as genDeleteWatchlist,
   exportMyData as genExportMyData,
   getHistory as genGetHistory,
   getRun as genGetRun,
   listPlans as genListPlans,
   listRules as genListRules,
+  listWatchlists as genListWatchlists,
   myUsage as genMyUsage,
   runBacktest as genRunBacktest,
   runPortfolio as genRunPortfolio,
   runScan as genRunScan,
   saveRule as genSaveRule,
+  saveWatchlist as genSaveWatchlist,
   updateRule as genUpdateRule,
+  updateWatchlist as genUpdateWatchlist,
   validatePortfolio as genValidatePortfolio,
   validateStrategy as genValidateStrategy,
 } from "./api.gen";
@@ -130,8 +134,20 @@ export const saveRule = (name, rule) => genSaveRule(send, { body: { name, rule }
 export const updateRule = (id, changes) => genUpdateRule(send, { rule_id: id, body: changes });
 export const deleteRule = (id) => genDeleteRule(send, { rule_id: id });
 
-/** One strategy across a tracked index (backend/scan.py). */
-export const runScan = (params, universe) => genRunScan(send, { body: { ...params, universe } });
+/** Watchlists (backend/api/routes/watchlists.py). */
+export const listWatchlists = () => genListWatchlists(send);
+export const saveWatchlist = (name, tickers) => genSaveWatchlist(send, { body: { name, tickers } });
+export const updateWatchlist = (id, changes) => genUpdateWatchlist(send, { watchlist_id: id, body: changes });
+export const deleteWatchlist = (id) => genDeleteWatchlist(send, { watchlist_id: id });
+
+/**
+ * One strategy across a tracked index, or across one of the user's watchlists
+ * when `universe` is "watchlist" (backend/scan.py).
+ */
+export const runScan = (params, universe, watchlistId) =>
+  genRunScan(send, {
+    body: { ...params, universe, ...(universe === "watchlist" ? { watchlist_id: watchlistId } : {}) },
+  });
 
 export const runPortfolio = (params) => genRunPortfolio(send, { body: params });
 

@@ -1,4 +1,5 @@
-"""POST /scan: one strategy across a tracked index (scan.py, planning/DATA.md)."""
+"""POST /scan: one strategy across a tracked index or one of the user's
+watchlists (scan.py, planning/DATA.md)."""
 
 import time
 from typing import Optional
@@ -9,7 +10,8 @@ from api import core
 from api.core import enforce_quota, inject_user, record_run, scan_limiter
 from data import PARTIAL_YEAR_TTL, NotCachedError, _MemoryCache, cached_ohlcv_many
 from scan import scan_one, summarise
-from schemas import ScanRequest
+from api.routes import watchlists
+from schemas import WATCHLIST, ScanRequest
 from timing import step
 import universes
 
@@ -37,7 +39,12 @@ def run_scan(req: ScanRequest, authorization: Optional[str] = Header(None)):
     enforce_quota(user)
     started = time.time()
 
-    universe = universes.load(req.universe)
+    if req.universe == WATCHLIST:
+        # The caller's own list; someone else's id is a 404 (watchlists.owned).
+        _, wl = watchlists.owned(core.get_db(), user["uid"], req.watchlist_id)
+        universe = {"title": wl["name"], "as_of": str(wl.get("updatedAt") or "")[:10], "tickers": wl["tickers"]}
+    else:
+        universe = universes.load(req.universe)
     tickers = universe["tickers"]
 
     # Closes already in this instance's scan cache; the rest in one batched
