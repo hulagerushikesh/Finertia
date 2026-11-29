@@ -1,4 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// The component imports the API layer, which would initialise Firebase; CI has
+// no Firebase key, and parsing needs none.
+vi.mock("../firebase", () => ({ auth: { currentUser: null } }));
+
 import { parseTickers } from "./Watchlists";
 
 describe("parseTickers", () => {
