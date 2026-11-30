@@ -156,8 +156,9 @@ Decisions behind it:
   long or short (`backend/rules.py`, the workspace's "Own rule").
 - ✅ Index scan: one rule across an index, where it held and where it failed
   (28 Nov; on the job queue since 30 Nov).
-- Costs per market: US (commission-free, SEC and FINRA fees) and India
-  (brokerage, STT, exchange fees, GST, stamp duty).
+- ✅ Costs per market: US (commission-free, SEC fee; FINRA left out, per
+  share) and India (brokerage, STT, exchange fees, GST, stamp duty), as the
+  "auto" cost model (`backend/fees.py`).
 - Saved strategies, watchlists, end-of-day email alerts. ✅ Watchlists (29
   Nov): up to 20 named lists of up to 50 tracked stocks each, made and
   edited on the Scan page and scanned like an index (`universe`
