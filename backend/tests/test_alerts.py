@@ -6,10 +6,13 @@ from datetime import date
 import pandas as pd
 import pytest
 
-import alerts
-from api.routes import alerts as alert_routes
-from tests.test_routes import AUTH, api  # noqa: F401 — the fixture
+# test_routes first: it sets the environment the app needs before any app
+# module is imported (CI has no backend/.env).
+from tests.test_routes import AUTH, api  # noqa: F401, I001 — the fixture
 from tests.test_scan import scanning  # noqa: F401 — the fixture
+
+import alerts  # noqa: E402
+from api.routes import alerts as alert_routes  # noqa: E402
 
 # Long above 105, flat again below 95: easy to steer with made-up closes.
 RULE = {
