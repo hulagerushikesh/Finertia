@@ -48,6 +48,11 @@ date, refreshed by hand when membership changes (a few times a year).
   site, where today every first request per ticker per six hours is one.
 - **A summary per run** in `price_loads/<date>`: written, failed, warnings,
   duration.
+- **Evening alerts after a full load** (`backend/alerts.py`, 30 Nov): each
+  active alert runs its saved rule on its watchlist from the store just
+  written, saves what changed on the alert, and, once SMTP is set on the job
+  (`ALERT_SMTP_URL`, `ALERT_FROM`), emails each user once. A failure there
+  never fails the load. About 50 reads per alert a night.
 - **Serving:** with `NIGHTLY_PRICES=on` on the API, a tracked ticker's
   current year is served from Firestore for 30 hours instead of 6. Off by
   default, switched on once the job has run cleanly.

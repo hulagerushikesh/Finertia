@@ -42,8 +42,9 @@ CLIENT_PATH = ROOT / "frontend" / "src" / "api.gen.js"
 ALLOWED_BREAKS_PATH = Path(__file__).resolve().parent / "api_breaking_ok.txt"
 
 # In the schema, not in the client: the card and share page are images and
-# HTML for link previews, and billing is switched off (non-commercial mode).
-NOT_IN_CLIENT = {"share_page", "share_card", "stripe_webhook", "create_checkout"}
+# HTML for link previews, billing is switched off (non-commercial mode), and
+# the alert "stop" pages are opened from an email, not by the site.
+NOT_IN_CLIENT = {"share_page", "share_card", "stripe_webhook", "create_checkout", "alert_off_page", "alert_off"}
 
 
 # ---------------------------------------------------------------- the schema

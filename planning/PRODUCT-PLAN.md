@@ -155,6 +155,15 @@ Decisions behind it:
   edited on the Scan page and scanned like an index (`universe`
   "watchlist"); a list accepts only stocks the nightly load stores, so a
   scan of one never calls Yahoo. Exported and deleted with the account.
+  ✅ End-of-day alerts (30 Nov), emails not yet switched on: up to 10
+  alerts, each a saved rule on a watchlist, checked after the nightly load
+  (`backend/alerts.py`). An alert reports only a change of position at the
+  latest close, entry or exit, once per close, in the rule's own terms and
+  never as advice. Results show on the Scan page; emails need an SMTP
+  provider and a sending address (the author's choice), then
+  `ALERT_SMTP_URL` and `ALERT_FROM` on the job and `ALERT_EMAILS=on` on the
+  API. Every email has a stop link that works without signing in, and
+  one-click unsubscribe headers.
 - Onboarding with templates.
 - **Gate:** people who are not friends return in week 4.
 

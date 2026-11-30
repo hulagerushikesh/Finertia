@@ -41,6 +41,10 @@ def seed(db, uid, runs=2):
     db.collection("watchlists").document(f"{uid}-list").set(
         {"uid": uid, "name": "Banks", "tickers": ["HDFCBANK.NS"], "updatedAt": NOW.isoformat()}
     )
+    db.collection("alerts").document(f"{uid}-alert").set(
+        {"uid": uid, "rule_id": f"{uid}-rule", "watchlist_id": f"{uid}-list", "active": True,
+         "token": uuid.uuid4().hex, "updatedAt": NOW.isoformat()}
+    )
 
 
 def ids(db, collection):
@@ -60,13 +64,14 @@ def test_export_holds_the_profile_and_only_the_users_runs(db):
     assert out["exported_at"] == "2026-10-14T12:00:00+00:00"
     assert [r["id"] for r in out["rules"]] == ["alice-rule"]
     assert [w["id"] for w in out["watchlists"]] == ["alice-list"]
+    assert [a["id"] for a in out["alerts"]] == ["alice-alert"]
 
 
 def test_export_of_an_account_with_no_profile_yet(db):
     from account import export_account
 
     out = export_account(db, "new", "new@x.com", now=NOW)
-    assert out["profile"] is None and out["runs"] == [] and out["rules"] == [] and out["watchlists"] == []
+    assert out["profile"] is None and out["runs"] == [] and out["rules"] == [] and out["watchlists"] == [] and out["alerts"] == []
 
 
 def test_delete_leaves_nothing_of_the_user_and_everything_of_others(db):
@@ -80,7 +85,7 @@ def test_delete_leaves_nothing_of_the_user_and_everything_of_others(db):
 
     counts = delete_account(db, "alice", gone.append)
 
-    assert counts == {"runs": 3, "rules": 1, "watchlists": 1, "rate_limit_counters": 6}
+    assert counts == {"runs": 3, "rules": 1, "watchlists": 1, "alerts": 1, "rate_limit_counters": 6}
     assert gone == ["alice"]
     assert ids(db, "users") == ["alice2", "bob"]
     assert ids(db, "runs") == ["alice2-run-0", "bob-run-0", "bob-run-1"]
@@ -88,6 +93,7 @@ def test_delete_leaves_nothing_of_the_user_and_everything_of_others(db):
     assert len(ids(db, "ratelimits")) == 12
     assert ids(db, "rules") == ["alice2-rule", "bob-rule"]
     assert ids(db, "watchlists") == ["alice2-list", "bob-list"]
+    assert ids(db, "alerts") == ["alice2-alert", "bob-alert"]
 
 
 def test_delete_pages_through_more_runs_than_one_batch(db):
@@ -114,6 +120,6 @@ def test_a_failed_deletion_can_be_finished_by_running_it_again(db):
     # The data was already gone when Auth failed: the account is last.
     assert ids(db, "users") == [] and ids(db, "runs") == []
     gone = []
-    assert delete_account(db, "carol", gone.append) == {"runs": 0, "rules": 0, "watchlists": 0, "rate_limit_counters": 0}
+    assert delete_account(db, "carol", gone.append) == {"runs": 0, "rules": 0, "watchlists": 0, "alerts": 0, "rate_limit_counters": 0}
     assert gone == ["carol"]
     assert ids(db, "users") == [] and ids(db, "runs") == []

@@ -4,6 +4,17 @@
 /* eslint-disable */
 
 /**
+ * @typedef {Object} AlertIn
+ * @property {string} rule_id
+ * @property {string} watchlist_id
+ */
+
+/**
+ * @typedef {Object} AlertPatch
+ * @property {boolean} active
+ */
+
+/**
  * @typedef {Object} BacktestRequest
  * @property {string} ticker
  * @property {string} start
@@ -427,3 +438,35 @@ export const updateWatchlist = (send, args) =>
  */
 export const deleteWatchlist = (send, args) =>
   call(send, "DELETE", "/api/v1/watchlists/{watchlist_id}", args, {"id": "delete_watchlist", "path": ["watchlist_id"], "query": [], "required": ["watchlist_id"], "body": false});
+
+/**
+ * GET /api/v1/alerts: List Alerts
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{}} [args]
+ */
+export const listAlerts = (send, args = {}) =>
+  call(send, "GET", "/api/v1/alerts", args, {"id": "list_alerts", "path": [], "query": [], "required": [], "body": false});
+
+/**
+ * POST /api/v1/alerts: Save Alert
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{body: AlertIn}} args
+ */
+export const saveAlert = (send, args) =>
+  call(send, "POST", "/api/v1/alerts", args, {"id": "save_alert", "path": [], "query": [], "required": ["body"], "body": true});
+
+/**
+ * PATCH /api/v1/alerts/{alert_id}: Update Alert
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{alert_id: string, body: AlertPatch}} args
+ */
+export const updateAlert = (send, args) =>
+  call(send, "PATCH", "/api/v1/alerts/{alert_id}", args, {"id": "update_alert", "path": ["alert_id"], "query": [], "required": ["alert_id", "body"], "body": true});
+
+/**
+ * DELETE /api/v1/alerts/{alert_id}: Delete Alert
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{alert_id: string}} args
+ */
+export const deleteAlert = (send, args) =>
+  call(send, "DELETE", "/api/v1/alerts/{alert_id}", args, {"id": "delete_alert", "path": ["alert_id"], "query": [], "required": ["alert_id"], "body": false});

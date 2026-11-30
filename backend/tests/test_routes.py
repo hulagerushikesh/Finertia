@@ -1555,3 +1555,15 @@ def test_the_public_strategy_list_is_still_the_three_built_ins(api):
     client, _ = api
     ids = [s["id"] for s in client.get("/api/strategies").json()["strategies"]]
     assert ids == ["momentum", "macd", "bollinger"]
+
+
+def test_the_per_ip_429_carries_cors_so_the_site_can_read_it(api, monkeypatch):
+    """Without CORS on it the browser hides the 429, and the site says it
+    cannot reach the API instead of 'Too many requests'."""
+    client, _ = api
+    origin = core.ALLOWED_ORIGINS[0]
+    monkeypatch.setattr(core.ip_limiter, "limit", 1)
+    client.get("/api/plans", headers={"Origin": origin})
+    r = client.get("/api/plans", headers={"Origin": origin})
+    assert r.status_code == 429
+    assert r.headers.get("access-control-allow-origin") == origin

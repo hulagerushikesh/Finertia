@@ -161,4 +161,7 @@ def delete_watchlist(watchlist_id: str, authorization: Optional[str] = Header(No
     user = inject_user(authorization)
     db = core.get_db()
     ref, _ = owned(db, user["uid"], watchlist_id)
+    from api.routes import alerts  # noqa: PLC0415 — alerts imports this module
+
+    alerts.remove_for(db, user["uid"], watchlist_id=watchlist_id)
     ref.delete()

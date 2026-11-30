@@ -22,6 +22,7 @@ from api import core
 from api.core import ALLOWED_ORIGIN_REGEX, ALLOWED_ORIGINS, backtest_limiter, client_ip, ip_limiter, log, validate_limiter
 from api.routes import (
     admin,
+    alerts,
     backtests,
     compare,
     me,
@@ -59,14 +60,7 @@ log.info(
 # (api_contract.py) gets readable names that do not change when a path does.
 app = FastAPI(title="Finertia API", version="1.0.0", generate_unique_id_function=lambda route: route.name)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS is added below the request middleware, so that it wraps it.
 # A backtest is ~420 KB of JSON and ~70 KB gzipped; nothing between here
 # and the browser compressed it. Below 1 KB compression is not worth the CPU.
 # Level 6, not Starlette's default 9: measured 27 Nov on a 10-year backtest,
@@ -159,6 +153,19 @@ async def observability_middleware(request: Request, call_next):
     return response
 
 
+# Added after the middleware above so it wraps it: the per-IP 429 that
+# middleware returns then carries CORS headers too. Before 30 Nov it did not,
+# so the browser hid the 429 and the site said it could not reach the API.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
     """Return a clean JSON body instead of leaking a stack trace to the client.
@@ -187,7 +194,10 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 #
 # Order matters only where two paths could match the same URL: sharing's
 # /share/card.png is a literal path and no other router has /share/{x}.
-ROUTERS = (meta, me, payments, backtests, sharing, validations, portfolios, compare, runs, admin, scans, saved_rules, watchlists)
+ROUTERS = (
+    meta, me, payments, backtests, sharing, validations, portfolios, compare, runs, admin, scans, saved_rules,
+    watchlists, alerts,
+)
 for module in ROUTERS:
     app.include_router(module.router, prefix="/api/v1")
 for module in ROUTERS:

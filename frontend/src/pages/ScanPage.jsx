@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { listRules, listWatchlists, runScan } from "../api";
+import { listAlerts, listRules, listWatchlists, runScan } from "../api";
+import Alerts from "../components/Alerts";
 import { DEFAULTS, STRATEGIES } from "../components/ConfigPanel";
 import Watchlists from "../components/Watchlists";
 import { decodeParams } from "../utils/permalink";
@@ -87,6 +88,13 @@ export default function ScanPage() {
   useEffect(() => {
     listWatchlists()
       .then((d) => setLists({ max: 20, max_tickers: 50, ...d, watchlists: d.watchlists || [] }))
+      .catch(() => {});
+  }, []);
+  // Evening alerts: a saved rule on one of the lists (components/Alerts).
+  const [alertState, setAlertState] = useState({ alerts: [], max: 10, emails: false });
+  useEffect(() => {
+    listAlerts()
+      .then((d) => setAlertState({ max: 10, emails: false, ...d, alerts: d.alerts || [] }))
       .catch(() => {});
   }, []);
   function pickList(id) {
@@ -198,7 +206,18 @@ export default function ScanPage() {
           pickList(id);
           setResult(null);
         }}
-        onChange={(watchlists) => setLists((l) => ({ ...l, watchlists }))}
+        onChange={(watchlists) => {
+          setLists((l) => ({ ...l, watchlists }));
+          // Deleting a list deletes its alerts on the server; mirror that, and
+          // pick up a rename.
+          const byId = new Map(watchlists.map((w) => [w.id, w.name]));
+          setAlertState((s) => ({
+            ...s,
+            alerts: s.alerts
+              .filter((a) => byId.has(a.watchlist_id))
+              .map((a) => ({ ...a, watchlist_name: byId.get(a.watchlist_id) })),
+          }));
+        }}
       />
       {running && UNIVERSES.find((u) => u.id === universe)?.slow && (
         <p className="text-xs text-graphite mt-3" role="status">
@@ -291,6 +310,15 @@ export default function ScanPage() {
             </p>
           )}
         </section>
+      )}
+
+      {(alertState.alerts.length > 0 || (saved.length > 0 && lists.watchlists.length > 0)) && (
+        <Alerts
+          state={alertState}
+          rule={chosen}
+          list={lists.watchlists.find((l) => l.id === listId) || null}
+          onChange={(alerts) => setAlertState((s) => ({ ...s, alerts }))}
+        />
       )}
     </div>
   );
