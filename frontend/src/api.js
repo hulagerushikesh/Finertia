@@ -10,12 +10,14 @@ import {
   adminStats as genAdminStats,
   adminUsers as genAdminUsers,
   compareRuns as genCompareRuns,
+  deleteAlert as genDeleteAlert,
   deleteMyAccount as genDeleteMyAccount,
   deleteRule as genDeleteRule,
   deleteWatchlist as genDeleteWatchlist,
   exportMyData as genExportMyData,
   getHistory as genGetHistory,
   getRun as genGetRun,
+  listAlerts as genListAlerts,
   listPlans as genListPlans,
   listRules as genListRules,
   listWatchlists as genListWatchlists,
@@ -23,8 +25,10 @@ import {
   runBacktest as genRunBacktest,
   runPortfolio as genRunPortfolio,
   runScan as genRunScan,
+  saveAlert as genSaveAlert,
   saveRule as genSaveRule,
   saveWatchlist as genSaveWatchlist,
+  updateAlert as genUpdateAlert,
   updateRule as genUpdateRule,
   updateWatchlist as genUpdateWatchlist,
   validatePortfolio as genValidatePortfolio,
@@ -139,6 +143,13 @@ export const listWatchlists = () => genListWatchlists(send);
 export const saveWatchlist = (name, tickers) => genSaveWatchlist(send, { body: { name, tickers } });
 export const updateWatchlist = (id, changes) => genUpdateWatchlist(send, { watchlist_id: id, body: changes });
 export const deleteWatchlist = (id) => genDeleteWatchlist(send, { watchlist_id: id });
+
+/** End-of-day alerts: a saved rule on a watchlist (backend/api/routes/alerts.py). */
+export const listAlerts = () => genListAlerts(send);
+export const saveAlert = (ruleId, watchlistId) =>
+  genSaveAlert(send, { body: { rule_id: ruleId, watchlist_id: watchlistId } });
+export const setAlertActive = (id, active) => genUpdateAlert(send, { alert_id: id, body: { active } });
+export const deleteAlert = (id) => genDeleteAlert(send, { alert_id: id });
 
 /**
  * One strategy across a tracked index, or across one of the user's watchlists

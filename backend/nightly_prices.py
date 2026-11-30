@@ -188,6 +188,16 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({"message": "nightly_prices", **summary}))
     if not args.dry_run and type(store).__name__ == "FirestorePriceStore":
         save_summary(summary)
+        # The evening alerts read the prices just written. Only after a full
+        # load (not a smoke run of one universe), and a failure there never
+        # fails the load: the prices are what tomorrow's requests need.
+        if not args.universe and not args.limit:
+            try:
+                import alerts  # noqa: PLC0415
+
+                alerts.run_evening()
+            except Exception:  # noqa: BLE001
+                log.exception("evening alerts failed")
     # Exit non-zero only when most of the load failed — that is an outage,
     # and the job's own retry and alerting should see it. A few bad symbols
     # are routine and live in the summary.

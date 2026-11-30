@@ -195,3 +195,27 @@ def test_an_untracked_ticker_keeps_the_six_hour_rule(setup, monkeypatch):
     nightly.run(["ZZZZ"], store, now=NOW, sleep=no_sleep)
     monkeypatch.setattr(data, "_now", lambda: NOW + data.PARTIAL_YEAR_TTL + timedelta(minutes=1))
     assert fetch_ohlcv("ZZZZ", "2026-01-01", "2026-09-01").attrs["data_source"] == "yfinance"
+
+
+def test_a_full_load_runs_the_evening_alerts_and_survives_their_failure(setup, monkeypatch):
+    """Alerts follow a full production load only, and never fail it."""
+    import alerts
+    from price_store import MemoryPriceStore
+
+    class FirestorePriceStore(MemoryPriceStore):  # what main checks for, by name
+        pass
+
+    monkeypatch.setattr(nightly.time, "sleep", no_sleep)
+    monkeypatch.setattr(universes, "tickers", lambda *n: ["AAA"])
+    monkeypatch.setattr(data, "_get_store", lambda: FirestorePriceStore())
+    monkeypatch.setattr(nightly, "save_summary", lambda s: None)
+    ran = []
+    monkeypatch.setattr(alerts, "run_evening", lambda **k: ran.append(1))
+    assert nightly.main(["--pace", "0"]) == 0 and ran == [1]
+    assert nightly.main(["--pace", "0", "--limit", "1"]) == 0 and ran == [1]  # a smoke run: no alerts
+
+    def broken(**k):
+        raise RuntimeError("smtp down")
+
+    monkeypatch.setattr(alerts, "run_evening", broken)
+    assert nightly.main(["--pace", "0"]) == 0

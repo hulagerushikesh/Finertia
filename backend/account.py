@@ -9,6 +9,8 @@ What belongs to a user, and where:
 - `rules` with `uid == uid`: the user's saved rules (api/routes/saved_rules.py);
 - `watchlists` with `uid == uid`: the user's lists of stocks
   (api/routes/watchlists.py);
+- `alerts` with `uid == uid`: the user's end-of-day alerts
+  (api/routes/alerts.py, alerts.py); no email is stored in them;
 - `ratelimits` documents named `{limiter}:{uid}:{window}`: short-lived
   counters, keyed by uid, with nothing in them but a number;
 - the Firebase Auth account itself (email, password hash).
@@ -57,6 +59,10 @@ def _watchlists(db, uid):
     return db.collection("watchlists").where(filter=FieldFilter("uid", "==", uid))
 
 
+def _alerts(db, uid):
+    return db.collection("alerts").where(filter=FieldFilter("uid", "==", uid))
+
+
 def _newest_first(query) -> list[dict]:
     return sorted(
         ({"id": s.id, **(s.to_dict() or {})} for s in query.stream()),
@@ -77,6 +83,7 @@ def export_account(db, uid: str, email: str, now: datetime | None = None) -> dic
         "runs": runs,
         "rules": _newest_first(_rules(db, uid)),
         "watchlists": _newest_first(_watchlists(db, uid)),
+        "alerts": _newest_first(_alerts(db, uid)),
         "notes": (
             "Prices are not included: they are market data, not yours, and are "
             "re-fetched when a run is re-opened. Rate-limit counters are not "
@@ -113,7 +120,8 @@ def delete_account(db, uid: str, delete_auth_user: Callable[[str], None]) -> dic
     runs = _delete_query(db, _runs(db, uid))
     rules = _delete_query(db, _rules(db, uid))
     lists = _delete_query(db, _watchlists(db, uid))
+    alerts = _delete_query(db, _alerts(db, uid))
     counters = sum(_delete_query(db, _counters(db, name, uid)) for name in LIMITER_NAMES)
     db.collection("users").document(uid).delete()
     delete_auth_user(uid)
-    return {"runs": runs, "rules": rules, "watchlists": lists, "rate_limit_counters": counters}
+    return {"runs": runs, "rules": rules, "watchlists": lists, "alerts": alerts, "rate_limit_counters": counters}

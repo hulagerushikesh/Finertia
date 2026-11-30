@@ -34,7 +34,9 @@ def test_every_route_answers_under_both_prefixes():
             for prefix in ("/api", "/api/v1"):
                 core.ip_limiter._hits.clear()
                 r = client.request(method, prefix + path)
-                unrouted = r.status_code == 404 and r.json() == UNROUTED
+                # A handler's own 404 may be a page (the alert stop link).
+                is_json = r.headers.get("content-type", "").startswith("application/json")
+                unrouted = r.status_code == 404 and is_json and r.json() == UNROUTED
                 assert not unrouted, f"{method} {prefix}{path} is not mounted"
 
 

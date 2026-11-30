@@ -207,8 +207,10 @@ def _block_hits(close: pd.Series, block: dict) -> pd.Series:
     return out
 
 
-def build_rule_positions(close: pd.Series, rule) -> pd.Series:
-    """Positions (+1 long, -1 short, 0 flat) for a rule, shifted one bar."""
+def rule_state(close: pd.Series, rule) -> pd.Series:
+    """The rule's state at each close (+1 long, -1 short, 0 flat), before the
+    one-bar shift: the position its signals call for once that close is seen.
+    End-of-day alerts (alerts.py) read the last two bars of this."""
     rule = validate(rule)
     entry = _block_hits(close, rule["entry"])
     exit_ = _block_hits(close, rule["exit"])
@@ -217,8 +219,12 @@ def build_rule_positions(close: pd.Series, rule) -> pd.Series:
     state = pd.Series(np.nan, index=close.index)
     state[entry] = side
     state[exit_] = 0.0  # the exit wins a tie
-    raw = state.ffill().fillna(0.0)
-    return raw.shift(1).fillna(0.0)
+    return state.ffill().fillna(0.0)
+
+
+def build_rule_positions(close: pd.Series, rule) -> pd.Series:
+    """Positions (+1 long, -1 short, 0 flat) for a rule, shifted one bar."""
+    return rule_state(close, rule).shift(1).fillna(0.0)
 
 
 def _operands(rule: dict):

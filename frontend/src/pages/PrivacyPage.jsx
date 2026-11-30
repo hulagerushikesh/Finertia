@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "../lib/contact";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 /** Last changed. Update it with any change to what is collected or why. */
-const UPDATED = "24 November 2026";
+const UPDATED = "30 November 2026";
 
 /**
  * The privacy notice (India's DPDP Act 2023 asks for one; it is also simply
@@ -46,6 +46,12 @@ export default function PrivacyPage() {
             stocks of each list you make, so you can scan it again.
           </p>
           <p>
+            <strong className="text-foreground font-medium">Your alerts:</strong> which saved rule each alert
+            checks on which list, and what the last evening&rsquo;s check found. When emails are on, the
+            result goes to your account&rsquo;s email address once it is verified; the address is read from
+            your account at sending time, not copied into the alert. Every email has a link that stops it.
+          </p>
+          <p>
             <strong className="text-foreground font-medium">Usage counters:</strong> how many runs and
             validations you have used this month, to apply the fair-use limits.
           </p>
@@ -77,7 +83,7 @@ export default function PrivacyPage() {
         <Section id="rights" title="Your choices">
           <p>
             From your <Link to="/profile" className="text-pencil underline underline-offset-2">profile</Link>{" "}
-            you can download everything stored about you, and delete your account with all its runs, saved rules and watchlists.
+            you can download everything stored about you, and delete your account with all its runs, saved rules, watchlists and alerts.
             Deletion removes them from the live database at once; backups age out within 14 weeks.
           </p>
           <p>

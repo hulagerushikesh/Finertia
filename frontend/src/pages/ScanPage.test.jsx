@@ -6,6 +6,7 @@ import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 const api = vi.hoisted(() => ({
   runScan: vi.fn(), listRules: vi.fn(), listWatchlists: vi.fn(),
   saveWatchlist: vi.fn(), updateWatchlist: vi.fn(), deleteWatchlist: vi.fn(),
+  listAlerts: vi.fn(), saveAlert: vi.fn(), setAlertActive: vi.fn(), deleteAlert: vi.fn(),
 }));
 vi.mock("../api", () => api);
 
@@ -54,6 +55,8 @@ beforeEach(() => {
   api.listRules.mockResolvedValue({ rules: [], max: 20 });
   for (const f of ["listWatchlists", "saveWatchlist", "updateWatchlist", "deleteWatchlist"]) api[f].mockReset();
   api.listWatchlists.mockResolvedValue({ watchlists: [], max: 20, max_tickers: 50 });
+  for (const f of ["listAlerts", "saveAlert", "setAlertActive", "deleteAlert"]) api[f].mockReset();
+  api.listAlerts.mockResolvedValue({ alerts: [], max: 10, emails: false });
 });
 
 describe("ScanPage", () => {
@@ -212,6 +215,64 @@ describe("ScanPage — watchlists", () => {
     await screen.findByRole("button", { name: "Make a list of your own stocks" });
     expect(screen.queryByRole("button", { name: /Banks/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Nifty 50" })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("ScanPage — evening alerts", () => {
+  const BANKS = { id: "w1", name: "Banks", tickers: ["HDFCBANK.NS", "SBIN.NS"] };
+  const RULE = { id: "r1", name: "Breakout", rule: { direction: "long" } };
+  const ALERT = {
+    id: "a1", rule_id: "r1", watchlist_id: "w1", active: true, rule_name: "Breakout", watchlist_name: "Banks",
+    lastRun: { date: "2026-11-27", events: [{ ticker: "SBIN.NS", kind: "entry" }, { ticker: "HDFCBANK.NS", kind: "exit" }], emailed: false },
+  };
+  beforeEach(() => {
+    api.listRules.mockResolvedValue({ rules: [RULE], max: 20 });
+    api.listWatchlists.mockResolvedValue({ watchlists: [BANKS], max: 20, max_tickers: 50 });
+  });
+
+  it("adds an alert for the chosen rule and list, and says plainly it is not advice", async () => {
+    api.saveAlert.mockResolvedValue({ ...ALERT, lastRun: undefined });
+    renderPage();
+    const section = await screen.findByRole("region", { name: "Evening alerts" });
+    expect(section).toHaveTextContent("It is not advice");
+    expect(section).toHaveTextContent("Emails are not switched on yet");
+    expect(within(section).getByText(/choose a saved rule and one of your lists/)).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("What to scan"), "r1");
+    await userEvent.click(screen.getByRole("button", { name: /^Banks/ }));
+    await userEvent.click(within(section).getByRole("button", { name: "Alert me on “Breakout” for “Banks”" }));
+    expect(api.saveAlert).toHaveBeenCalledWith("r1", "w1");
+    expect(await within(section).findByText(/Not checked yet/)).toBeInTheDocument();
+    expect(within(section).getByText("You already have this alert.")).toBeInTheDocument();
+  });
+
+  it("shows the last evening's result, pauses, and deletes after asking twice", async () => {
+    api.listAlerts.mockResolvedValue({ alerts: [ALERT], max: 10, emails: true });
+    api.setAlertActive.mockResolvedValue({ ...ALERT, active: false });
+    api.deleteAlert.mockResolvedValue(undefined);
+    renderPage();
+    const row = await screen.findByTestId("alert-row");
+    expect(row).toHaveTextContent("Checked 27 Nov: entry met on SBIN.NS; exit met on HDFCBANK.NS.");
+    expect(screen.getByRole("region", { name: "Evening alerts" })).toHaveTextContent("emailed to your account");
+    await userEvent.click(within(row).getByRole("button", { name: "Pause" }));
+    expect(api.setAlertActive).toHaveBeenCalledWith("a1", false);
+    expect(await within(row).findByText("paused")).toBeInTheDocument();
+    await userEvent.click(within(row).getByRole("button", { name: "Delete alert" }));
+    expect(api.deleteAlert).not.toHaveBeenCalled();
+    await userEvent.click(within(row).getByRole("button", { name: "Delete it for good" }));
+    expect(api.deleteAlert).toHaveBeenCalledWith("a1");
+    await expect.poll(() => screen.queryByTestId("alert-row")).toBeNull();
+  });
+
+  it("drops a list's alerts when the list is deleted", async () => {
+    api.listAlerts.mockResolvedValue({ alerts: [ALERT], max: 10, emails: false });
+    api.deleteWatchlist.mockResolvedValue(undefined);
+    renderPage();
+    await screen.findByTestId("alert-row");
+    await userEvent.click(screen.getByRole("button", { name: /^Banks/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit this list" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete list" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete it for good" }));
+    await expect.poll(() => screen.queryByTestId("alert-row")).toBeNull();
   });
 });
 
