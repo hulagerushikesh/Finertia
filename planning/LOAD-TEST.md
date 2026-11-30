@@ -157,3 +157,24 @@ far more CPU (a spending decision) or less work per request, which changes
 what the page shows (fewer resamples, or intervals computed only when opened;
 both the author's decision). Repeats are already served from the result
 cache at 13 a second on one instance.
+
+## Validations through the job queue, on staging (30 Nov)
+
+Staging switched to `JOB_QUEUE=cloudtasks` (queue `finertia-jobs-staging`,
+two at a time; [JOB-QUEUE.md](JOB-QUEUE.md)). Same one-instance service,
+`loadtest-staging`, ten-year AAPL validations with different look-backs, all
+fired at once from one laptop. The per-user and per-address limits were lifted
+for the test and put back after.
+
+| Burst | Queue | Accepted | Finished | Refused | Median until result | Whole burst |
+|---|---|---|---|---|---|---|
+| 12 | on | 12 | 12 | 0 | 23.9 s | 36.8 s |
+| 20 | on | 20 | 20 | 0 | 29.1 s | 43.4 s |
+| 20 | off (`sync`, as production is today) | 0 | 0 | **20** | — | 23.8 s |
+
+- **With the queue every validation was accepted at once and finished**,
+  about two at a time; the page showed "Waiting in line" for most of them.
+- **Without it, twenty at once ran the instance out of memory** (Cloud Run:
+  "Memory limit of 512 MiB exceeded with 552 MiB used") and every request
+  failed with a 503. Production has the same memory and allows 40 requests
+  per instance, so a burst like this would do the same there today.
