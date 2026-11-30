@@ -165,6 +165,13 @@ Decisions behind it:
   API. Every email has a stop link that works without signing in, and
   one-click unsubscribe headers.
 - Onboarding with templates.
+- ✅ Return funnel (30 Nov): the admin overview shows, by week of sign-up,
+  who ran something, came back on a later day, and came back in week 2
+  (days 7–13) and week 4 (days 21–27), counted only once a cohort has had
+  the whole week (`backend/funnel.py`). Built from sign-up dates and the
+  days a member ran something (`users.activeDays`, from 30 Nov; older days
+  from saved runs). No cookies. Friends are not marked, so the author reads
+  the week-4 count knowing who they invited.
 - **Gate:** people who are not friends return in week 4.
 
 ### Later, only on the author's decision

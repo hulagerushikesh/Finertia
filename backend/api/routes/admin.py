@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Header, HTTPException, Query
 
 from admin_queries import list_runs, list_users
+import funnel
 from api import core
 from api.core import (
     inject_admin,
@@ -22,6 +23,14 @@ def admin_stats(authorization: Optional[str] = Header(None)):
     inject_admin(authorization)
     with step("admin_query"):
         return core.platform_stats(core.get_db())
+
+
+@router.get("/admin/funnel")
+def admin_funnel(authorization: Optional[str] = Header(None)):
+    """Sign-up to return, by week of sign-up (funnel.py) — admin only."""
+    inject_admin(authorization)
+    with step("admin_query"):
+        return funnel.return_funnel(core.get_db())
 
 
 @router.get("/admin/users")

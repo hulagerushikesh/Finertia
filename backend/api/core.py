@@ -8,6 +8,7 @@ test or an offline script that replaces one here replaces it everywhere.
 import contextvars
 import os
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from typing import Optional
 
 from dotenv import load_dotenv
@@ -166,6 +167,27 @@ def enforce_quota(user: dict) -> dict:
     return quota
 
 
+def active_today(profile: dict | None) -> dict:
+    """The write that adds today (UTC) to `activeDays`, or {} when it is there.
+
+    `activeDays` is the list of days the member ran something: the return
+    funnel (funnel.py) reads it to see who came back, and in which week. One
+    short string per active day, nothing about what was run.
+    """
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if today in ((profile or {}).get("activeDays") or ()):
+        return {}
+    return {"activeDays": firestore.ArrayUnion([today])}
+
+
+def mark_active(db, uid: str, profile: dict | None) -> None:
+    """active_today on its own, for a run that writes no usage counter
+    (a validation)."""
+    updates = active_today(profile)
+    if updates:
+        db.collection("users").document(uid).set(updates, merge=True)
+
+
 def record_run(db, uid: str, profile: dict, batch=None) -> None:
     """Increment the usage counters for a completed run.
 
@@ -189,6 +211,7 @@ def record_run(db, uid: str, profile: dict, batch=None) -> None:
         updates["runsThisPeriod"] = firestore.Increment(1)
     else:
         updates["runsThisPeriod"] = 1
+    updates.update(active_today(profile))
 
     ref = db.collection("users").document(uid)
     if batch is not None:

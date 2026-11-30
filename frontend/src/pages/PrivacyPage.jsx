@@ -53,7 +53,8 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong className="text-foreground font-medium">Usage counters:</strong> how many runs and
-            validations you have used this month, to apply the fair-use limits.
+            validations you have used this month, to apply the fair-use limits, and the dates on which
+            you ran something (not what you ran), so we can see whether people come back.
           </p>
           <p>
             <strong className="text-foreground font-medium">Error reports:</strong> when something breaks,

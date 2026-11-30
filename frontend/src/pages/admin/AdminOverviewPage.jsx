@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { getAdminStats } from "../../api";
 import { CHART } from "../../chartTheme";
+import ReturnFunnel from "../../components/ReturnFunnel";
 
 function KpiCard({ label, value, sub }) {
   return (
@@ -56,6 +57,8 @@ export default function AdminOverviewPage() {
         <KpiCard label="Avg Sharpe Ratio" value={stats.avg_sharpe?.toFixed(2) ?? "—"} />
         <KpiCard label="Avg Total Return" value={fmtPct(stats.avg_total_return)} />
       </div>
+
+      <ReturnFunnel />
 
       {/* Top tickers bar chart */}
       {stats.top_tickers?.length > 0 && (
