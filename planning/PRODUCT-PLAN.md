@@ -142,9 +142,10 @@ Decisions behind it:
 - Result cache; validations and index scans on Cloud Tasks with a worker, and
   progress shown in the UI.
   🟡 Validations as jobs (30 Nov): the page starts a job and asks after it,
-  showing "Waiting in line…" while it is queued (`backend/jobs.py`). Off in
-  production until Cloud Tasks is set up ([JOB-QUEUE.md](JOB-QUEUE.md));
-  index scans next.
+  showing "Waiting in line…" while it is queued (`backend/jobs.py`). On in
+  staging and production since 30 Nov ([JOB-QUEUE.md](JOB-QUEUE.md)); a
+  burst of 20 on staging all finished, where without the queue all 20
+  failed. Index scans next.
 - **Gate:** no request for a tracked ticker calls Yahoo, and a burst of 20
   backtests a second holds on staging.
 

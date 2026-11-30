@@ -52,7 +52,11 @@ tries; their owners see "taking far longer than it should" and try again.
 - **Staging: on since 30 Nov** (`finertia-jobs-staging`, TTL on
   `jobs.expiresAt` in the `staging` database). Results in
   [LOAD-TEST.md](LOAD-TEST.md#validations-through-the-job-queue-on-staging-30-nov).
-- **Production: off** (`sync`) until the author's go.
+- **Production: on since 30 Nov** (`finertia-jobs`, revision
+  `finertia-api-00027-jvs`, TTL on `jobs.expiresAt` in the default
+  database). Checked with a test task through the production queue: Cloud
+  Tasks' call was accepted (200) by the token check. Rollback:
+  `JOB_QUEUE=sync` on `finertia-api`.
 
 ## What to measure after
 
