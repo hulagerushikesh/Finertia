@@ -178,3 +178,24 @@ for the test and put back after.
   "Memory limit of 512 MiB exceeded with 552 MiB used") and every request
   failed with a 503. Production has the same memory and allows 40 requests
   per instance, so a burst like this would do the same there today.
+
+## Scans through the job queue, on staging (30 Nov)
+
+Same set-up as the validation burst above: one-instance staging, queue
+`finertia-jobs-staging` (two at a time), ten-year momentum scans with
+different look-backs fired at once; the scan and per-address limits lifted
+for the test and put back after.
+
+| Burst | Queue | Accepted | Finished | Refused | Median until result | Whole burst |
+|---|---|---|---|---|---|---|
+| 20 × Nifty 50 | on | 20 | 20 | 0 | 10.3 s | 16.7 s |
+| 10 × S&P 500 | on | 10 | 10 | 0 | 33.6 s | 55.3 s |
+| 20 × Nifty 50 | off (`sync`) | 20 | 20 | 0 | 26.5 s | 26.6 s |
+| 10 × S&P 500 | off (`sync`) | 7 | 7 | **3** (429) | 28.2 s | 49.3 s |
+
+- **With the queue nothing was refused**, and every request was answered
+  within 1.6 s with its job; the page then waits in line.
+- **Without it, small scans still finished** (each request simply held open
+  for ~26 s), **but three of ten S&P 500 scans were turned away.**
+- Scans are lighter on memory than validations: no instance ran out of
+  memory in either mode.

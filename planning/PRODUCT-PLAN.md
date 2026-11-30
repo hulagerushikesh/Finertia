@@ -152,10 +152,13 @@ Decisions behind it:
 
 ### Phase 2: the product people come back to
 
-- No-code strategy builder (10–15 common indicators to start).
-- Index scan: one rule across an index, where it held and where it failed.
-- Costs per market: US (commission-free, SEC and FINRA fees) and India
-  (brokerage, STT, exchange fees, GST, stamp duty).
+- ✅ No-code strategy builder: 12 indicators, entry and exit conditions,
+  long or short (`backend/rules.py`, the workspace's "Own rule").
+- ✅ Index scan: one rule across an index, where it held and where it failed
+  (28 Nov; on the job queue since 30 Nov).
+- ✅ Costs per market: US (commission-free, SEC fee; FINRA left out, per
+  share) and India (brokerage, STT, exchange fees, GST, stamp duty), as the
+  "auto" cost model (`backend/fees.py`).
 - Saved strategies, watchlists, end-of-day email alerts. ✅ Watchlists (29
   Nov): up to 20 named lists of up to 50 tracked stocks each, made and
   edited on the Scan page and scanned like an index (`universe`
@@ -170,7 +173,8 @@ Decisions behind it:
   `ALERT_SMTP_URL` and `ALERT_FROM` on the job and `ALERT_EMAILS=on` on the
   API. Every email has a stop link that works without signing in, and
   one-click unsubscribe headers.
-- Onboarding with templates.
+- ✅ Onboarding with templates: three worked examples to load and run
+  (`frontend/src/data/sampleStrategies.json`).
 - ✅ Return funnel (30 Nov): the admin overview shows, by week of sign-up,
   who ran something, came back on a later day, and came back in week 2
   (days 7–13) and week 4 (days 21–27), counted only once a cohort has had
