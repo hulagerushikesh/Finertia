@@ -54,8 +54,8 @@ KEEP_FOR = timedelta(days=1)
 STALE_AFTER = timedelta(minutes=15)
 MAX_RESULT_BYTES = 900_000
 
-# kind -> run(request: dict) -> dict. Filled in by the routes.
-HANDLERS: dict[str, Callable[[dict], dict]] = {}
+# kind -> run(request: dict, uid: str) -> dict. Filled in by the routes.
+HANDLERS: dict[str, Callable[[dict, str], dict]] = {}
 # Called with (uid, slot) when a job that took a free validation fails.
 ON_FAIL: dict[str, Callable[[str, dict | None], None]] = {}
 # Called with (uid, result, slot) on success, returning the stored result.
@@ -142,7 +142,7 @@ def execute(db, job_id: str) -> str:
         _fail(db, job_id, doc, f"Unknown kind of job: {doc.get('kind')}", 500)
         return "failed"
     try:
-        result = handler(doc.get("request") or {})
+        result = handler(doc.get("request") or {}, doc.get("uid"))
         done = ON_DONE.get(doc.get("kind"))
         if done:
             result = done(doc.get("uid"), result, doc.get("slot"))
@@ -161,6 +161,21 @@ def execute(db, job_id: str) -> str:
 
 
 # ---------------------------------------------------------------- the queue
+
+
+def start(db, uid: str, kind: str, request: dict, slot: dict | None = None) -> dict:
+    """Make the job and queue it; the job as its owner sees it. If the queue
+    will not take it, the job fails (giving back what it took) and the
+    caller gets a 503."""
+    job_id = create(db, uid, kind, request, slot)
+    try:
+        enqueue(db, job_id)
+    except Exception:  # noqa: BLE001
+        log.exception("could not queue a job", extra={"job_id": job_id})
+        doc = db.collection(COLLECTION).document(job_id).get().to_dict() or {}
+        _fail(db, job_id, doc, "Could not queue it.", 503)
+        raise HTTPException(status_code=503, detail="The queue is unavailable. Try again in a minute.")
+    return view(job_id, db.collection(COLLECTION).document(job_id).get().to_dict())
 
 
 def enqueue(db, job_id: str) -> None:

@@ -188,3 +188,52 @@ def test_auto_costs_price_each_scanned_stock_by_its_market(scanning, monkeypatch
     row = next(r for r in client.post("/api/scan", json=body, headers=AUTH).json()["rows"] if r["ticker"] == "AAA.NS")
     bt = client.post("/api/backtest", json={**BODY, "ticker": "AAA.NS", "cost_model": "india"}, headers=AUTH).json()
     assert row["total_return"] == bt["metrics"]["total_return"]
+
+
+# ── as a queued job (jobs.py) ────────────────────────────────────────────────
+
+def _wait(client, job):
+    import time
+
+    for _ in range(600):
+        if job["status"] not in ("queued", "running"):
+            return job
+        time.sleep(0.05)
+        job = client.get(f"/api/jobs/{job['id']}", headers=AUTH).json()
+    raise AssertionError("the scan job never finished")
+
+
+def test_a_scan_job_gives_the_scans_own_answer_and_counts_one_run(scanning, monkeypatch):
+    client, state = scanning
+    timeless = lambda d: {k: v for k, v in d.items() if k != "duration_ms"}  # noqa: E731
+    direct = client.post("/api/scan", json=BODY, headers=AUTH).json()
+    state["db"].store.pop("users/u1", None)
+    for mode in ("sync", "thread"):
+        monkeypatch.setenv("JOB_QUEUE", mode)
+        r = client.post("/api/jobs/scan", json=BODY, headers=AUTH)
+        assert r.status_code == 202, r.text
+        job = _wait(client, r.json())
+        assert job["status"] == "done", job
+        assert timeless(job["result"]) == timeless(direct)
+    assert state["db"].store["users/u1"]["runsThisPeriod"] == 1  # counted when the work is done
+
+
+def test_a_scan_job_is_refused_like_a_scan_before_any_job_is_made(scanning, monkeypatch):
+    client, state = scanning
+    monkeypatch.setenv("JOB_QUEUE", "thread")
+    r = client.post("/api/jobs/scan", json={**BODY, "universe": "watchlist", "watchlist_id": "someone-elses"}, headers=AUTH)
+    assert r.status_code == 404
+    state["profile"] = dict(PRO)
+    codes = [client.post("/api/jobs/scan", json=BODY, headers=AUTH).status_code for _ in range(4)]
+    assert codes[-1] == 429  # the same three-a-minute limit
+    assert client.post("/api/jobs/scan", json=BODY).status_code == 401
+
+
+def test_when_the_queue_is_down_the_scan_says_so(scanning, monkeypatch):
+    import jobs
+
+    client, _ = scanning
+    monkeypatch.setenv("JOB_QUEUE", "cloudtasks")
+    monkeypatch.setattr(jobs, "_cloud_task", lambda job_id: (_ for _ in ()).throw(RuntimeError("down")))
+    r = client.post("/api/jobs/scan", json=BODY, headers=AUTH)
+    assert r.status_code == 503

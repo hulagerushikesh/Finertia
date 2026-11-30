@@ -204,7 +204,7 @@ export default function DashboardPage() {
     const cfg = ranParams || params;
     const cfgIsPortfolio = cfg.mode === "portfolio";
     try {
-      setJobStatus("queued");
+      setJobStatus(null);
       const data = cfgIsPortfolio ? await validatePortfolio(cfg, setJobStatus) : await validateStrategy(cfg, setJobStatus);
       // Only onto the run it validated: if the user left, came back and ran
       // something else meanwhile, this answer is for a run no longer shown.

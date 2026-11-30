@@ -400,6 +400,14 @@ export const runScan = (send, args) =>
   call(send, "POST", "/api/v1/scan", args, {"id": "run_scan", "path": [], "query": [], "required": ["body"], "body": true});
 
 /**
+ * POST /api/v1/jobs/scan: POST /scan as a job: answered at once; the result arrives on
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{body: ScanRequest}} args
+ */
+export const startScan = (send, args) =>
+  call(send, "POST", "/api/v1/jobs/scan", args, {"id": "start_scan", "path": [], "query": [], "required": ["body"], "body": true});
+
+/**
  * GET /api/v1/rules: List Rules
  * @param {(method: string, url: string, body?: *) => Promise<*>} send
  * @param {{}} [args]

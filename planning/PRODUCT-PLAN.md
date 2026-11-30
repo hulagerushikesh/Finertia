@@ -145,7 +145,8 @@ Decisions behind it:
   showing "Waiting in line…" while it is queued (`backend/jobs.py`). On in
   staging and production since 30 Nov ([JOB-QUEUE.md](JOB-QUEUE.md)); a
   burst of 20 on staging all finished, where without the queue all 20
-  failed. Index scans next.
+  failed. ✅ Index scans as jobs too (30 Nov, `POST /jobs/scan`), on the
+  same queue, so scans and validations share the two-at-a-time line.
 - **Gate:** no request for a tracked ticker calls Yahoo, and a burst of 20
   backtests a second holds on staging.
 

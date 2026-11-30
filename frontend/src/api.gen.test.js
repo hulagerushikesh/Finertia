@@ -60,12 +60,6 @@ describe("api.js on top of it", () => {
     [() => api.saveRule("RSI dip", { a: 1 }), ["POST", "/api/v1/rules", { name: "RSI dip", rule: { a: 1 } }]],
     [() => api.updateRule("r1", { name: "n" }), ["PATCH", "/api/v1/rules/r1", { name: "n" }]],
     [() => api.deleteRule("r1"), ["DELETE", "/api/v1/rules/r1", undefined]],
-    [() => api.runScan({ strategy: "macd" }, "sp500"), ["POST", "/api/v1/scan", { strategy: "macd", universe: "sp500" }]],
-    [() => api.runScan({ strategy: "macd" }, "sp500", "w1"), ["POST", "/api/v1/scan", { strategy: "macd", universe: "sp500" }]],
-    [
-      () => api.runScan({ strategy: "macd" }, "watchlist", "w1"),
-      ["POST", "/api/v1/scan", { strategy: "macd", universe: "watchlist", watchlist_id: "w1" }],
-    ],
     [() => api.listWatchlists(), ["GET", "/api/v1/watchlists", undefined]],
     [() => api.saveWatchlist("Banks", ["SBIN.NS"]), ["POST", "/api/v1/watchlists", { name: "Banks", tickers: ["SBIN.NS"] }]],
     [() => api.updateWatchlist("w1", { tickers: ["A"] }), ["PATCH", "/api/v1/watchlists/w1", { tickers: ["A"] }]],
@@ -113,6 +107,15 @@ describe("validations run as jobs", () => {
     expect(urls()).toEqual(["POST /api/v1/jobs/validate", "GET /api/v1/jobs/j1", "GET /api/v1/jobs/j1"]);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ ticker: "AAPL" });
     expect(heard).toEqual(["queued", "running", "done"]);
+  });
+
+  it("a scan is a job too, and sends its list only for a watchlist", async () => {
+    replies = [{ id: "s1", status: "done", result: { rows: [] } }, { id: "s2", status: "done", result: {} }];
+    expect(await api.runScan({ strategy: "macd" }, "sp500", "w1")).toEqual({ rows: [] });
+    await api.runScan({ strategy: "macd" }, "watchlist", "w1");
+    expect(urls()).toEqual(["POST /api/v1/jobs/scan", "POST /api/v1/jobs/scan"]);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ strategy: "macd", universe: "sp500" });
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ strategy: "macd", universe: "watchlist", watchlist_id: "w1" });
   });
 
   it("a job already done needs no asking; a failed one rejects with its reason", async () => {

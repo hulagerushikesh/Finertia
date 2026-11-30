@@ -69,7 +69,7 @@ def test_a_job_that_fails_says_why_and_gives_the_free_validation_back(api, monke
     monkeypatch.setattr(validations, "take_validation_slot", core.take_validation_slot)
     monkeypatch.setattr(validations, "give_back_validation_slot", core.give_back_validation_slot)
 
-    def boom(d):
+    def boom(d, uid):
         raise RuntimeError("engine fell over")
 
     monkeypatch.setitem(jobs.HANDLERS, "validate", boom)
@@ -102,7 +102,7 @@ def test_only_the_owner_reads_a_job(api, monkeypatch):  # noqa: F811
 def test_a_job_runs_once_however_often_the_queue_delivers_it(api, monkeypatch):  # noqa: F811
     _, state = api
     db, runs = state["db"], []
-    monkeypatch.setitem(jobs.HANDLERS, "count", lambda d: runs.append(1) or {"ok": True})
+    monkeypatch.setitem(jobs.HANDLERS, "count", lambda d, uid: runs.append(1) or {"ok": True})
     job_id = jobs.create(db, "u1", "count", {})
     assert jobs.execute(db, job_id) == "done"
     assert jobs.execute(db, job_id) == "done" and runs == [1]
