@@ -154,7 +154,8 @@ Decisions behind it:
 
 - ✅ No-code strategy builder: 12 indicators, entry and exit conditions,
   long or short (`backend/rules.py`, the workspace's "Own rule").
-- Index scan: one rule across an index, where it held and where it failed.
+- ✅ Index scan: one rule across an index, where it held and where it failed
+  (28 Nov; on the job queue since 30 Nov).
 - Costs per market: US (commission-free, SEC and FINRA fees) and India
   (brokerage, STT, exchange fees, GST, stamp duty).
 - Saved strategies, watchlists, end-of-day email alerts. ✅ Watchlists (29
