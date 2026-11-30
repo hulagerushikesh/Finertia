@@ -70,8 +70,9 @@ FRESH_DAYS = 4
 # Replies go to the support inbox, never to the sending address (which
 # receives nothing).
 REPLY_TO = os.environ.get("ALERT_REPLY_TO", "support@hulage.in")
-# At most this many emails a run: the free sending plan allows 100 a day, so
-# a run never pays. Anyone over the cap still sees the result on the site.
+# At most this many emails a run, which bounds what sending can cost
+# (planning/ALERT-EMAILS.md). Anyone over the cap still sees the result on
+# the site.
 MAX_EMAILS = int(os.environ.get("ALERT_MAX_EMAILS", "90"))
 
 NOT_ADVICE = (

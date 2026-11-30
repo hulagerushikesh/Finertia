@@ -9,36 +9,48 @@ results show on the Scan page. Until this is done, nothing is emailed.
 
 ## The choice
 
-- **Provider: Resend, free plan.** It allows 3,000 emails a month and 100 a
-  day, and costs ₹0. It sends over plain SMTP, so the code needs no change
-  and any other provider can replace it later. Resend sets up its DNS records
-  on Cloudflare itself, which is where `hulage.in` is.
+- **Provider: Zoho ZeptoMail, India data centre** (chosen by the author on
+  30 Nov, over Resend, Brevo, Amazon SES and Gmail). It is an Indian company,
+  and an account made at `zeptomail.zoho.in` keeps its data in India. It
+  charges per email, with no monthly fee: one credit is 10,000 emails, the
+  first credit is free, and credits expire six months after purchase. It
+  sends over plain SMTP, so the code needs no change and another provider
+  can replace it later.
 - **Sending address: `Finertia <alerts@hulage.in>`.** Replies go to
   `support@hulage.in` (`ALERT_REPLY_TO`), which already forwards to the
   author. `alerts@` itself receives nothing.
-- **Daily cap: 90 emails a run** (`ALERT_MAX_EMAILS`), under the free 100 a
-  day. A member over the cap still sees the result on the site, marked as not
-  emailed.
-- **Keeping the key secret:** the SMTP address carries the API key, so it is
-  kept in Secret Manager (`finertia-alert-smtp`), not in a plain setting, and
-  only the service account the job runs as can read it.
+- **Cap: 90 emails a run** (`ALERT_MAX_EMAILS`). This bounds the spend to at
+  most about two credits every six months. A member over the cap still sees
+  the result on the site, marked as not emailed.
+- **Keeping the password secret:** the SMTP address carries ZeptoMail's
+  sending password, so it is kept in Secret Manager (`finertia-alert-smtp`),
+  not in a plain setting, and only the service account the job runs as can
+  read it. That password can only send mail through its Mail Agent; it cannot
+  sign in to the account.
+- **Privacy page** names ZeptoMail as the service that sends alert emails.
 
 ## Steps
 
 **The author** (needs their own sign-in):
 
-1. Make a free account at resend.com. Add the domain `hulage.in` and let it
-   set up the records on Cloudflare. These go on `send.hulage.in` and
-   `resend._domainkey.hulage.in`, so they leave the support inbox's mail
-   records alone. Wait for the domain to show "Verified".
-2. Create an API key with "Sending access" only, for `hulage.in`.
-3. Store it. The key is typed at a hidden prompt, so it never appears on
-   screen or in shell history:
+1. Make an account at **zeptomail.zoho.in**, the India data centre, not
+   zoho.com. Add the domain `hulage.in`. ZeptoMail shows two DNS records: a
+   TXT record for DKIM and a CNAME record for bounces. Add both in Cloudflare
+   (hulage.in → DNS), with the CNAME set to "DNS only". They leave the
+   support inbox's mail records alone. Then click Verify for each record.
+2. Answer ZeptoMail's account review: what is sent (end-of-day alerts a
+   member turned on for their own saved rules, with a stop link) and to whom
+   (signed-up members with verified addresses, low volume). Sending to
+   outside addresses opens once Zoho approves.
+3. In the Mail Agent, open **SMTP** and copy the password. The username is
+   always `emailapikey`. Store the password with this command. It is typed
+   at a hidden prompt, so it never appears on screen or in shell history,
+   and the command escapes any `/` or `+` in it:
 
 ```bash
-read -rs "K?Resend API key: "; echo
-printf 'smtps://resend:%s@smtp.resend.com:465' "$K" | gcloud secrets create finertia-alert-smtp \
-  --data-file=- --replication-policy automatic --project momentbacktracking; unset K
+read -rs "K?ZeptoMail SMTP password: "; echo
+K="$K" python3 -c 'import os,sys,urllib.parse as u; sys.stdout.write("smtps://emailapikey:"+u.quote(os.environ["K"],safe="")+"@smtp.zeptomail.in:465")' \
+  | gcloud secrets create finertia-alert-smtp --data-file=- --replication-policy automatic --project momentbacktracking; unset K
 ```
 
 **Then Claude:**
@@ -66,4 +78,5 @@ results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
 
 ## Status
 
-- **30 Nov:** code ready (cap, reply address, test email). Waiting on steps 1–3.
+- **30 Nov:** code ready (cap, reply address, test email). Provider chosen:
+  ZeptoMail. Waiting on steps 1–3.
