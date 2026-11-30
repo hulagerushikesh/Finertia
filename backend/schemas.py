@@ -26,6 +26,8 @@ TRADING_DAYS_PER_YEAR = 252
 CALENDAR_DAYS_PER_YEAR = 365
 # NSE symbols run long: BHARTIARTL.NS and BAJAJ-AUTO.NS are 13.
 MAX_TICKER_LEN = 20
+# ScanRequest.universe for one of the user's own lists (api/routes/watchlists.py).
+WATCHLIST = "watchlist"
 TICKER_PUNCTUATION = ".-^=&"
 
 # Fields that belong to the risk overlays rather than to a strategy. A run
@@ -238,7 +240,8 @@ class ValidateRequest(BacktestRequest):
 
 
 class ScanRequest(BacktestRequest):
-    """One strategy across every stock in a tracked index (scan.py).
+    """One strategy across every stock in a tracked index (scan.py), or in
+    one of the user's watchlists (`universe` "watchlist" and its id).
 
     Every strategy and risk field is the backtest's own, validated the same
     way. The inherited `ticker` is a placeholder for the parent's checks; the
@@ -246,6 +249,7 @@ class ScanRequest(BacktestRequest):
     """
 
     universe: str
+    watchlist_id: Optional[str] = Field(None, min_length=1, max_length=64)
 
     @model_validator(mode="before")
     @classmethod
@@ -259,9 +263,15 @@ class ScanRequest(BacktestRequest):
     def _known_universe(cls, v: str) -> str:
         from api.routes.scans import SCANNABLE  # noqa: PLC0415 — avoids an import cycle
 
-        if v not in SCANNABLE:
-            raise ValueError(f"Scans cover {', '.join(SCANNABLE)} for now.")
+        if v not in SCANNABLE and v != WATCHLIST:
+            raise ValueError(f"Scans cover {', '.join(SCANNABLE)} or one of your watchlists for now.")
         return v
+
+    @model_validator(mode="after")
+    def _watchlist_named(self):
+        if self.universe == WATCHLIST and not self.watchlist_id:
+            raise ValueError("Say which watchlist to scan.")
+        return self
 
 
 class PortfolioRequest(BacktestRequest):

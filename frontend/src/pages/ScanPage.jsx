@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { listRules, runScan } from "../api";
+import { listRules, listWatchlists, runScan } from "../api";
 import { DEFAULTS, STRATEGIES } from "../components/ConfigPanel";
+import Watchlists from "../components/Watchlists";
 import { decodeParams } from "../utils/permalink";
 import Spinner from "../components/Spinner";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,18 @@ export default function ScanPage() {
     [workspace, chosen]
   );
   const [universe, setUniverse] = useState("nifty50");
+  // The user's own lists; picking one sets universe to "watchlist".
+  const [lists, setLists] = useState({ watchlists: [], max: 20, max_tickers: 50 });
+  const [listId, setListId] = useState(null);
+  useEffect(() => {
+    listWatchlists()
+      .then((d) => setLists({ max: 20, max_tickers: 50, ...d, watchlists: d.watchlists || [] }))
+      .catch(() => {});
+  }, []);
+  function pickList(id) {
+    setListId(id);
+    setUniverse(id ? "watchlist" : "nifty50");
+  }
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState(null);
@@ -93,7 +106,7 @@ export default function ScanPage() {
     setRunning(true);
     setError(null);
     try {
-      setResult(await runScan({ ...params, mode: "single" }, universe));
+      setResult(await runScan({ ...params, mode: "single" }, universe, listId));
     } catch (err) {
       setError(err.message || "The scan failed.");
     } finally {
@@ -159,7 +172,10 @@ export default function ScanPage() {
             key={u.id}
             type="button"
             aria-pressed={universe === u.id}
-            onClick={() => setUniverse(u.id)}
+            onClick={() => {
+              setUniverse(u.id);
+              setListId(null);
+            }}
             className={cn(
               "tap-safe rounded-md border px-3 py-1.5 text-sm transition-colors",
               universe === u.id ? "border-pencil text-foreground bg-muted" : "border-border text-graphite hover:bg-muted/60"
@@ -173,6 +189,17 @@ export default function ScanPage() {
           {running ? "Scanning…" : "Run scan"}
         </Button>
       </div>
+      <Watchlists
+        lists={lists.watchlists}
+        max={lists.max}
+        maxTickers={lists.max_tickers}
+        selectedId={listId}
+        onSelect={(id) => {
+          pickList(id);
+          setResult(null);
+        }}
+        onChange={(watchlists) => setLists((l) => ({ ...l, watchlists }))}
+      />
       {running && UNIVERSES.find((u) => u.id === universe)?.slow && (
         <p className="text-xs text-graphite mt-3" role="status">
           Five hundred stocks: this can take up to half a minute the first time, and a few seconds after that.
@@ -210,6 +237,8 @@ export default function ScanPage() {
               stock by more than a 5% test allows for chance. Test enough stocks and some pass by luck, which
               is why the count chance would give sits beside it. Past results on these stocks, not a
               forecast for any of them.
+              {result.universe === "watchlist" &&
+                " You chose these stocks, so the count describes them only, not the market they come from."}
             </p>
           </div>
 

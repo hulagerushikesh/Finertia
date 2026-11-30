@@ -150,7 +150,11 @@ Decisions behind it:
 - Index scan: one rule across an index, where it held and where it failed.
 - Costs per market: US (commission-free, SEC and FINRA fees) and India
   (brokerage, STT, exchange fees, GST, stamp duty).
-- Saved strategies, watchlists, end-of-day email alerts.
+- Saved strategies, watchlists, end-of-day email alerts. ✅ Watchlists (29
+  Nov): up to 20 named lists of up to 50 tracked stocks each, made and
+  edited on the Scan page and scanned like an index (`universe`
+  "watchlist"); a list accepts only stocks the nightly load stores, so a
+  scan of one never calls Yahoo. Exported and deleted with the account.
 - Onboarding with templates.
 - **Gate:** people who are not friends return in week 4.
 

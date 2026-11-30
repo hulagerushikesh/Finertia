@@ -42,6 +42,10 @@ export default function PrivacyPage() {
             conditions of each rule you choose to save, so you can run it again.
           </p>
           <p>
+            <strong className="text-foreground font-medium">Your watchlists:</strong> the name and the
+            stocks of each list you make, so you can scan it again.
+          </p>
+          <p>
             <strong className="text-foreground font-medium">Usage counters:</strong> how many runs and
             validations you have used this month, to apply the fair-use limits.
           </p>
@@ -73,7 +77,7 @@ export default function PrivacyPage() {
         <Section id="rights" title="Your choices">
           <p>
             From your <Link to="/profile" className="text-pencil underline underline-offset-2">profile</Link>{" "}
-            you can download everything stored about you, and delete your account with all its runs and saved rules.
+            you can download everything stored about you, and delete your account with all its runs, saved rules and watchlists.
             Deletion removes them from the live database at once; backups age out within 14 weeks.
           </p>
           <p>

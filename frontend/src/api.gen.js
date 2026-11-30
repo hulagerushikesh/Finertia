@@ -138,6 +138,7 @@
  * @property {string} [cost_model] Default "flat".
  * @property {number} [slippage_bps] Default 2.0.
  * @property {string} universe
+ * @property {(string|null)} [watchlist_id]
  */
 
 /**
@@ -174,6 +175,18 @@
  * @property {number} [split_ratio] Default 0.7.
  * @property {number} [permutation_trials] Default 500.
  * @property {number} [rolling_folds] Default 4.
+ */
+
+/**
+ * @typedef {Object} WatchlistIn
+ * @property {string} name
+ * @property {Array<string>} tickers
+ */
+
+/**
+ * @typedef {Object} WatchlistPatch
+ * @property {(string|null)} [name]
+ * @property {(Array<string>|null)} [tickers]
  */
 
 /**
@@ -382,3 +395,35 @@ export const updateRule = (send, args) =>
  */
 export const deleteRule = (send, args) =>
   call(send, "DELETE", "/api/v1/rules/{rule_id}", args, {"id": "delete_rule", "path": ["rule_id"], "query": [], "required": ["rule_id"], "body": false});
+
+/**
+ * GET /api/v1/watchlists: List Watchlists
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{}} [args]
+ */
+export const listWatchlists = (send, args = {}) =>
+  call(send, "GET", "/api/v1/watchlists", args, {"id": "list_watchlists", "path": [], "query": [], "required": [], "body": false});
+
+/**
+ * POST /api/v1/watchlists: Save Watchlist
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{body: WatchlistIn}} args
+ */
+export const saveWatchlist = (send, args) =>
+  call(send, "POST", "/api/v1/watchlists", args, {"id": "save_watchlist", "path": [], "query": [], "required": ["body"], "body": true});
+
+/**
+ * PATCH /api/v1/watchlists/{watchlist_id}: Update Watchlist
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{watchlist_id: string, body: WatchlistPatch}} args
+ */
+export const updateWatchlist = (send, args) =>
+  call(send, "PATCH", "/api/v1/watchlists/{watchlist_id}", args, {"id": "update_watchlist", "path": ["watchlist_id"], "query": [], "required": ["watchlist_id", "body"], "body": true});
+
+/**
+ * DELETE /api/v1/watchlists/{watchlist_id}: Delete Watchlist
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{watchlist_id: string}} args
+ */
+export const deleteWatchlist = (send, args) =>
+  call(send, "DELETE", "/api/v1/watchlists/{watchlist_id}", args, {"id": "delete_watchlist", "path": ["watchlist_id"], "query": [], "required": ["watchlist_id"], "body": false});
