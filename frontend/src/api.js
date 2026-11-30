@@ -26,11 +26,11 @@ import {
   myUsage as genMyUsage,
   runBacktest as genRunBacktest,
   runPortfolio as genRunPortfolio,
-  runScan as genRunScan,
   saveAlert as genSaveAlert,
   saveRule as genSaveRule,
   saveWatchlist as genSaveWatchlist,
   startPortfolioValidation as genStartPortfolioValidation,
+  startScan as genStartScan,
   startValidation as genStartValidation,
   updateAlert as genUpdateAlert,
   updateRule as genUpdateRule,
@@ -186,10 +186,14 @@ export const deleteAlert = (id) => genDeleteAlert(send, { alert_id: id });
  * One strategy across a tracked index, or across one of the user's watchlists
  * when `universe` is "watchlist" (backend/scan.py).
  */
-export const runScan = (params, universe, watchlistId) =>
-  genRunScan(send, {
-    body: { ...params, universe, ...(universe === "watchlist" ? { watchlist_id: watchlistId } : {}) },
-  });
+export const runScan = (params, universe, watchlistId, onStatus) =>
+  runJob(
+    () =>
+      genStartScan(send, {
+        body: { ...params, universe, ...(universe === "watchlist" ? { watchlist_id: watchlistId } : {}) },
+      }),
+    onStatus
+  );
 
 export const runPortfolio = (params) => genRunPortfolio(send, { body: params });
 

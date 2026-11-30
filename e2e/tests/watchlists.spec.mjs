@@ -20,7 +20,8 @@ test("make a watchlist, scan it, edit it, delete it", async ({ page }) => {
   const chip = page.getByRole("button", { name: /Two big ones/ });
   await expect(chip).toHaveAttribute("aria-pressed", "true");
 
-  const sent = page.waitForRequest((r) => r.url().endsWith("/api/v1/scan") && r.method() === "POST");
+  // A scan runs as a queued job (backend/jobs.py); the suite's API uses the thread queue.
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/v1/jobs/scan") && r.method() === "POST");
   await page.getByRole("button", { name: "Run scan" }).click();
   expect((await sent).postDataJSON()).toMatchObject({ universe: "watchlist" });
   await expect(page.getByText(/Two big ones · 2 stocks/)).toBeVisible();

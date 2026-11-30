@@ -103,6 +103,8 @@ export default function ScanPage() {
   }
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
+  // "queued" while the scan waits for room on the server (backend/jobs.py).
+  const [jobStatus, setJobStatus] = useState(null);
   const [error, setError] = useState(null);
   const [sort, setSort] = useState(["sharpe_ratio", -1]);
 
@@ -114,7 +116,8 @@ export default function ScanPage() {
     setRunning(true);
     setError(null);
     try {
-      setResult(await runScan({ ...params, mode: "single" }, universe, listId));
+      setJobStatus(null);
+      setResult(await runScan({ ...params, mode: "single" }, universe, listId, setJobStatus));
     } catch (err) {
       setError(err.message || "The scan failed.");
     } finally {
@@ -219,7 +222,12 @@ export default function ScanPage() {
           }));
         }}
       />
-      {running && UNIVERSES.find((u) => u.id === universe)?.slow && (
+      {running && jobStatus === "queued" && (
+        <p className="text-xs text-graphite mt-3" role="status">
+          Waiting in line: other scans and validations are running, and yours starts as soon as there is room.
+        </p>
+      )}
+      {running && jobStatus !== "queued" && UNIVERSES.find((u) => u.id === universe)?.slow && (
         <p className="text-xs text-graphite mt-3" role="status">
           Five hundred stocks: this can take up to half a minute the first time, and a few seconds after that.
         </p>

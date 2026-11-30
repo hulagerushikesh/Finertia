@@ -82,26 +82,15 @@ def _give_back(uid, slot):
     give_back_validation_slot({"uid": uid}, slot)
 
 
-jobs.HANDLERS["validate"] = lambda d: _validate_single(ValidateRequest(**d))
-jobs.HANDLERS["validate_portfolio"] = lambda d: _validate_book(PortfolioValidateRequest(**d))
+jobs.HANDLERS["validate"] = lambda d, uid: _validate_single(ValidateRequest(**d))
+jobs.HANDLERS["validate_portfolio"] = lambda d, uid: _validate_book(PortfolioValidateRequest(**d))
 for _kind in ("validate", "validate_portfolio"):
     jobs.ON_DONE[_kind] = _done
     jobs.ON_FAIL[_kind] = _give_back
 
 
 def _start(kind: str, user: dict, slot, req) -> dict:
-    db = core.get_db()
-    job_id = jobs.create(db, user["uid"], kind, req.model_dump(mode="json"), slot)
-    try:
-        jobs.enqueue(db, job_id)
-    except Exception:
-        core.log.exception("could not queue a job", extra={"job_id": job_id})
-        give_back_validation_slot(user, slot)
-        db.collection(jobs.COLLECTION).document(job_id).set(
-            {"status": "failed", "error": "Could not queue it.", "error_status": 503}, merge=True
-        )
-        raise HTTPException(status_code=503, detail="The queue is unavailable. Try again in a minute.")
-    return jobs.view(job_id, db.collection(jobs.COLLECTION).document(job_id).get().to_dict())
+    return jobs.start(core.get_db(), user["uid"], kind, req.model_dump(mode="json"), slot)
 
 
 @router.post("/jobs/validate", status_code=202)

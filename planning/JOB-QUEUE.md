@@ -3,8 +3,8 @@
 _30 Nov 2026. Code: `backend/jobs.py`, `backend/api/routes/jobs.py`. Phase 1
 of [PRODUCT-PLAN.md](PRODUCT-PLAN.md)._
 
-Validations now go through `POST /jobs/validate` and
-`POST /jobs/portfolio-validate`; the page asks `GET /jobs/{id}` until the job
+Validations and index scans now go through `POST /jobs/validate`,
+`POST /jobs/portfolio-validate` and `POST /jobs/scan`; the page asks `GET /jobs/{id}` until the job
 is done. Where the work runs is `JOB_QUEUE` on the service:
 
 | `JOB_QUEUE` | Where a validation runs | Used by |

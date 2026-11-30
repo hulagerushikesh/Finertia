@@ -66,7 +66,7 @@ describe("ScanPage", () => {
     expect(screen.getByText("MACD", { exact: false })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Nasdaq-100" }));
     await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
-    expect(api.runScan).toHaveBeenCalledWith(expect.objectContaining({ strategy: "macd" }), "nasdaq100", null);
+    expect(api.runScan).toHaveBeenCalledWith(expect.objectContaining({ strategy: "macd" }), "nasdaq100", null, expect.any(Function));
     expect(await screen.findByText(/Beat holding the stock on 1 of 3/)).toBeInTheDocument();
     expect(screen.getByText(/chance alone would give less than one/)).toBeInTheDocument();
     expect(screen.getByText(/Skipped: DDD/)).toBeInTheDocument();
@@ -116,7 +116,8 @@ describe("ScanPage — a saved rule", () => {
     expect(api.runScan).toHaveBeenCalledWith(
       expect.objectContaining({ strategy: "rules", rule: RSI, start: "2018-01-01", transaction_cost: 0.002 }),
       "nifty50",
-      null
+      null,
+      expect.any(Function)
     );
   });
 
@@ -138,13 +139,29 @@ describe("ScanPage — a saved rule", () => {
 });
 
 describe("ScanPage — the S&P 500", () => {
+  it("says it is waiting in line while the scan is queued", async () => {
+    let finish;
+    api.runScan.mockImplementation((p, u, l, onStatus) => {
+      onStatus("queued");
+      return new Promise((r) => (finish = () => { onStatus("running"); r(RESULT); }));
+    });
+    renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "S&P 500" }));
+    await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
+    expect(await screen.findByText(/Waiting in line/)).toBeInTheDocument();
+    expect(screen.queryByText(/up to half a minute/)).toBeNull();
+    finish();
+    expect(await screen.findByText(/Beat holding the stock on 1 of 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/Waiting in line/)).toBeNull();
+  });
+
   it("offers the S&P 500 and says it takes longer", async () => {
     let finish;
     api.runScan.mockReturnValue(new Promise((r) => (finish = r)));
     renderPage();
     await userEvent.click(screen.getByRole("button", { name: "S&P 500" }));
     await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
-    expect(api.runScan).toHaveBeenCalledWith(expect.anything(), "sp500", null);
+    expect(api.runScan).toHaveBeenCalledWith(expect.anything(), "sp500", null, expect.any(Function));
     expect(screen.getByRole("status")).toHaveTextContent("up to half a minute");
     finish(RESULT);
     expect(await screen.findByText(/Beat holding the stock on 1 of 3/)).toBeInTheDocument();
@@ -162,12 +179,12 @@ describe("ScanPage — watchlists", () => {
     expect(screen.getByRole("button", { name: /Banks/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Nifty 50" })).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
-    expect(api.runScan).toHaveBeenCalledWith(expect.objectContaining({ strategy: "macd" }), "watchlist", "w1");
+    expect(api.runScan).toHaveBeenCalledWith(expect.objectContaining({ strategy: "macd" }), "watchlist", "w1", expect.any(Function));
     expect(await screen.findByText(/You chose these stocks/)).toBeInTheDocument();
     // Back to an index: the list is no longer sent.
     await userEvent.click(screen.getByRole("button", { name: "Nasdaq-100" }));
     await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
-    expect(api.runScan).toHaveBeenLastCalledWith(expect.anything(), "nasdaq100", null);
+    expect(api.runScan).toHaveBeenLastCalledWith(expect.anything(), "nasdaq100", null, expect.any(Function));
   });
 
   it("makes a list, which is then picked", async () => {

@@ -6,6 +6,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Header, HTTPException
 
+import jobs
 from api import core
 from api.core import enforce_quota, inject_user, record_run, scan_limiter
 from data import PARTIAL_YEAR_TTL, NotCachedError, _MemoryCache, cached_ohlcv_many
@@ -35,13 +36,26 @@ def run_scan(req: ScanRequest, authorization: Optional[str] = Header(None)):
     saved to history. Prices come from the nightly store only — a scan never
     calls Yahoo; a stock missing from the store is listed as skipped.
     """
+    user = _admit(authorization, req)
+    return _scan(req, user["uid"], user["profile"])
+
+
+def _admit(authorization, req):
+    """Every check a scan passes before it runs. A watchlist is checked here
+    too, so someone else's list is refused before any job is made."""
     user = inject_user(authorization, limit=(scan_limiter, "scans", 1))
     enforce_quota(user)
+    if req.universe == WATCHLIST:
+        watchlists.owned(core.get_db(), user["uid"], req.watchlist_id)
+    return user
+
+
+def _scan(req: ScanRequest, uid: str, profile: dict) -> dict:
     started = time.time()
 
     if req.universe == WATCHLIST:
         # The caller's own list; someone else's id is a 404 (watchlists.owned).
-        _, wl = watchlists.owned(core.get_db(), user["uid"], req.watchlist_id)
+        _, wl = watchlists.owned(core.get_db(), uid, req.watchlist_id)
         universe = {"title": wl["name"], "as_of": str(wl.get("updatedAt") or "")[:10], "tickers": wl["tickers"]}
     else:
         universe = universes.load(req.universe)
@@ -80,7 +94,7 @@ def run_scan(req: ScanRequest, authorization: Optional[str] = Header(None)):
 
     db = core.get_db()
     batch = db.batch()
-    record_run(db, user["uid"], user["profile"], batch=batch)
+    record_run(db, uid, profile, batch=batch)
     batch.commit()
 
     return {
@@ -94,3 +108,24 @@ def run_scan(req: ScanRequest, authorization: Optional[str] = Header(None)):
         "rows": rows,
         "duration_ms": int((time.time() - started) * 1000),
     }
+
+
+# ------------------------------------------------------------ as a queued job
+#
+# The same checks and the same work, run from the job queue (jobs.py); the
+# page asks GET /jobs/{id} for the answer. POST /scan stays for open pages.
+
+
+def _scan_job(request: dict, uid: str) -> dict:
+    return _scan(ScanRequest(**request), uid, core.get_user_profile(uid) or {})
+
+
+jobs.HANDLERS["scan"] = _scan_job
+
+
+@router.post("/jobs/scan", status_code=202)
+def start_scan(req: ScanRequest, authorization: Optional[str] = Header(None)):
+    """POST /scan as a job: answered at once; the result arrives on
+    GET /jobs/{id}. Under JOB_QUEUE=sync it is already done."""
+    user = _admit(authorization, req)
+    return jobs.start(core.get_db(), user["uid"], "scan", req.model_dump(mode="json"))
