@@ -3,6 +3,7 @@ each of the user's chosen watchlists and say where it changed position.
 
     python -m alerts                 # the evening run (nightly_prices calls it)
     python -m alerts --dry-run       # work it out, write and send nothing
+    python -m alerts --test-to ADDR  # one sample email, to check sending
 
 An alert is `alerts/{id}`: `{uid, rule_id, watchlist_id, active, token,
 createdAt, updatedAt, lastRun, lastBars}` (api/routes/alerts.py). Each run:
@@ -66,6 +67,13 @@ HISTORY_YEARS = 5
 # A last close older than this many days is not "today's" (a holiday is at most
 # a long weekend; a stock that stopped trading never is).
 FRESH_DAYS = 4
+# Replies go to the support inbox, never to the sending address (which
+# receives nothing).
+REPLY_TO = os.environ.get("ALERT_REPLY_TO", "support@hulage.in")
+# At most this many emails a run, which bounds what sending can cost
+# (planning/ALERT-EMAILS.md). Anyone over the cap still sees the result on
+# the site.
+MAX_EMAILS = int(os.environ.get("ALERT_MAX_EMAILS", "90"))
 
 NOT_ADVICE = (
     "These are facts about past prices, worked out by the rule you wrote. They are not advice, "
@@ -161,6 +169,8 @@ def smtp_sender() -> Callable[[str, str, str, str], None] | None:
     def send(to: str, subject: str, body: str, unsubscribe: str) -> None:
         msg = EmailMessage()
         msg["From"], msg["To"], msg["Subject"] = sender, to, subject
+        if REPLY_TO:
+            msg["Reply-To"] = REPLY_TO
         # One-click unsubscribe (RFC 8058): mail apps show their own button.
         msg["List-Unsubscribe"] = f"<{unsubscribe}>"
         msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
@@ -207,7 +217,7 @@ def run(db, *, today: date | None = None, send=None, lookup_user=None, read_pric
     by_user: dict[str, list[dict]] = defaultdict(list)
     results: list[tuple[str, dict, dict]] = []
     summary = {"date": today.isoformat(), "alerts": len(alerts), "events": 0, "emails": 0,
-               "removed": 0, "skipped_unverified": 0, "send_failed": 0}
+               "removed": 0, "skipped_unverified": 0, "send_failed": 0, "over_cap": 0}
 
     for alert_id, alert in alerts:
         rule = _doc(db, "rules", alert.get("rule_id", ""))
@@ -235,6 +245,9 @@ def run(db, *, today: date | None = None, send=None, lookup_user=None, read_pric
         return summary
     if send:
         for uid, items in by_user.items():
+            if summary["emails"] >= MAX_EMAILS:
+                summary["over_cap"] += 1
+                continue
             email, verified = lookup_user(uid)
             if not email or not verified:
                 summary["skipped_unverified"] += 1
@@ -280,11 +293,31 @@ def run_evening(*, dry_run: bool = False) -> dict:
     return summary
 
 
+def send_test(to: str) -> int:
+    """One sample email through the real sender, to check the setup. Reads
+    no alerts and writes nothing. 0 when the provider accepted it."""
+    send = smtp_sender()
+    if send is None:
+        print(json.dumps({"message": "alert test", "sent": False, "why": "ALERT_SMTP_URL or ALERT_FROM is not set"}))
+        return 1
+    subject, body = compose([{
+        "rule": "Sample rule", "list": "Sample list", "direction": "long", "token": "sample",
+        "events": [{"ticker": "SAMPLE", "kind": "entry", "date": date.today().isoformat(), "close": 100.0}],
+    }])
+    body = "This is a test of Finertia's alert emails. The rule, list and stock below are made up.\n\n" + body
+    send(to, f"[Test] {subject}", body, f"{SITE}/scan")
+    print(json.dumps({"message": "alert test", "sent": True}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="work it out, write and send nothing")
+    ap.add_argument("--test-to", metavar="ADDRESS", help="send one sample email to ADDRESS and stop")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    if args.test_to:
+        return send_test(args.test_to)
     run_evening(dry_run=args.dry_run)
     return 0
 

@@ -25,7 +25,17 @@ export function lastRunText(run) {
  * checked each evening after the nightly price load (backend/alerts.py).
  * An alert reports a change of position only, in the rule's own terms.
  */
-export default function Alerts({ state, rule, list, onChange }) {
+/** What a member still needs before an alert can be added. Shown, not hidden,
+ * so a new member can find alerts at all. */
+export function howToAdd(hasRules, hasLists) {
+  if (!hasRules && !hasLists)
+    return "An alert needs a saved rule and a list of your own stocks. Save a rule in the Workspace, then make a list above.";
+  if (!hasRules) return "An alert needs a saved rule. Save one in the Workspace, then choose it above.";
+  if (!hasLists) return "An alert needs a list of your own stocks. Make one above.";
+  return "To add one, choose a saved rule and one of your lists above.";
+}
+
+export default function Alerts({ state, rule, list, hasRules = true, hasLists = true, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [confirming, setConfirming] = useState(null);
@@ -113,7 +123,7 @@ export default function Alerts({ state, rule, list, onChange }) {
             </Button>
           )
         ) : (
-          <p className="text-xs text-graphite">To add one, choose a saved rule and one of your lists above.</p>
+          <p className="text-xs text-graphite">{howToAdd(hasRules, hasLists)}</p>
         )}
       </div>
       {error && (

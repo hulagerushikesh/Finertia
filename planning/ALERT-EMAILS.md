@@ -1,0 +1,82 @@
+# Alert emails: switching them on
+
+_30 Nov 2026. Code: `backend/alerts.py` (sending), `backend/api/routes/alerts.py`
+(`ALERT_EMAILS`, which tells the Scan page that emails go out). Phase 1 of
+[PRODUCT-PLAN.md](PRODUCT-PLAN.md)._
+
+Alerts already run every evening after the nightly price load, and their
+results show on the Scan page. Until this is done, nothing is emailed.
+
+## The choice
+
+- **Provider: Zoho ZeptoMail, India data centre** (chosen by the author on
+  30 Nov, over Resend, Brevo, Amazon SES and Gmail). It is an Indian company,
+  and an account made at `zeptomail.zoho.in` keeps its data in India. It
+  charges per email, with no monthly fee: one credit is 10,000 emails, the
+  first credit is free, and credits expire six months after purchase. It
+  sends over plain SMTP, so the code needs no change and another provider
+  can replace it later.
+- **Sending address: `Finertia <alerts@hulage.in>`.** Replies go to
+  `support@hulage.in` (`ALERT_REPLY_TO`), which already forwards to the
+  author. `alerts@` itself receives nothing.
+- **Cap: 90 emails a run** (`ALERT_MAX_EMAILS`). This bounds the spend to at
+  most about two credits every six months. A member over the cap still sees
+  the result on the site, marked as not emailed.
+- **Keeping the password secret:** the SMTP address carries ZeptoMail's
+  sending password, so it is kept in Secret Manager (`finertia-alert-smtp`),
+  not in a plain setting, and only the service account the job runs as can
+  read it. That password can only send mail through its Mail Agent; it cannot
+  sign in to the account.
+- **Privacy page** names ZeptoMail as the service that sends alert emails.
+
+## Steps
+
+**The author** (needs their own sign-in):
+
+1. Make an account at **zeptomail.zoho.in**, the India data centre, not
+   zoho.com. Add the domain `hulage.in`. ZeptoMail shows two DNS records: a
+   TXT record for DKIM and a CNAME record for bounces. Add both in Cloudflare
+   (hulage.in → DNS), with the CNAME set to "DNS only". They leave the
+   support inbox's mail records alone. Then click Verify for each record.
+2. Answer ZeptoMail's account review: what is sent (end-of-day alerts a
+   member turned on for their own saved rules, with a stop link) and to whom
+   (signed-up members with verified addresses, low volume). Sending to
+   outside addresses opens once Zoho approves.
+3. In the Mail Agent, open **SMTP** and copy the password. The username is
+   always `emailapikey`. Store the password with this command. It is typed
+   at a hidden prompt, so it never appears on screen or in shell history,
+   and the command escapes any `/` or `+` in it:
+
+```bash
+read -rs "K?ZeptoMail SMTP password: "; echo
+K="$K" python3 -c 'import os,sys,urllib.parse as u; sys.stdout.write("smtps://emailapikey:"+u.quote(os.environ["K"],safe="")+"@smtp.zeptomail.in:465")' \
+  | gcloud secrets create finertia-alert-smtp --data-file=- --replication-policy automatic --project momentbacktracking; unset K
+```
+
+**Then Claude:**
+
+```bash
+P=momentbacktracking; R=us-central1
+SA=finertia-api-runtime@$P.iam.gserviceaccount.com
+gcloud secrets add-iam-policy-binding finertia-alert-smtp --project $P \
+  --member serviceAccount:$SA --role roles/secretmanager.secretAccessor
+gcloud run jobs update finertia-prices --region $R --project $P \
+  --update-secrets ALERT_SMTP_URL=finertia-alert-smtp:latest \
+  --update-env-vars "^@^ALERT_FROM=Finertia <alerts@hulage.in>"
+# One sample email, marked [Test], to the support inbox; reads and writes no alerts.
+gcloud run jobs execute finertia-prices --region $R --project $P --wait \
+  --args=-m,alerts,--test-to,support@hulage.in
+# Once it arrives: the Scan page says emails go out.
+gcloud run services update finertia-api --region $R --project $P --update-env-vars ALERT_EMAILS=on
+```
+
+The deploy workflow changes only the job's image and `GIT_SHA`, and only the
+variables it names on the service, so these settings survive later deploys.
+
+**Rollback:** `--remove-secrets ALERT_SMTP_URL` on the job (it then saves
+results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
+
+## Status
+
+- **30 Nov:** code ready (cap, reply address, test email). Provider chosen:
+  ZeptoMail. Waiting on steps 1–3.

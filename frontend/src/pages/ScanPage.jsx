@@ -320,14 +320,15 @@ export default function ScanPage() {
         </section>
       )}
 
-      {(alertState.alerts.length > 0 || (saved.length > 0 && lists.watchlists.length > 0)) && (
-        <Alerts
-          state={alertState}
-          rule={chosen}
-          list={lists.watchlists.find((l) => l.id === listId) || null}
-          onChange={(alerts) => setAlertState((s) => ({ ...s, alerts }))}
-        />
-      )}
+      {/* Always shown, so a new member can find alerts; it says what is missing. */}
+      <Alerts
+        state={alertState}
+        rule={chosen}
+        list={lists.watchlists.find((l) => l.id === listId) || null}
+        hasRules={saved.length > 0}
+        hasLists={lists.watchlists.length > 0}
+        onChange={(alerts) => setAlertState((s) => ({ ...s, alerts }))}
+      />
     </div>
   );
 }

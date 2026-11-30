@@ -263,3 +263,30 @@ def test_the_smtp_sender_logs_in_and_sends_with_a_one_click_stop(monkeypatch):
     assert (msg["To"], msg["From"], msg["Subject"]) == ("me@example.com", "Finertia <alerts@example.com>", "Subject")
     assert msg["List-Unsubscribe"] == "<https://x/api/v1/alerts/off/t>"
     assert msg["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
+    assert msg["Reply-To"] == "support@hulage.in"
+
+
+def test_a_run_sends_no_more_than_the_daily_cap(api, monkeypatch):  # noqa: F811
+    client, state = api
+    setup_alert(client)
+    frames = {"AAPL": closes(106.0), "MSFT": closes(106.0)}
+    monkeypatch.setattr(alerts, "MAX_EMAILS", 0)
+    sent = []
+    summary = alerts.run(state["db"], today=LAST, read_prices=lambda t, s, e: frames,
+                         lookup_user=lambda uid: ("u1@example.com", True), send=lambda *a: sent.append(a))
+    assert (summary["emails"], summary["over_cap"], sent) == (0, 1, [])
+    # Still saved for the site, and marked as not emailed.
+    last = client.get("/api/alerts", headers=AUTH).json()["alerts"][0]["lastRun"]
+    assert len(last["events"]) == 2 and last["emailed"] is False
+
+
+def test_the_test_email_is_marked_as_a_test_and_needs_sending_set_up(monkeypatch, capsys):
+    monkeypatch.delenv("ALERT_SMTP_URL", raising=False)
+    assert alerts.main(["--test-to", "me@example.com"]) == 1
+    sent = []
+    monkeypatch.setattr(alerts, "smtp_sender", lambda: lambda *a: sent.append(a))
+    assert alerts.main(["--test-to", "me@example.com"]) == 0
+    to, subject, body, _ = sent[0]
+    assert to == "me@example.com" and subject.startswith("[Test] Finertia:")
+    assert "made up" in body and alerts.NOT_ADVICE in body
+    assert '"sent": true' in capsys.readouterr().out
