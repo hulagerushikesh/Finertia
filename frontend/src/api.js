@@ -17,6 +17,7 @@ import {
   deleteWatchlist as genDeleteWatchlist,
   exportMyData as genExportMyData,
   getHistory as genGetHistory,
+  getJob as genGetJob,
   getRun as genGetRun,
   listAlerts as genListAlerts,
   listPlans as genListPlans,
@@ -29,11 +30,11 @@ import {
   saveAlert as genSaveAlert,
   saveRule as genSaveRule,
   saveWatchlist as genSaveWatchlist,
+  startPortfolioValidation as genStartPortfolioValidation,
+  startValidation as genStartValidation,
   updateAlert as genUpdateAlert,
   updateRule as genUpdateRule,
   updateWatchlist as genUpdateWatchlist,
-  validatePortfolio as genValidatePortfolio,
-  validateStrategy as genValidateStrategy,
 } from "./api.gen";
 
 // The production site always calls its own origin, which vercel.json rewrites
@@ -122,7 +123,36 @@ const send = (method, url, body) =>
 
 export const runBacktest = (params) => genRunBacktest(send, { body: params });
 
-export const validateStrategy = (params) => genValidateStrategy(send, { body: params });
+/**
+ * Heavy work runs as a job (backend/jobs.py): the server answers at once with
+ * the job, and this asks after it until it is done, so a busy moment means
+ * waiting in line rather than a refusal. `onStatus` hears "queued", "running"
+ * and "done". Resolves with the result; a failed job rejects like a failed
+ * request did, with the server's message and status.
+ */
+export const JOB_WAIT = { firstMs: 1000, laterMs: 2500, slowAfterMs: 15000, giveUpMs: 10 * 60 * 1000 };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function runJob(start, onStatus) {
+  const began = Date.now();
+  let job = await start();
+  onStatus?.(job.status);
+  while (job.status === "queued" || job.status === "running") {
+    const waited = Date.now() - began;
+    if (waited > JOB_WAIT.giveUpMs) throw new Error("This is taking far longer than it should. Try again later.");
+    await pause(waited > JOB_WAIT.slowAfterMs ? JOB_WAIT.laterMs : JOB_WAIT.firstMs);
+    const next = await genGetJob(send, { job_id: job.id });
+    if (next.status !== job.status) onStatus?.(next.status);
+    job = next;
+  }
+  if (job.status === "done") return job.result;
+  const error = new Error(describeDetail(job.error, job.error_status));
+  error.status = job.error_status;
+  throw error;
+}
+
+export const validateStrategy = (params, onStatus) =>
+  runJob(() => genStartValidation(send, { body: params }), onStatus);
 
 export const getPlans = () => genListPlans(send);
 
@@ -163,7 +193,8 @@ export const runScan = (params, universe, watchlistId) =>
 
 export const runPortfolio = (params) => genRunPortfolio(send, { body: params });
 
-export const validatePortfolio = (params) => genValidatePortfolio(send, { body: params });
+export const validatePortfolio = (params, onStatus) =>
+  runJob(() => genStartPortfolioValidation(send, { body: params }), onStatus);
 
 export const compareRuns = (runIds) => genCompareRuns(send, { body: { run_ids: runIds } });
 

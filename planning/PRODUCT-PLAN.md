@@ -141,6 +141,10 @@ Decisions behind it:
   Nifty Next 50) into versioned Parquet; checks for gaps and bad splits.
 - Result cache; validations and index scans on Cloud Tasks with a worker, and
   progress shown in the UI.
+  🟡 Validations as jobs (30 Nov): the page starts a job and asks after it,
+  showing "Waiting in line…" while it is queued (`backend/jobs.py`). Off in
+  production until Cloud Tasks is set up ([JOB-QUEUE.md](JOB-QUEUE.md));
+  index scans next.
 - **Gate:** no request for a tracked ticker calls Yahoo, and a burst of 20
   backtests a second holds on staging.
 

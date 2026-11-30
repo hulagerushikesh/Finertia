@@ -25,6 +25,7 @@ from api.routes import (
     alerts,
     backtests,
     compare,
+    jobs,
     me,
     meta,
     payments,
@@ -100,7 +101,9 @@ async def observability_middleware(request: Request, call_next):
         for limiter in (ip_limiter, backtest_limiter, validate_limiter):
             limiter.prune()
 
-    if path not in _RATE_LIMIT_EXEMPT:
+    # The queue's own calls (Cloud Tasks) come from Google's addresses and are
+    # paced by the queue; they are checked by token in the handler instead.
+    if path not in _RATE_LIMIT_EXEMPT and not path.startswith("/api/v1/internal/"):
         verdict = ip_limiter.check(client_ip(request))
         if not verdict["allowed"]:
             retry = max(1, int(round(verdict["retry_after"])))
@@ -196,7 +199,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 # /share/card.png is a literal path and no other router has /share/{x}.
 ROUTERS = (
     meta, me, payments, backtests, sharing, validations, portfolios, compare, runs, admin, scans, saved_rules,
-    watchlists, alerts,
+    watchlists, alerts, jobs,
 )
 for module in ROUTERS:
     app.include_router(module.router, prefix="/api/v1")

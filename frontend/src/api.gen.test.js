@@ -52,7 +52,6 @@ describe("api.js on top of it", () => {
 
   it.each([
     [() => api.runBacktest({ ticker: "AAPL" }), ["POST", "/api/v1/backtest", { ticker: "AAPL" }]],
-    [() => api.validateStrategy({ ticker: "AAPL" }), ["POST", "/api/v1/validate", { ticker: "AAPL" }]],
     [() => api.getPlans(), ["GET", "/api/v1/plans", undefined]],
     [() => api.getUsage(), ["GET", "/api/v1/me/usage", undefined]],
     [() => api.exportMyData(), ["GET", "/api/v1/me/export", undefined]],
@@ -76,7 +75,6 @@ describe("api.js on top of it", () => {
     [() => api.setAlertActive("a1", false), ["PATCH", "/api/v1/alerts/a1", { active: false }]],
     [() => api.deleteAlert("a1"), ["DELETE", "/api/v1/alerts/a1", undefined]],
     [() => api.runPortfolio({ tickers: ["A"] }), ["POST", "/api/v1/portfolio", { tickers: ["A"] }]],
-    [() => api.validatePortfolio({ tickers: ["A"] }), ["POST", "/api/v1/portfolio/validate", { tickers: ["A"] }]],
     [() => api.compareRuns(["a", "b"]), ["POST", "/api/v1/compare", { run_ids: ["a", "b"] }]],
     [() => api.getHistory(10, 20), ["GET", "/api/v1/history?limit=10&offset=20", undefined]],
     [() => api.getHistoryRun("run-1"), ["GET", "/api/v1/history/run-1", undefined]],
@@ -89,5 +87,40 @@ describe("api.js on top of it", () => {
   ])("%s", async (run, expected) => {
     await run();
     expect(call()).toEqual(expected);
+  });
+});
+
+describe("validations run as jobs", () => {
+  let replies;
+  let fetchMock;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify(replies.shift()), { status: 200 })));
+    vi.stubGlobal("fetch", fetchMock);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  const urls = () => fetchMock.mock.calls.map(([url, init]) => `${init.method} ${new URL(url).pathname}`);
+
+  it("starts the job, asks after it until done, and resolves with the result", async () => {
+    replies = [{ id: "j1", status: "queued" }, { id: "j1", status: "running" }, { id: "j1", status: "done", result: { ok: 1 } }];
+    const heard = [];
+    const p = api.validateStrategy({ ticker: "AAPL" }, (s) => heard.push(s));
+    await vi.runAllTimersAsync();
+    expect(await p).toEqual({ ok: 1 });
+    expect(urls()).toEqual(["POST /api/v1/jobs/validate", "GET /api/v1/jobs/j1", "GET /api/v1/jobs/j1"]);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ ticker: "AAPL" });
+    expect(heard).toEqual(["queued", "running", "done"]);
+  });
+
+  it("a job already done needs no asking; a failed one rejects with its reason", async () => {
+    replies = [{ id: "j2", status: "done", result: { book: true } }];
+    expect(await api.validatePortfolio({ tickers: ["A"] })).toEqual({ book: true });
+    expect(urls()).toEqual(["POST /api/v1/jobs/portfolio-validate"]);
+
+    replies = [{ id: "j3", status: "failed", error: "Not enough data.", error_status: 422 }];
+    await expect(api.validateStrategy({ ticker: "X" })).rejects.toMatchObject({ message: "Not enough data.", status: 422 });
   });
 });

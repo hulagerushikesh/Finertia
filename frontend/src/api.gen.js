@@ -280,6 +280,22 @@ export const runBacktest = (send, args) =>
   call(send, "POST", "/api/v1/backtest", args, {"id": "run_backtest", "path": [], "query": [], "required": ["body"], "body": true});
 
 /**
+ * POST /api/v1/jobs/validate: POST /validate as a job: answered at once with the job; the result
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{body: ValidateRequest}} args
+ */
+export const startValidation = (send, args) =>
+  call(send, "POST", "/api/v1/jobs/validate", args, {"id": "start_validation", "path": [], "query": [], "required": ["body"], "body": true});
+
+/**
+ * POST /api/v1/jobs/portfolio-validate: POST /portfolio/validate as a job.
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{body: PortfolioValidateRequest}} args
+ */
+export const startPortfolioValidation = (send, args) =>
+  call(send, "POST", "/api/v1/jobs/portfolio-validate", args, {"id": "start_portfolio_validation", "path": [], "query": [], "required": ["body"], "body": true});
+
+/**
  * POST /api/v1/validate: Run the two overfitting checks a single backtest cannot answer.
  * @param {(method: string, url: string, body?: *) => Promise<*>} send
  * @param {{body: ValidateRequest}} args
@@ -478,3 +494,11 @@ export const updateAlert = (send, args) =>
  */
 export const deleteAlert = (send, args) =>
   call(send, "DELETE", "/api/v1/alerts/{alert_id}", args, {"id": "delete_alert", "path": ["alert_id"], "query": [], "required": ["alert_id"], "body": false});
+
+/**
+ * GET /api/v1/jobs/{job_id}: The caller's own job: its status, and its result once done.
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{job_id: string}} args
+ */
+export const getJob = (send, args) =>
+  call(send, "GET", "/api/v1/jobs/{job_id}", args, {"id": "get_job", "path": ["job_id"], "query": [], "required": ["job_id"], "body": false});
