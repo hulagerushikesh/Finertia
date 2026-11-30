@@ -62,7 +62,7 @@ gcloud secrets add-iam-policy-binding finertia-alert-smtp --project $P \
   --member serviceAccount:$SA --role roles/secretmanager.secretAccessor
 gcloud run jobs update finertia-prices --region $R --project $P \
   --update-secrets ALERT_SMTP_URL=finertia-alert-smtp:latest \
-  --update-env-vars "^@^ALERT_FROM=Finertia <alerts@hulage.in>"
+  --update-env-vars "^|^ALERT_FROM=Finertia <alerts@hulage.in>"  # not ^@^: the address has an @
 # One sample email, marked [Test], to the support inbox; reads and writes no alerts.
 gcloud run jobs execute finertia-prices --region $R --project $P --wait \
   --args=-m,alerts,--test-to,support@hulage.in
@@ -79,4 +79,11 @@ results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
 ## Status
 
 - **30 Nov:** code ready (cap, reply address, test email). Provider chosen:
-  ZeptoMail. Waiting on steps 1–3.
+  ZeptoMail.
+- **30 Nov, evening: on.** Domain records live (DKIM and bounce CNAME, added
+  through Cloudflare's one-time authorisation). Password in Secret Manager
+  and on `finertia-prices` with `ALERT_FROM`; the [Test] email reached the
+  support inbox, in the inbox rather than spam. `ALERT_EMAILS=on` on
+  `finertia-api` (revision `finertia-api-00030-pg8`). Zoho's account review
+  was submitted the same day; until it is approved, ZeptoMail allows 100
+  emails a day, above the 90 cap.
