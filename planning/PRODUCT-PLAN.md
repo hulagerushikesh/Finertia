@@ -169,7 +169,8 @@ Decisions behind it:
   (`backend/alerts.py`). An alert reports only a change of position at the
   latest close, entry or exit, once per close, in the rule's own terms and
   never as advice. Results show on the Scan page; emails need an SMTP
-  provider and a sending address (the author's choice), then
+  provider and a sending address (chosen 30 Nov: Resend's free plan and
+  `alerts@hulage.in`; steps in [ALERT-EMAILS.md](ALERT-EMAILS.md)), then
   `ALERT_SMTP_URL` and `ALERT_FROM` on the job and `ALERT_EMAILS=on` on the
   API. Every email has a stop link that works without signing in, and
   one-click unsubscribe headers.
