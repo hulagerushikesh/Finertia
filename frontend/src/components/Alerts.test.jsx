@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import Alerts, { howToAdd } from "./Alerts";
+
+// The real api module starts Firebase, which needs keys CI does not have.
+vi.mock("../api", () => ({ saveAlert: vi.fn(), setAlertActive: vi.fn(), deleteAlert: vi.fn() }));
 
 const empty = { alerts: [], max: 10, emails: false };
 
