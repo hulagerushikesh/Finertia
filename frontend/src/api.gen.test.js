@@ -81,6 +81,7 @@ describe("api.js on top of it", () => {
     [() => api.getHistory(10, 20), ["GET", "/api/v1/history?limit=10&offset=20", undefined]],
     [() => api.getHistoryRun("run-1"), ["GET", "/api/v1/history/run-1", undefined]],
     [() => api.getAdminStats(), ["GET", "/api/v1/admin/stats", undefined]],
+    [() => api.getAdminFunnel(), ["GET", "/api/v1/admin/funnel", undefined]],
     [() => api.getAdminUsers(), ["GET", "/api/v1/admin/users?limit=50&offset=0", undefined]],
     [() => api.getAdminUsers(5, 0, "a@b"), ["GET", "/api/v1/admin/users?limit=5&offset=0&search=a%40b", undefined]],
     [() => api.updateUser("u1", { plan: "free" }), ["PATCH", "/api/v1/admin/users/u1", { plan: "free" }]],

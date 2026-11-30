@@ -56,6 +56,7 @@ def validate_strategy(req: ValidateRequest, authorization: Optional[str] = Heade
     except BaseException:
         give_back_validation_slot(user, slot)
         raise
+    core.mark_active(core.get_db(), user["uid"], user["profile"])
     return with_allowance(result, slot)
 
 
@@ -156,6 +157,7 @@ def validate_portfolio(req: PortfolioValidateRequest, authorization: Optional[st
     except BaseException:
         give_back_validation_slot(user, slot)
         raise
+    core.mark_active(core.get_db(), user["uid"], user["profile"])
     return with_allowance(result, slot)
 
 

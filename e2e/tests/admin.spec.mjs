@@ -60,3 +60,13 @@ test("the Actions column lines up across rows", async ({ page }) => {
     expect(new Set(lefts).size, `${name} column`).toBe(1);
   }
 });
+
+test("the admin overview shows sign-up to return, from the real database", async ({ page }) => {
+  await login(page, USERS.admin);
+  await page.goto("/admin");
+  const funnel = page.getByRole("region", { name: "Sign-up to return" });
+  await expect(funnel).toBeVisible();
+  // Members registered by this suite signed up this week: at least one row and the total.
+  await expect(funnel.getByTestId("funnel-row").last()).toContainText("All 12 weeks");
+  await expect(funnel.getByRole("alert")).toHaveCount(0);
+});

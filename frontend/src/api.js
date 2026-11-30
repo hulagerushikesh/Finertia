@@ -5,6 +5,7 @@ import { auth } from "./firebase";
 // imports, not `import * as`: only a missing named import stops the build.
 // Each is aliased `gen…` because several share a name with the export here.
 import {
+  adminFunnel as genAdminFunnel,
   adminPatchUser as genAdminPatchUser,
   adminRuns as genAdminRuns,
   adminStats as genAdminStats,
@@ -171,6 +172,7 @@ export const getHistory = (limit = 20, offset = 0) => genGetHistory(send, { limi
 export const getHistoryRun = (runId) => genGetRun(send, { run_id: runId });
 
 export const getAdminStats = () => genAdminStats(send);
+export const getAdminFunnel = () => genAdminFunnel(send);
 
 export const getAdminUsers = (limit = 50, offset = 0, search = "") =>
   genAdminUsers(send, { limit, offset, search });

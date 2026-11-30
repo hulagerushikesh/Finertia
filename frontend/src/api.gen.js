@@ -336,6 +336,14 @@ export const adminStats = (send, args = {}) =>
   call(send, "GET", "/api/v1/admin/stats", args, {"id": "admin_stats", "path": [], "query": [], "required": [], "body": false});
 
 /**
+ * GET /api/v1/admin/funnel: Sign-up to return, by week of sign-up (funnel.py) — admin only.
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{}} [args]
+ */
+export const adminFunnel = (send, args = {}) =>
+  call(send, "GET", "/api/v1/admin/funnel", args, {"id": "admin_funnel", "path": [], "query": [], "required": [], "body": false});
+
+/**
  * GET /api/v1/admin/users: Return paginated user list — admin only.
  * @param {(method: string, url: string, body?: *) => Promise<*>} send
  * @param {{limit?: number, offset?: number, search?: (string|null)}} args
