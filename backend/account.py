@@ -11,6 +11,9 @@ What belongs to a user, and where:
   (api/routes/watchlists.py);
 - `alerts` with `uid == uid`: the user's end-of-day alerts
   (api/routes/alerts.py, alerts.py); no email is stored in them;
+- `jobs` with `uid == uid`: queued validations and their results (jobs.py),
+  kept a day; deleted, not exported (they are copies of results the user
+  saw, and gone by tomorrow);
 - `ratelimits` documents named `{limiter}:{uid}:{window}`: short-lived
   counters, keyed by uid, with nothing in them but a number;
 - the Firebase Auth account itself (email, password hash).
@@ -61,6 +64,10 @@ def _watchlists(db, uid):
 
 def _alerts(db, uid):
     return db.collection("alerts").where(filter=FieldFilter("uid", "==", uid))
+
+
+def _jobs(db, uid):
+    return db.collection("jobs").where(filter=FieldFilter("uid", "==", uid))
 
 
 def _newest_first(query) -> list[dict]:
@@ -121,6 +128,7 @@ def delete_account(db, uid: str, delete_auth_user: Callable[[str], None]) -> dic
     rules = _delete_query(db, _rules(db, uid))
     lists = _delete_query(db, _watchlists(db, uid))
     alerts = _delete_query(db, _alerts(db, uid))
+    _delete_query(db, _jobs(db, uid))  # a day's queued work and results; expire anyway
     counters = sum(_delete_query(db, _counters(db, name, uid)) for name in LIMITER_NAMES)
     db.collection("users").document(uid).delete()
     delete_auth_user(uid)

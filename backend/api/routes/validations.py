@@ -5,6 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Header, HTTPException
 
+import jobs
 from api import core
 from api.core import (
     check_validation_allowed,
@@ -35,6 +36,89 @@ from validation import permutation_test
 router = APIRouter()
 
 
+def _admit_single(authorization):
+    """Every check a validation passes before it may run, then its slot.
+
+    Tighter than the backtest budget: a validation run rebuilds positions once
+    per grid combination and then again for every permutation trial, so one
+    call is worth hundreds of backtests in CPU terms.
+    """
+    user = inject_user(authorization, limit=(validate_limiter, "validation runs", 1))
+    check_validation_allowed(user)
+    enforce_quota(user)
+    return user, take_validation_slot(user)
+
+
+def _admit_book(req, authorization):
+    """_admit_single, plus the plan's portfolio-size cap."""
+    user = inject_user(authorization, limit=(validate_limiter, "validation runs", 1))
+    check_validation_allowed(user)
+    allowed_size = core.max_portfolio_size(user["profile"])
+    if len(req.tickers) > allowed_size:
+        raise HTTPException(
+            status_code=402,
+            detail=(
+                f"Portfolios can hold up to {allowed_size} names; "
+                f"you selected {len(req.tickers)}."
+            ),
+        )
+    enforce_quota(user)
+    return user, take_validation_slot(user)
+
+
+# ------------------------------------------------------------ as queued jobs
+#
+# The same checks, the same slot, the same work; the work runs from the job
+# queue (jobs.py) and the page asks GET /jobs/{id} for the answer. The two
+# endpoints below stay for any page still open from before.
+
+
+def _done(uid, result, slot):
+    core.mark_active(core.get_db(), uid, None)
+    return with_allowance(result, slot)
+
+
+def _give_back(uid, slot):
+    give_back_validation_slot({"uid": uid}, slot)
+
+
+jobs.HANDLERS["validate"] = lambda d: _validate_single(ValidateRequest(**d))
+jobs.HANDLERS["validate_portfolio"] = lambda d: _validate_book(PortfolioValidateRequest(**d))
+for _kind in ("validate", "validate_portfolio"):
+    jobs.ON_DONE[_kind] = _done
+    jobs.ON_FAIL[_kind] = _give_back
+
+
+def _start(kind: str, user: dict, slot, req) -> dict:
+    db = core.get_db()
+    job_id = jobs.create(db, user["uid"], kind, req.model_dump(mode="json"), slot)
+    try:
+        jobs.enqueue(db, job_id)
+    except Exception:
+        core.log.exception("could not queue a job", extra={"job_id": job_id})
+        give_back_validation_slot(user, slot)
+        db.collection(jobs.COLLECTION).document(job_id).set(
+            {"status": "failed", "error": "Could not queue it.", "error_status": 503}, merge=True
+        )
+        raise HTTPException(status_code=503, detail="The queue is unavailable. Try again in a minute.")
+    return jobs.view(job_id, db.collection(jobs.COLLECTION).document(job_id).get().to_dict())
+
+
+@router.post("/jobs/validate", status_code=202)
+def start_validation(req: ValidateRequest, authorization: Optional[str] = Header(None)):
+    """POST /validate as a job: answered at once with the job; the result
+    arrives on GET /jobs/{id}. Under JOB_QUEUE=sync it is already done."""
+    user, slot = _admit_single(authorization)
+    return _start("validate", user, slot, req)
+
+
+@router.post("/jobs/portfolio-validate", status_code=202)
+def start_portfolio_validation(req: PortfolioValidateRequest, authorization: Optional[str] = Header(None)):
+    """POST /portfolio/validate as a job."""
+    user, slot = _admit_book(req, authorization)
+    return _start("validate_portfolio", user, slot, req)
+
+
 @router.post("/validate")
 def validate_strategy(req: ValidateRequest, authorization: Optional[str] = Header(None)):
     """Run the two overfitting checks a single backtest cannot answer.
@@ -43,14 +127,7 @@ def validate_strategy(req: ValidateRequest, authorization: Optional[str] = Heade
     The permutation test asks whether signal timing beats random timing at the
     same market exposure. Results are diagnostic and not persisted.
     """
-    # Tighter than the backtest budget: a validation run rebuilds positions once
-    # per grid combination and then again for every permutation trial, so one
-    # call is worth hundreds of backtests in CPU terms.
-    user = inject_user(authorization, limit=(validate_limiter, "validation runs", 1))
-    check_validation_allowed(user)
-    enforce_quota(user)
-
-    slot = take_validation_slot(user)
+    user, slot = _admit_single(authorization)
     try:
         result = _validate_single(req)
     except BaseException:
@@ -138,20 +215,7 @@ def validate_portfolio(req: PortfolioValidateRequest, authorization: Optional[st
     the null). Same plan gate and rate budget as `/api/validate`, plus the
     plan's portfolio-size cap. Diagnostic; not persisted.
     """
-    user = inject_user(authorization, limit=(validate_limiter, "validation runs", 1))
-    check_validation_allowed(user)
-    allowed_size = core.max_portfolio_size(user["profile"])
-    if len(req.tickers) > allowed_size:
-        raise HTTPException(
-            status_code=402,
-            detail=(
-                f"Portfolios can hold up to {allowed_size} names; "
-                f"you selected {len(req.tickers)}."
-            ),
-        )
-    enforce_quota(user)
-
-    slot = take_validation_slot(user)
+    user, slot = _admit_book(req, authorization)
     try:
         result = _validate_book(req)
     except BaseException:

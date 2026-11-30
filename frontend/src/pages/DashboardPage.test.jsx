@@ -96,6 +96,25 @@ describe("DashboardPage", () => {
     expect(screen.getByRole("heading", { name: "AAPL" })).toBeInTheDocument();
   });
 
+  it("says it is waiting in line while the validation is queued, then shows it", async () => {
+    let finish;
+    api.validateStrategy.mockImplementation((cfg, onStatus) => {
+      onStatus("queued");
+      return new Promise((resolve) => {
+        finish = () => {
+          onStatus("running");
+          resolve(demoValidation);
+        };
+      });
+    });
+    renderPage();
+    await runAapl();
+    await userEvent.click(screen.getByRole("tab", { name: /Validation/ }));
+    expect(await screen.findByText("Waiting in line…")).toBeInTheDocument();
+    finish();
+    await waitFor(() => expect(screen.queryByText("Waiting in line…")).toBeNull());
+  });
+
   it("sends a 402 to the limits page instead of offering a retry or an upgrade", async () => {
     api.validateStrategy.mockRejectedValue(limitReached());
     renderPage();
@@ -282,7 +301,7 @@ describe("DashboardPage — own rule", () => {
     const sent = expect.objectContaining({ strategy: "rules", rule: expect.objectContaining({ direction: "long" }) });
     expect(api.runBacktest).toHaveBeenCalledWith(sent);
     await userEvent.click(screen.getByRole("tab", { name: /Validation/ }));
-    await waitFor(() => expect(api.validateStrategy).toHaveBeenCalledWith(sent));
+    await waitFor(() => expect(api.validateStrategy).toHaveBeenCalledWith(sent, expect.any(Function)));
     expect(await screen.findByText("Above zero")).toBeInTheDocument();
   });
 });

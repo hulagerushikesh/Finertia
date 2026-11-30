@@ -86,6 +86,9 @@ export default function DashboardPage() {
   const [showDetail, , toggleDetail] = useDisclosure("finertia-results-detail");
   const [validation, setValidation] = useState(kept?.validation ?? null);
   const [validating, setValidating] = useState(false);
+  // Where the validation job is: "queued" while it waits for room on the
+  // server, then "running" (backend/jobs.py).
+  const [jobStatus, setJobStatus] = useState(null);
   // `validating` is state, so two calls in the same event read it as false.
   // Radix Tabs 1.2 fires onValueChange on both mousedown and focus of one
   // click; without this, that click sent two validations (and spent two of a
@@ -201,7 +204,8 @@ export default function DashboardPage() {
     const cfg = ranParams || params;
     const cfgIsPortfolio = cfg.mode === "portfolio";
     try {
-      const data = cfgIsPortfolio ? await validatePortfolio(cfg) : await validateStrategy(cfg);
+      setJobStatus("queued");
+      const data = cfgIsPortfolio ? await validatePortfolio(cfg, setJobStatus) : await validateStrategy(cfg, setJobStatus);
       // Only onto the run it validated: if the user left, came back and ran
       // something else meanwhile, this answer is for a run no longer shown.
       if (loadWorkspace(uid)?.ranParams === cfg) saveWorkspace(uid, { validation: data, tab: "validation" });
@@ -583,10 +587,21 @@ export default function DashboardPage() {
                   (validating ? (
                     <div className="flex flex-col items-center justify-center h-72 sheet" aria-busy="true">
                       <Spinner size={8} className="text-pencil mb-4" />
-                      <p className="text-sm text-graphite">Sweeping parameters and shuffling signals…</p>
-                      <p className="text-xs text-faint mt-1">
-                        This runs hundreds of backtests — a few seconds
-                      </p>
+                      {jobStatus === "queued" ? (
+                        <>
+                          <p className="text-sm text-graphite" role="status">Waiting in line…</p>
+                          <p className="text-xs text-faint mt-1">
+                            Other validations are running; yours starts as soon as there is room
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm text-graphite">Sweeping parameters and shuffling signals…</p>
+                          <p className="text-xs text-faint mt-1">
+                            This runs hundreds of backtests — a few seconds
+                          </p>
+                        </>
+                      )}
                     </div>
                   ) : validation ? (
                     <>
