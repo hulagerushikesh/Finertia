@@ -47,6 +47,13 @@ Staging and production should use separate queues if both are on at once
 queued then fail their callback with a 403 and the queue gives up after three
 tries; their owners see "taking far longer than it should" and try again.
 
+## Status
+
+- **Staging: on since 30 Nov** (`finertia-jobs-staging`, TTL on
+  `jobs.expiresAt` in the `staging` database). Results in
+  [LOAD-TEST.md](LOAD-TEST.md#validations-through-the-job-queue-on-staging-30-nov).
+- **Production: off** (`sync`) until the author's go.
+
 ## What to measure after
 
 Repeat the 28 Nov staging burst ([LOAD-TEST.md](LOAD-TEST.md)) with
