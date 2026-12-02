@@ -53,6 +53,15 @@ date, refreshed by hand when membership changes (a few times a year).
   written, saves what changed on the alert, and, once SMTP is set on the job
   (`ALERT_SMTP_URL`, `ALERT_FROM`), emails each user once. A failure there
   never fails the load. About 50 reads per alert a night.
+- **The author's daily report** (`backend/digest.py`, 2 Dec): after the
+  alerts, one email to `DIGEST_TO` (support@hulage.in). The subject says "OK"
+  or "needs a look". The body covers the load (updated, failed, minutes), the
+  alerts (active, changes, emails), the last 24 hours' sign-ups, active
+  members, saved runs and queued jobs (admins left out), and the ERROR lines
+  the API and the job logged, read through the Logging API (the runtime
+  account needs `roles/logging.viewer`). Counts only; no member is named. It
+  never fails the load, and `DIGEST=off` turns it off. A morning with no
+  report means the job did not run.
 - **Serving:** with `NIGHTLY_PRICES=on` on the API, a tracked ticker's
   current year is served from Firestore for 30 hours instead of 6. Off by
   default, switched on once the job has run cleanly.

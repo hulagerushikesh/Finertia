@@ -157,8 +157,10 @@ def compose(items: list[dict]) -> tuple[str, str]:
     return subject, "\n".join(lines)
 
 
-def smtp_sender() -> Callable[[str, str, str, str], None] | None:
-    """send(to, subject, body, unsubscribe_url), or None when not set up."""
+def smtp_sender() -> Callable[..., None] | None:
+    """send(to, subject, body, unsubscribe_url=None), or None when not set up.
+    Without an unsubscribe address (the author's daily report, digest.py) the
+    one-click headers are left off."""
     url, sender = os.environ.get("ALERT_SMTP_URL"), os.environ.get("ALERT_FROM")
     if not url or not sender:
         return None
@@ -166,14 +168,15 @@ def smtp_sender() -> Callable[[str, str, str, str], None] | None:
     if u.scheme not in ("smtp", "smtps") or not u.hostname:
         raise ValueError("ALERT_SMTP_URL must look like smtps://user:password@host:465")
 
-    def send(to: str, subject: str, body: str, unsubscribe: str) -> None:
+    def send(to: str, subject: str, body: str, unsubscribe: str | None = None) -> None:
         msg = EmailMessage()
         msg["From"], msg["To"], msg["Subject"] = sender, to, subject
         if REPLY_TO:
             msg["Reply-To"] = REPLY_TO
-        # One-click unsubscribe (RFC 8058): mail apps show their own button.
-        msg["List-Unsubscribe"] = f"<{unsubscribe}>"
-        msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+        if unsubscribe:
+            # One-click unsubscribe (RFC 8058): mail apps show their own button.
+            msg["List-Unsubscribe"] = f"<{unsubscribe}>"
+            msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
         msg.set_content(body)
         ctx = ssl.create_default_context()
         if u.scheme == "smtps":

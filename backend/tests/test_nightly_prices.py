@@ -209,13 +209,21 @@ def test_a_full_load_runs_the_evening_alerts_and_survives_their_failure(setup, m
     monkeypatch.setattr(universes, "tickers", lambda *n: ["AAA"])
     monkeypatch.setattr(data, "_get_store", lambda: FirestorePriceStore())
     monkeypatch.setattr(nightly, "save_summary", lambda s: None)
+    import digest
+
+    reports = []
+    monkeypatch.setattr(digest, "send_daily", lambda *a, **k: reports.append(a))
     ran = []
-    monkeypatch.setattr(alerts, "run_evening", lambda **k: ran.append(1))
+    monkeypatch.setattr(alerts, "run_evening", lambda **k: ran.append(1) or {"alerts": 0})
     assert nightly.main(["--pace", "0"]) == 0 and ran == [1]
     assert nightly.main(["--pace", "0", "--limit", "1"]) == 0 and ran == [1]  # a smoke run: no alerts
+    # The daily report follows the full load only, with both summaries.
+    assert len(reports) == 1 and reports[0][0]["tickers"] == 1 and reports[0][1:] == ({"alerts": 0}, None)
 
     def broken(**k):
         raise RuntimeError("smtp down")
 
     monkeypatch.setattr(alerts, "run_evening", broken)
     assert nightly.main(["--pace", "0"]) == 0
+    # The report still goes, saying the alerts crashed.
+    assert reports[-1][1:] == (None, "RuntimeError: smtp down")
