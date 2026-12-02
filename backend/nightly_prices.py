@@ -192,12 +192,18 @@ def main(argv: list[str] | None = None) -> int:
         # load (not a smoke run of one universe), and a failure there never
         # fails the load: the prices are what tomorrow's requests need.
         if not args.universe and not args.limit:
+            alert_summary, alert_error = None, None
             try:
                 import alerts  # noqa: PLC0415
 
-                alerts.run_evening()
-            except Exception:  # noqa: BLE001
+                alert_summary = alerts.run_evening()
+            except Exception as exc:  # noqa: BLE001
                 log.exception("evening alerts failed")
+                alert_error = f"{type(exc).__name__}: {exc}"
+            # The author's daily report (digest.py). It never raises.
+            import digest  # noqa: PLC0415
+
+            digest.send_daily(summary, alert_summary, alert_error)
     # Exit non-zero only when most of the load failed — that is an outage,
     # and the job's own retry and alerting should see it. A few bad symbols
     # are routine and live in the summary.
