@@ -164,7 +164,7 @@ Decisions behind it:
   edited on the Scan page and scanned like an index (`universe`
   "watchlist"); a list accepts only stocks the nightly load stores, so a
   scan of one never calls Yahoo. Exported and deleted with the account.
-  ✅ End-of-day alerts (30 Nov), emails not yet switched on: up to 10
+  ✅ End-of-day alerts (30 Nov), emails on since 30 Nov evening: up to 10
   alerts, each a saved rule on a watchlist, checked after the nightly load
   (`backend/alerts.py`). An alert reports only a change of position at the
   latest close, entry or exit, once per close, in the rule's own terms and
