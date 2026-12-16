@@ -2,9 +2,9 @@
 
     cd backend && .venv/bin/python scripts/reproduce_nifty.py
 
-Reads the study's saved results (nifty-funnel, nifty-grid and nifty-perm .json), so it
+Reads the study's saved results (nifty-funnel, nifty-grid, nifty-perm and nifty-sides .json), so it
 runs in a second. Re-running the study itself from fresh prices is the job of
-`nifty_study.py --check` and `nifty_grid.py --check`. Prints each quoted
+`nifty_study.py --check`, `nifty_grid.py --check` and `nifty_sides.py --check`. Prints each quoted
 figure beside the saved value, exits 1 if any no longer matches at the
 precision quoted, and rewrites nifty-grid.svg. When the write-up changes a
 number, change it in EXPECTED too.
@@ -19,6 +19,7 @@ RESEARCH = Path(__file__).resolve().parents[2] / "planning" / "research"
 FUNNEL = json.loads((RESEARCH / "nifty-funnel.json").read_text())
 GRID = json.loads((RESEARCH / "nifty-grid.json").read_text())
 PERM = json.loads((RESEARCH / "nifty-perm.json").read_text())
+SIDES = {(r["symbol"], r["strategy"]): r for r in json.loads((RESEARCH / "nifty-sides.json").read_text())["rows"]}
 
 
 def rows(universe="start_2011", cost="default"):
@@ -111,6 +112,23 @@ EXPECTED = [
         for c, q in zip(("half", "default", "double"), vals)
     ],
     ("re-run survivors, default", sorted(PERM["universes"]["start_2011"]["default"]["survivors_after"]) == SURVIVORS, "True"),
+    *[
+        (f"sides {s} {st} {k}", SIDES[s, st]["unseen"][k], q)
+        for s, st, vals in [
+            ("RCOM.NS", "momentum", ("309", "563", "213", "1.854", "0.990")),
+            ("RCOM.NS", "macd", ("463", "622", "0", "2.972", "1.287")),
+            ("RELINFRA.NS", "macd", ("556", "529", "0", "0.399", "0.740")),
+            ("RPOWER.NS", "macd", ("503", "582", "0", "0.916", "1.108")),
+        ]
+        for k, q in zip(("long", "short", "flat", "sharpe", "long_only_sharpe"), vals)
+    ],
+    *[
+        (f"sides {s} holding returned, {part} %", 100 * SIDES[s, "macd"][part]["hold_return"], q)
+        for s, vals in [("RCOM.NS", ("-98", "-64")), ("RELINFRA.NS", ("-91", "130")), ("RPOWER.NS", ("-93", "192"))]
+        for part, q in zip(("tuning", "unseen"), vals)
+    ],
+    ("long-only still ahead of holding, both stretches",
+     all(r[p]["long_only_sharpe"] > r[p]["hold_sharpe"] for r in SIDES.values() for p in ("tuning", "unseen")), "True"),
     ("re-run survive, double", PERM["universes"]["start_2011"]["double"]["survives_after"], "3"),
 ]
 

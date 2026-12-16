@@ -42,3 +42,16 @@ def test_activity_counts_the_last_day_and_leaves_admins_out(db):
     db.collection("jobs").document("j0").set({"status": "done", "createdAt": NOW - 48 * hour})
 
     assert digest.activity(db, NOW) == {"signups": 1, "active": 2, "runs": 1, "jobs": {"done": 1, "failed": 1}}
+
+
+def test_mondays_activity_reaches_back_to_fridays_report(db):
+    import digest
+
+    monday = datetime(2026, 12, 14, 22, 50, tzinfo=timezone.utc)
+    saturday = datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc)
+    db.collection("users").document("sat").set(
+        {"createdAt": saturday, "role": "user", "activeDays": ["2026-12-12", "2026-12-13"]})
+    db.collection("users").document("thu").set(
+        {"createdAt": saturday - timedelta(days=9), "role": "user", "activeDays": ["2026-12-10"]})
+    db.collection("runs").document("r").set({"uid": "sat", "createdAt": saturday})
+    assert digest.activity(db, monday) == {"signups": 1, "active": 1, "runs": 1, "jobs": {}}

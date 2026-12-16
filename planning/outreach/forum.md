@@ -1,11 +1,13 @@
-# Trading forum post — draft 1
+# Trading forum post — draft 2
 
-_For a forum where people trade Indian shares. Attach [funnel.png](funnel.png).
-Check the forum's rules on links first; some want the link in a comment._
+_For TradingQnA (Zerodha's forum). Its guidelines say "No promotions" and name
+blogs, so this version has **no link and no site name**; the finding stands on
+its own. Share the link only if someone asks for the method. Do not
+attach [funnel.png](funnel.png): it carries the site's name and address._
 
 ---
 
-**Title:** Backtested 129 Nifty strategies with out-of-sample testing. 4 survived, all on collapsing Reliance group stocks
+**Title:** Backtested 129 Nifty strategies with out-of-sample testing. 4 survived, all on collapsed Reliance group stocks
 
 I wanted to know how many simple strategies actually beat buy-and-hold on
 Indian large caps once you test them honestly, so I wrote the rules down
@@ -41,10 +43,12 @@ The typical pair had a Sharpe of 0.09 on its tuning years and −0.18 after.
 Just holding the typical stock gave 0.59 over the same unseen years.
 
 **The four survivors**: Reliance Communications (momentum and MACD),
-Reliance Infrastructure (MACD), Reliance Power (MACD). Holding those lost
-money for years, so any rule that sometimes sat in cash beat holding. Real
-effect, not an edge. RCom also had 295 days with no volume, so its
-unseen-years Sharpe of 3.04 isn't something anyone could have earned.
+Reliance Infrastructure (MACD), Reliance Power (MACD). Those three lost 91% to
+98% over the tuning years, so holding them was a very low bar. The rules also
+go short, and were short about half the time, which an ordinary share account
+can't do overnight. With the shorts swapped for cash, all four still beat
+holding. RCom also had 295 days with no volume, so its unseen-years Sharpe of
+3.04 isn't something anyone could have earned.
 
 **834 settings on one stock.** I also tried 834 combinations on Reliance
 Industries, chosen in advance. None beat holding it, on either stretch. The
@@ -54,13 +58,12 @@ on the unseen years.
 **Survivorship bias went the other way from what I expected.** On today's
 Nifty 50 list, buy-and-hold looks better (Sharpe 0.51 vs 0.28 on the tuning
 years), because today's members are the ones that rose. That raised the bar,
-and hid the collapsing stocks that produced three of the four survivors.
+and hid the collapsing stocks that produced all four survivors.
 
 I also found a flaw in my own timing test (it got easier to pass as costs
 rose) and re-ran it with a fairer shuffle. The same four survive.
 
 Not advice; three textbook strategies, one period, one split, Yahoo prices.
-Full write-up with every table:
-https://finertia.hulage.in/writeup/nifty-50
 
-Happy to hear where the method is wrong.
+Where is the method wrong? And has anyone here had a simple rule hold up on
+years they had not looked at?

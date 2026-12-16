@@ -450,9 +450,10 @@ function NiftyVsHolding() {
         />
         <p>
           All four are on companies of one business group that fell apart over the decade.
-          The strategies beat holding by spending much of a long decline in cash, not by
-          timing good moments to buy. On a stock that mostly falls, any rule that is
-          sometimes out of the market beats one that is always in.
+          The three stocks lost more than 90% of their value over the tuning years, so
+          holding them was a very low bar. The rules were also short, betting on a falling
+          price, about half the time, which an ordinary share account in India cannot do
+          overnight.
         </p>
         <p>
           Reliance Communications’ price history also has long stretches with no trading at
@@ -555,7 +556,7 @@ function Survivorship() {
         <p>
           It also hid where the 2011 winners came from. All {f.survives} strategies that
           survived on the 2011 list were on stocks of one business group that fell apart
-          over the decade. The strategies won by sitting in cash through a long decline. None
+          over the decade. Each stock lost more than 90% of its value over the tuning years. None
           of those stocks is in today’s index, so a test on today’s list cannot find them. Its
           single survivor was {S.todaySurvivor.stock}, with {S.todaySurvivor.strategy.toLowerCase()},
           and at double the cost{" "}
@@ -1180,9 +1181,9 @@ function HowToBacktest() {
         <p>
           A result that passes every check still needs a reason. All {f.survives} Nifty
           survivors were on companies of one business group that fell apart over the decade.
-          The rules beat holding by sitting in cash through a long fall, not by timing good
-          moments to buy, and one of the stocks had long stretches with no trading at all.
-          That is something to know, but it is not a skill a rule can be expected to repeat.
+          The rules were up against holding stocks that had lost more than 90%, they were
+          short about half the time, and one of the stocks had long stretches with no trading
+          at all. Three stocks from one group are not evidence that a rule works elsewhere.
         </p>
       </Section>
 
