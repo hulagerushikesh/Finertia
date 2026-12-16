@@ -1,9 +1,14 @@
-# Of 129 Nifty strategies, four survived honest testing, and all four were betting against collapsing stocks
+# Of 129 Nifty strategies, four survived honest testing, and all four were on stocks that had collapsed
 
 _Draft 1, 4 Nov 2026. Every figure below comes from
 `planning/research/nifty-funnel.json` and `nifty-grid.json`, and
 `backend/scripts/reproduce_nifty.py` checks each one against them. The study's
 rules were written down in `planning/RESEARCH-PLAN.md` before the first run._
+
+_Corrected 16 Dec 2026. The first version said the four survivors won by
+sitting in cash through a long decline. They did not: the rules also bet on
+falling prices, and were short about half the time. "The four survivors" now
+gives the day counts. No result in the funnel changed._
 
 [The first write-up](/writeup) followed three strategies on one stock and watched the
 checks disagree. This one asks the wider question: run the same three simple
@@ -91,14 +96,31 @@ at double it ends on 3.
 | Reliance Power | MACD | 1.621 (−0.462) | 0.955 (0.505) |
 
 All four are on companies of the same group that fell apart over the decade.
-Holding them lost money for years. A trend-following rule that stepped aside
-when the price was falling did better than holding, not because it found
-good moments to buy, but because it was out of the market for most of a long
-decline.
+Over the tuning years the three stocks lost between 91% and 98% of their
+value, so the bar, holding them, was on the floor.
 
-That is a real effect, but it is not an edge most people are looking for. On
-a stock that only goes down, any rule that is sometimes in cash beats one
-that is always in.
+These rules do not only buy. They also go short, which gains when the price
+falls, and MACD is always one or the other. How the unseen years went:
+
+| Stock | Strategy | Days long / short / in cash | Holding returned | Sharpe, with shorts | Sharpe, shorts swapped for cash |
+|---|---|---|---|---|---|
+| Reliance Communications | momentum | 309 / 563 / 213 | −64% | 1.854 | 0.990 |
+| Reliance Communications | MACD | 463 / 622 / 0 | −64% | 2.972 | 1.287 |
+| Reliance Infrastructure | MACD | 556 / 529 / 0 | +130% | 0.399 | 0.740 |
+| Reliance Power | MACD | 503 / 582 / 0 | +192% | 0.916 | 1.108 |
+
+(Scored as one continuous run, so the Sharpes differ slightly from the table
+above.)
+
+Only Reliance Communications kept falling, and there the shorts helped a lot. The other two recovered from a very low base, and the
+shorts cost the rule money. With every short swapped for cash, all four
+still beat holding on both stretches.
+
+So this is not only a story of avoiding a collapse, and all four passed the
+timing test too. But it is three stocks from one group, and 125 of the 129
+pairs did not get this far. The shorts are a problem in themselves: an
+ordinary share account in India cannot stay short overnight, so the rules as
+tested are not something most people could have run.
 
 Reliance Communications needs a second warning. Trading in it was suspended
 for long stretches, and its price history has 295 days with no volume, where
@@ -119,7 +141,7 @@ ones that rose. That raises the bar a strategy has to clear, which is why
 fewer pairs clear it: 33 of 150 against 50 of 129.
 
 So survivorship bias does not only flatter strategies. Here it flattered the
-benchmark, and it hid the collapsing stocks that produced three of the four
+benchmark, and it hid the three collapsed stocks that produced all four
 2011 survivors.
 
 ## One stock, 834 tries
@@ -208,5 +230,5 @@ Not investment advice, and not a claim that no simple rule works on Indian
 shares. It is three textbook strategies with small grids, on one fifteen-year
 period with one split, on prices from Yahoo, which are not licensed for
 commercial use. A null result is a result: across 129 honest tries, the only
-strategies that beat holding the stock did it by avoiding stocks that were
-falling apart.
+four that passed every check were on three stocks that had already lost more
+than 90% of their value.

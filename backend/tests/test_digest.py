@@ -2,7 +2,7 @@
 "needs a look", and that it never fails the nightly load. On fakes; the
 Firestore reads are checked against the emulator in test_digest_firestore."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import digest
 
@@ -120,3 +120,14 @@ def test_off_or_dry_run_prints_instead_of_sending(monkeypatch, capsys):
 def test_the_report_names_no_member():
     _, body = report()
     assert "@" not in body.replace("support@", "")
+
+
+def test_mondays_report_covers_the_weekend(monkeypatch):
+    monday = datetime(2026, 12, 14, 22, 50, tzinfo=timezone.utc)
+    assert [digest.days_covered(monday + timedelta(days=n)) for n in range(5)] == [3, 1, 1, 1, 1]
+    monkeypatch.setattr(digest, "activity", lambda db, now: ACT)
+    sent = []
+    digest.send_daily(LOAD, ALERTS, db=object(), now=monday, send=lambda *a: sent.append(a),
+                      read_errors=lambda now: ERRS)
+    assert "People (last 3 days" in sent[0][2] and "Errors (last 3 days)" in sent[0][2]
+    assert "last 24 hours" in report()[1]

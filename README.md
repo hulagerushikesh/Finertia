@@ -28,7 +28,7 @@ honest verdict is "depends on the market", not "works".
 The same three strategies on India's 50 biggest companies as they stood in
 2011 (so the later losers are not quietly removed), fifteen years, after
 costs, with the rules written down before the first run. All four survivors
-were on stocks that collapsed: they won by sitting in cash, not by timing.
+were on three stocks of one group that had lost over 90% of their value.
 **[Read the study →](https://finertia.hulage.in/writeup/nifty-50)**
 
 ## Check the figures yourself

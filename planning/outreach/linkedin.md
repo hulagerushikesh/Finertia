@@ -1,11 +1,11 @@
-# LinkedIn post — draft 1
+# LinkedIn post — draft 2
 
 _Attach [funnel.png](funnel.png). Put the link in the post itself, last line._
 
 ---
 
 I tested 129 simple trading strategies on the Nifty 50. Four survived honest
-testing, and all four were on stocks that were collapsing.
+testing, and all four were on stocks that had collapsed.
 
 The setup: three textbook strategies (momentum, MACD, Bollinger bands) on
 every stock in the Nifty 50 as it stood in January 2011, fifteen years of
@@ -19,8 +19,9 @@ The funnel:
 → 4 passed three checks for luck
 
 All four survivors were on Reliance Communications, Reliance Infrastructure
-and Reliance Power. They didn't find good moments to buy. They beat holding
-because they were out of the market for most of a long decline.
+and Reliance Power. Those three had lost 91% to 98% of their value over the
+tuning years, so holding them was a very low bar. The rules were also short
+about half the time, which an ordinary share account can't do overnight.
 
 The second half was worse for the tuner. On Reliance Industries I tried 834
 settings. None beat holding the stock, on either stretch of years. The best

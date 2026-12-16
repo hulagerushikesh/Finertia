@@ -41,18 +41,30 @@ def enabled() -> bool:
 # ---------------------------------------------------------------- gathering
 
 
+def days_covered(now: datetime) -> int:
+    """Days since the previous report. The nightly job runs Monday to Friday
+    (UTC), so Monday's report also covers the weekend."""
+    return 3 if now.weekday() == 0 else 1
+
+
 def activity(db, now: datetime) -> dict:
-    """Sign-ups, active members, saved runs and queued jobs since a day ago.
-    Admin accounts are left out of the member counts."""
+    """Sign-ups, active members, saved runs and queued jobs since the last
+    report. Admin accounts are left out of the member counts.
+
+    `activeDays` holds whole UTC days, so a member active earlier on the day
+    of the last report is counted again rather than one active late that day
+    being missed. Queued jobs expire after a day (jobs.KEEP_FOR), so Monday's
+    job count can leave out the weekend's."""
     from google.cloud.firestore_v1.base_query import FieldFilter  # noqa: PLC0415
 
-    since = now - timedelta(days=1)
-    today = now.date().isoformat()
+    back = days_covered(now)
+    since = now - timedelta(days=back)
+    days = [(now - timedelta(days=n)).date().isoformat() for n in range(back + 1)]
     users = db.collection("users")
     signups = [s.to_dict() or {} for s in
                users.where(filter=FieldFilter("createdAt", ">=", since)).select(["role"]).stream()]
     active = [s.to_dict() or {} for s in
-              users.where(filter=FieldFilter("activeDays", "array_contains", today)).select(["role"]).stream()]
+              users.where(filter=FieldFilter("activeDays", "array_contains_any", days)).select(["role"]).stream()]
     runs = sum(1 for _ in db.collection("runs").where(filter=FieldFilter("createdAt", ">=", since))
                .select(["uid"]).stream())
     jobs: dict[str, int] = {}
@@ -68,7 +80,7 @@ def activity(db, now: datetime) -> dict:
 
 
 def errors(now: datetime, *, session=None, project: str | None = None) -> dict | None:
-    """ERROR lines the API service and the nightly job logged in the last day:
+    """ERROR lines the API service and the nightly job logged since the last report:
     {"count", "capped", "samples", "project"}, or None when they could not be
     read (the email then says so rather than claiming there were none)."""
     try:
@@ -78,7 +90,7 @@ def errors(now: datetime, *, session=None, project: str | None = None) -> dict |
 
             creds, project = google.auth.default(scopes=["https://www.googleapis.com/auth/logging.read"])
             session = AuthorizedSession(creds)
-        since = (now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        since = (now - timedelta(days=days_covered(now))).strftime("%Y-%m-%dT%H:%M:%SZ")
         flt = (f'severity>=ERROR AND timestamp>="{since}" AND ('
                '(resource.type="cloud_run_revision" AND resource.labels.service_name="finertia-api") OR '
                '(resource.type="cloud_run_job" AND resource.labels.job_name="finertia-prices"))')
@@ -131,8 +143,9 @@ def problems(load: dict | None, alerts: dict | None, alerts_error: str | None,
 
 
 def compose(*, day: str, load: dict | None, alerts: dict | None, alerts_error: str | None,
-            act: dict | None, errs: dict | None) -> tuple[str, str]:
+            act: dict | None, errs: dict | None, days: int = 1) -> tuple[str, str]:
     """(subject, plain-text body). Pure, for tests."""
+    period = "last 24 hours" if days == 1 else f"last {days} days"
     issues = problems(load, alerts, alerts_error, act, errs)
     subject = f"Finertia daily, {day}: " + ("needs a look" if issues else "OK")
     lines = []
@@ -160,7 +173,7 @@ def compose(*, day: str, load: dict | None, alerts: dict | None, alerts_error: s
                      f"{alerts.get('emails', 0)} email(s) sent"
                      + ("" if alerts.get("sending", True) else " (sending is not set up)") + ".")
 
-    lines.append("People (last 24 hours, admins left out)")
+    lines.append(f"People ({period}, admins left out)")
     if act is None:
         lines.append("  Could not be read.")
     else:
@@ -170,7 +183,7 @@ def compose(*, day: str, load: dict | None, alerts: dict | None, alerts_error: s
                      f"{act['runs']} saved run(s).")
         lines.append(f"  Queued jobs: {job_text}.")
 
-    lines.append("Errors (last 24 hours)")
+    lines.append(f"Errors ({period})")
     if errs is None:
         lines.append("  Could not read the logs.")
     else:
@@ -203,7 +216,8 @@ def send_daily(load: dict | None, alerts: dict | None = None, alerts_error: str 
             log.exception("could not read the day's activity")
             act = None
         subject, body = compose(day=now.date().isoformat(), load=load, alerts=alerts,
-                                alerts_error=alerts_error, act=act, errs=read_errors(now))
+                                alerts_error=alerts_error, act=act, errs=read_errors(now),
+                                days=days_covered(now))
         if dry_run or not enabled():
             print(subject + "\n\n" + body)
             return {"sent": False, "subject": subject}
