@@ -101,4 +101,18 @@ describe("ConfigPanel", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Start date must be before the end date.");
     expect(screen.getByRole("button", { name: /^Run backtest/ })).toBeDisabled();
   });
+
+  it("offers the short-position setting for built-in strategies, by market first", async () => {
+    render(<Harness />);
+    await userEvent.click(screen.getByText("Advanced"));
+    expect(screen.getByRole("button", { name: "By market" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Long only" }));
+    expect(state().sides).toBe("long");
+  });
+
+  it("leaves the direction of an own rule to the rule builder", async () => {
+    render(<Harness initial={{ ...DEFAULTS, strategy: "rules" }} />);
+    await userEvent.click(screen.getByText("Advanced"));
+    expect(screen.queryByRole("button", { name: "Long only" })).toBeNull();
+  });
 });

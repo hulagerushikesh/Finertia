@@ -38,6 +38,7 @@
  * @property {number} [max_leverage] Default 2.0.
  * @property {string} [cost_model] Default "flat".
  * @property {number} [slippage_bps] Default 2.0.
+ * @property {string} [sides] Default "both".
  */
 
 /**
@@ -74,6 +75,7 @@
  * @property {number} [max_leverage] Default 2.0.
  * @property {string} [cost_model] Default "flat".
  * @property {number} [slippage_bps] Default 2.0.
+ * @property {string} [sides] Default "both".
  * @property {Array<string>} tickers
  * @property {string} [weighting] Default "equal".
  * @property {number} [weight_window] Default 60.
@@ -104,6 +106,7 @@
  * @property {number} [max_leverage] Default 2.0.
  * @property {string} [cost_model] Default "flat".
  * @property {number} [slippage_bps] Default 2.0.
+ * @property {string} [sides] Default "both".
  * @property {Array<string>} tickers
  * @property {string} [weighting] Default "equal".
  * @property {number} [weight_window] Default 60.
@@ -148,6 +151,7 @@
  * @property {number} [max_leverage] Default 2.0.
  * @property {string} [cost_model] Default "flat".
  * @property {number} [slippage_bps] Default 2.0.
+ * @property {string} [sides] Default "both".
  * @property {string} universe
  * @property {(string|null)} [watchlist_id]
  */
@@ -183,6 +187,7 @@
  * @property {number} [max_leverage] Default 2.0.
  * @property {string} [cost_model] Default "flat".
  * @property {number} [slippage_bps] Default 2.0.
+ * @property {string} [sides] Default "both".
  * @property {number} [split_ratio] Default 0.7.
  * @property {number} [permutation_trials] Default 500.
  * @property {number} [rolling_folds] Default 4.

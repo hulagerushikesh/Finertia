@@ -20,8 +20,9 @@ const STRATEGY_KEYS = {
   rules: ["rule"],
 };
 
-const BASE_KEYS = ["ticker", "start", "end", "strategy", "transaction_cost", "cost_model", "slippage_bps"];
+const BASE_KEYS = ["ticker", "start", "end", "strategy", "transaction_cost", "cost_model", "slippage_bps", "sides"];
 const COST_MODELS = new Set(["flat", "auto", "us", "india"]);
+const SIDES = new Set(["auto", "long", "both"]);
 
 // Portfolio mode. `tickers` is a list, so it travels as a comma-joined string
 // rather than repeated keys — shorter, and readable in the address bar.
@@ -90,6 +91,8 @@ export function encodeParams(params) {
     if (key === "cost_model" && !market) continue;
     if (key === "slippage_bps" && !market) continue;
     if (key === "transaction_cost" && market) continue;
+    // An own rule names its direction itself.
+    if (key === "sides" && strategy === "rules") continue;
 
     const value = params[key];
     // A disabled stop is simply omitted; decode restores it as null.
@@ -128,6 +131,9 @@ export function decodeParams(search) {
   // An absent stop key means "off", not "use the default" — otherwise sharing a
   // config with stops disabled would hand the recipient a 5% stop.
   for (const key of NULLABLE) out[key] = null;
+  // Likewise a link from before the setting existed meant long and short,
+  // which is also what the API and its share card assume without it.
+  out.sides = "both";
 
   const mode = query.get("mode");
   if (mode === "portfolio" || mode === "single") {
@@ -167,6 +173,9 @@ export function decodeParams(search) {
     } else if (key === "cost_model") {
       if (!COST_MODELS.has(raw)) continue;
       out.cost_model = raw;
+    } else if (key === "sides") {
+      if (!SIDES.has(raw)) continue;
+      out.sides = raw;
     } else if (NUMERIC.has(key)) {
       const n = Number(raw);
       if (!Number.isFinite(n)) continue;

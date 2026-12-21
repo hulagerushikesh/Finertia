@@ -29,6 +29,7 @@ from portfolio import (
 from risk import apply_stops, size_positions
 from schemas import PortfolioRequest
 from sharpe_test import sharpe_difference_test
+from portfolio_validation import params_for_leg
 from strategies import build_positions
 from timing import step
 
@@ -83,7 +84,7 @@ def run_portfolio(req: PortfolioRequest, authorization: Optional[str] = Header(N
         close = aligned[symbol]
         returns = compute_returns(close)
 
-        positions = build_positions(close, req.strategy, req.strategy_params())
+        positions = build_positions(close, req.strategy, params_for_leg(req.strategy_params(), symbol))
         positions = apply_stops(positions, returns, req.stop_loss, req.take_profit)
         positions = size_positions(
             positions,
@@ -172,6 +173,7 @@ def run_portfolio(req: PortfolioRequest, authorization: Optional[str] = Header(N
                 **req.risk_params(),
                 "transaction_cost": req.transaction_cost,
                 **req.cost_params(),
+                "sides": req.sides,
                 "weighting": req.weighting,
                 "weight_window": req.weight_window,
                 "max_weight": req.max_weight,

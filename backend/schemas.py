@@ -39,6 +39,13 @@ RISK_KEYS = ("stop_loss", "take_profit", "sizing", "target_vol", "vol_window", "
 # the per-side figure it resolved to.
 COST_KEYS = ("cost_model", "slippage_bps")
 COST_MODELS = ("flat", "auto", *_MARKETS)
+# Which sides a built-in strategy may take. "both" is long and short, as the
+# strategies were written; "long" holds cash where they would go short; "auto"
+# is long-only on NSE and BSE listings and both elsewhere, because a retail
+# investor in India cannot hold a cash-market short overnight (only through
+# F&O, which Finertia does not model). An own rule names its direction itself,
+# so this does not apply to it.
+SIDES = ("both", "long", "auto")
 
 
 class BacktestRequest(BaseModel):
@@ -88,9 +95,21 @@ class BacktestRequest(BaseModel):
     cost_model: str = "flat"
     slippage_bps: float = Field(DEFAULT_SLIPPAGE_BPS, ge=0, le=100)
 
+    # Sides (SIDES above). "both" by default, so every published figure and
+    # every existing link keeps its meaning; the workspace sends "auto".
+    sides: str = "both"
+
     def cost_params(self) -> dict:
         """How the cost was set, saved beside the per-side figure it became."""
         return {"cost_model": self.cost_model, "slippage_bps": self.slippage_bps}
+
+    def long_only_for(self, symbol: str) -> bool:
+        """Whether this symbol's built-in strategy positions are held long-only."""
+        if self.strategy == RULE_STRATEGY:
+            return False
+        if self.sides == "auto":
+            return market_for(symbol) == "india"
+        return self.sides == "long"
 
     def cost_for(self, symbol: str) -> float:
         """Per-side cost for one symbol. Only "auto" differs by symbol: an NSE
@@ -125,8 +144,13 @@ class BacktestRequest(BaseModel):
         return cleaned
 
     def strategy_params(self) -> dict:
-        """Only the parameters the selected strategy actually consumes."""
-        return {k: getattr(self, k) for k in STRATEGY_FIELDS.get(self.strategy, ())}
+        """Only the parameters the selected strategy actually consumes, plus
+        `long_only: True` when its short positions are to be held as cash
+        (strategies.build_positions reads it)."""
+        params = {k: getattr(self, k) for k in STRATEGY_FIELDS.get(self.strategy, ())}
+        if self.long_only_for(self.ticker):
+            params["long_only"] = True
+        return params
 
     @field_validator("strategy")
     @classmethod
@@ -181,6 +205,13 @@ class BacktestRequest(BaseModel):
             self.transaction_cost = self.cost_for(self.ticker)
         else:
             self.transaction_cost = market_per_side(self.cost_model, self.slippage_bps)
+
+        if self.sides not in SIDES:
+            raise ValueError(f"sides must be one of: {', '.join(SIDES)}")
+        if self.strategy == RULE_STRATEGY:
+            # A rule names its own direction; pinned so the setting cannot
+            # split the result cache's key for the same rule.
+            self.sides = "both"
 
         if self.strategy == "macd" and self.macd_fast >= self.macd_slow:
             raise ValueError("MACD fast period must be shorter than the slow period")
@@ -306,6 +337,15 @@ class PortfolioRequest(BacktestRequest):
             costs = [self.cost_for(t) for t in self.tickers]
             self.transaction_cost = sum(costs) / len(costs)
         return self
+
+    def strategy_params(self) -> dict:
+        """As for one stock, except `long_only` lists the legs it applies to:
+        under "auto" a basket can mix Indian and US names."""
+        params = {k: getattr(self, k) for k in STRATEGY_FIELDS.get(self.strategy, ())}
+        legs = [t for t in self.tickers if self.long_only_for(t)]
+        if legs:
+            params["long_only"] = legs
+        return params
 
     def leg_costs(self) -> "dict[str, float] | float":
         """Per-leg costs under "auto", else the one shared figure."""
