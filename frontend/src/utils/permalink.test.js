@@ -64,6 +64,25 @@ describe("decodeParams", () => {
   });
 });
 
+describe("sides", () => {
+  it("round-trips the short-position setting", () => {
+    for (const sides of ["auto", "long", "both"]) {
+      const params = { ...DEFAULTS, ticker: "RELIANCE.NS", sides };
+      expect(decodeParams(encodeParams(params)).sides).toBe(sides);
+    }
+  });
+
+  it("reads a link without it as long and short, as it meant when it was made", () => {
+    expect(DEFAULTS.sides).toBe("auto");
+    expect(decodeParams("?ticker=RELIANCE.NS&strategy=macd").sides).toBe("both");
+  });
+
+  it("drops an unknown value and leaves it out for an own rule", () => {
+    expect(decodeParams("?ticker=TCS.NS&sides=short").sides).toBe("both");
+    expect(encodeParams({ ...DEFAULTS, strategy: "rules" })).not.toContain("sides");
+  });
+});
+
 describe("shareLinkFor", () => {
   it("points a single stock at the API's preview page, with the same query", () => {
     const params = { ...DEFAULTS, ticker: "INFY.NS", strategy: "macd" };

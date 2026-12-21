@@ -59,8 +59,11 @@ def canonical_query(req) -> str:
         "end": req.end,
         "strategy": req.strategy,
         "transaction_cost": req.transaction_cost,
-        **req.strategy_params(),
+        **{k: v for k, v in req.strategy_params().items() if k != "long_only"},
     }
+    # The link carries the setting, not what it resolved to (permalink.js).
+    if req.sides != "both":
+        q["sides"] = req.sides
     for key in ("stop_loss", "take_profit"):
         if getattr(req, key) is not None:
             q[key] = getattr(req, key)

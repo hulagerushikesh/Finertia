@@ -53,6 +53,16 @@ const WF_STAMP = {
   inconclusive: ["Inconclusive", "faint"],
 };
 
+/** Whether a single-stock run held its short signals as cash (backend
+ * schemas.BacktestRequest.long_only_for). Links from before the setting meant
+ * both sides, so a missing value is "both". */
+export function longOnly(p) {
+  if (!p || p.strategy === "rules") return false;
+  const sides = p.sides || "both";
+  if (sides === "auto") return /\.(NS|BO)$/i.test(p.ticker || "");
+  return sides === "long";
+}
+
 export default function DashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -393,6 +403,9 @@ export default function DashboardPage() {
                       {resultIsPortfolio
                         ? `${result.aligned_bars} bars shared by all ${result.tickers.length} holdings`
                         : `${result.signals_summary.long_days}d long · ${result.signals_summary.short_days}d short · ${result.signals_summary.flat_days}d flat`}
+                      {!resultIsPortfolio && longOnly(shown) && (
+                        <span data-testid="long-only-note"> · long only, shorts held as cash</span>
+                      )}
                       <span className="text-faint"> · </span>
                       {(result.duration_ms / 1000).toFixed(2)}s
                     </p>

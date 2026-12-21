@@ -107,8 +107,18 @@ def _get(strategy: str) -> dict:
 
 
 def build_positions(close: pd.Series, strategy: str, params: dict) -> pd.Series:
-    """Position series (+1/-1/0) for any registered strategy, already lag-shifted."""
-    return _get(strategy)["build"](close, params or {})
+    """Position series (+1/-1/0) for any registered strategy, already lag-shifted.
+
+    `params["long_only"]` true holds cash wherever the strategy would be short
+    (schemas.SIDES). A list there names basket legs and must be resolved per
+    leg first (portfolio_validation.params_for_leg).
+    """
+    params = params or {}
+    long_only = params.get("long_only", False)
+    if not isinstance(long_only, bool):
+        raise TypeError("long_only must be resolved to one leg before building positions")
+    pos = _get(strategy)["build"](close, params)
+    return pos.clip(lower=0) if long_only else pos
 
 
 def longest_window(strategy: str, params: dict) -> int:

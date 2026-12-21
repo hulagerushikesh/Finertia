@@ -219,6 +219,7 @@ def run_backtest(req: BacktestRequest, authorization: Optional[str] = Header(Non
             **req.risk_params(),
             "transaction_cost": req.transaction_cost,
             **req.cost_params(),
+            "sides": req.sides,
         },
         "metrics": metrics,
         "createdAt": firestore.SERVER_TIMESTAMP,

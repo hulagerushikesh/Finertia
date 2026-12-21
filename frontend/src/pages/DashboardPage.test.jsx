@@ -32,7 +32,7 @@ vi.mock("../components/AnnualReturnsChart", () => NoChart);
 // have. Only the context object is used here, never the provider.
 vi.mock("../firebase", () => ({ auth: {}, db: {} }));
 
-import DashboardPage from "./DashboardPage";
+import DashboardPage, { longOnly } from "./DashboardPage";
 import { AuthContext } from "../context/AuthContext";
 import { DEFAULTS } from "../components/ConfigPanel";
 import { clearWorkspace } from "../lib/workspaceStore";
@@ -303,5 +303,15 @@ describe("DashboardPage — own rule", () => {
     await userEvent.click(screen.getByRole("tab", { name: /Validation/ }));
     await waitFor(() => expect(api.validateStrategy).toHaveBeenCalledWith(sent, expect.any(Function)));
     expect(await screen.findByText("Above zero")).toBeInTheDocument();
+  });
+});
+
+describe("longOnly", () => {
+  it("follows the market under By market, and never applies to an own rule", () => {
+    expect(longOnly({ ticker: "RELIANCE.NS", strategy: "macd", sides: "auto" })).toBe(true);
+    expect(longOnly({ ticker: "AAPL", strategy: "macd", sides: "auto" })).toBe(false);
+    expect(longOnly({ ticker: "AAPL", strategy: "macd", sides: "long" })).toBe(true);
+    expect(longOnly({ ticker: "TCS.NS", strategy: "macd" })).toBe(false);
+    expect(longOnly({ ticker: "TCS.NS", strategy: "rules", sides: "long" })).toBe(false);
   });
 });

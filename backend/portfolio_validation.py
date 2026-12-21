@@ -43,10 +43,19 @@ from validation import _effective_trials, _segment_net_return, _verdict, shuffle
 # --------------------------------------------------------------------------
 
 
+def params_for_leg(params: dict, ticker: str) -> dict:
+    """One leg's parameters: a `long_only` list of legs (PortfolioRequest.
+    strategy_params) becomes true or false for this one."""
+    legs = params.get("long_only")
+    if isinstance(legs, (list, tuple, set)):
+        return {**params, "long_only": ticker in legs}
+    return params
+
+
 def leg_positions(aligned: pd.DataFrame, strategy: str, params: dict) -> pd.DataFrame:
     """Raw signal per leg, same parameters everywhere, on the aligned closes."""
     return pd.DataFrame(
-        {t: build_positions(aligned[t], strategy, params) for t in aligned.columns},
+        {t: build_positions(aligned[t], strategy, params_for_leg(params, t)) for t in aligned.columns},
         index=aligned.index,
     )
 

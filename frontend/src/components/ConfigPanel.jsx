@@ -192,6 +192,10 @@ const DEFAULTS = {
   // charges plus slippage (backend/fees.py).
   cost_model: "flat",
   slippage_bps: 2,
+  // Short positions (backend schemas.SIDES): "auto" holds cash instead of
+  // going short on .NS and .BO listings, which a retail investor in India
+  // cannot short overnight; "long" does so everywhere; "both" never.
+  sides: "auto",
   // Momentum
   momentum_lookback: 20,
   ma_window: 50,
@@ -527,6 +531,7 @@ export default function ConfigPanel({ params, setParams, onRun, loading, ruleToo
     (params.sizing !== DEFAULTS.sizing ? 1 : 0) +
     FIELDS[strategy].filter((f) => params[f.key] !== DEFAULTS[f.key]).length +
     (params.transaction_cost !== DEFAULTS.transaction_cost || (params.cost_model || "flat") !== "flat" ? 1 : 0) +
+    (strategy !== "rules" && (params.sides || "auto") !== DEFAULTS.sides ? 1 : 0) +
     (mode !== "single" ? 1 : 0) +
     (mode === "portfolio" && params.weighting !== DEFAULTS.weighting ? 1 : 0);
 
@@ -673,6 +678,25 @@ export default function ConfigPanel({ params, setParams, onRun, loading, ruleToo
 
             {macdInverted && (
               <FieldError>Fast EMA must be shorter than the slow EMA.</FieldError>
+            )}
+
+            {/* An own rule names its direction in the rule builder. */}
+            {strategy !== "rules" && (
+              <Field
+                label="Short positions"
+                tip="Momentum, MACD and Bollinger can bet on a fall as well as a rise. A retail investor in India cannot hold a short in a stock overnight (only through F&O, which Finertia does not model), so By market holds cash instead on .NS and .BO stocks and allows shorts on the rest."
+              >
+                <Segmented
+                  value={params.sides || "auto"}
+                  onChange={(v) => handleChange("sides", v)}
+                  options={[
+                    { id: "auto", label: "By market" },
+                    { id: "long", label: "Long only" },
+                    { id: "both", label: "Long & short" },
+                  ]}
+                  columns={3}
+                />
+              </Field>
             )}
 
             <Field label="Costs" tip="Flat charges the cost you type on every trade. United States and India charge that market's real fees and taxes, plus your slippage estimate. Auto picks the market from each ticker: .NS and .BO are Indian, the rest US.">
