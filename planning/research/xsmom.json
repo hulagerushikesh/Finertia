@@ -1,0 +1,402 @@
+{
+ "generated": "2026-12-22",
+ "start": "2011-01-01",
+ "end": "2026-01-01",
+ "cost_per_side": 0.001312,
+ "stocks_with_data": 43,
+ "missing_from_yahoo": [
+  {
+   "name": "Cairn India",
+   "note": "merged into Vedanta, April 2017"
+  },
+  {
+   "name": "HDFC",
+   "note": "merged into HDFC Bank, July 2023"
+  },
+  {
+   "name": "IDFC",
+   "note": "merged into IDFC First Bank, October 2024"
+  },
+  {
+   "name": "Jaiprakash Associates",
+   "note": "in insolvency; Yahoo has no history"
+  },
+  {
+   "name": "Ranbaxy Laboratories",
+   "note": "merged into Sun Pharma, March 2015"
+  },
+  {
+   "name": "Reliance Capital",
+   "note": "delisted after insolvency"
+  },
+  {
+   "name": "Sterlite Industries",
+   "note": "merged into Sesa Goa (now Vedanta), August 2013"
+  }
+ ],
+ "results": {
+  "lookback_12": {
+   "first_month": "2012-02",
+   "last_month": "2025-12",
+   "portfolios": {
+    "winners": {
+     "annual_return": 0.1815,
+     "volatility": 0.1997,
+     "sharpe": 0.94,
+     "worst_fall": -0.2711,
+     "growth_of_1": 10.185
+    },
+    "losers": {
+     "annual_return": 0.1102,
+     "volatility": 0.2982,
+     "sharpe": 0.492,
+     "worst_fall": -0.707,
+     "growth_of_1": 4.282
+    },
+    "benchmark": {
+     "annual_return": 0.1603,
+     "volatility": 0.206,
+     "sharpe": 0.828,
+     "worst_fall": -0.4683,
+     "growth_of_1": 7.918
+    }
+   },
+   "winners_vs_benchmark": {
+    "months": 167,
+    "annual_mean": 0.0172,
+    "t_newey_west": 0.57,
+    "ci95_annual": [
+     -0.0445,
+     0.0769
+    ],
+    "share_of_months_ahead": 0.551
+   },
+   "winners_minus_losers": {
+    "months": 167,
+    "annual_mean": 0.0409,
+    "t_newey_west": 0.6,
+    "ci95_annual": [
+     -0.1034,
+     0.1721
+    ],
+    "share_of_months_ahead": 0.551
+   },
+   "halves": {
+    "2012-2018": {
+     "winners": {
+      "annual_return": 0.1103,
+      "volatility": 0.171,
+      "sharpe": 0.698,
+      "worst_fall": -0.2509,
+      "growth_of_1": 2.062
+     },
+     "benchmark": {
+      "annual_return": 0.101,
+      "volatility": 0.1871,
+      "sharpe": 0.607,
+      "worst_fall": -0.2632,
+      "growth_of_1": 1.946
+     },
+     "winners_vs_benchmark": {
+      "months": 83,
+      "annual_mean": 0.0057,
+      "t_newey_west": 0.16,
+      "ci95_annual": [
+       -0.0791,
+       0.0803
+      ],
+      "share_of_months_ahead": 0.506
+     }
+    },
+    "2019-2025": {
+     "winners": {
+      "annual_return": 0.2563,
+      "volatility": 0.2238,
+      "sharpe": 1.141,
+      "worst_fall": -0.2711,
+      "growth_of_1": 4.939
+     },
+     "benchmark": {
+      "annual_return": 0.222,
+      "volatility": 0.223,
+      "sharpe": 1.017,
+      "worst_fall": -0.3789,
+      "growth_of_1": 4.069
+     },
+     "winners_vs_benchmark": {
+      "months": 84,
+      "annual_mean": 0.0285,
+      "t_newey_west": 0.59,
+      "ci95_annual": [
+       -0.074,
+       0.128
+      ],
+      "share_of_months_ahead": 0.595
+     }
+    }
+   },
+   "missing_returns": 0,
+   "carried_by": {
+    "top": [
+     {
+      "symbol": "RELINFRA.NS",
+      "contribution": 0.1483,
+      "months_held": 62
+     },
+     {
+      "symbol": "TATASTEEL.NS",
+      "contribution": 0.1434,
+      "months_held": 54
+     },
+     {
+      "symbol": "SUZLON.NS",
+      "contribution": 0.1304,
+      "months_held": 59
+     },
+     {
+      "symbol": "HCLTECH.NS",
+      "contribution": 0.1245,
+      "months_held": 70
+     },
+     {
+      "symbol": "HINDALCO.NS",
+      "contribution": 0.1244,
+      "months_held": 51
+     }
+    ],
+    "bottom": [
+     {
+      "symbol": "AXISBANK.NS",
+      "contribution": 0.0068,
+      "months_held": 53
+     },
+     {
+      "symbol": "ACC.NS",
+      "contribution": -0.0097,
+      "months_held": 21
+     },
+     {
+      "symbol": "SBIN.NS",
+      "contribution": -0.0129,
+      "months_held": 48
+     },
+     {
+      "symbol": "ONGC.NS",
+      "contribution": -0.0135,
+      "months_held": 45
+     },
+     {
+      "symbol": "AMBUJACEM.NS",
+      "contribution": -0.0156,
+      "months_held": 33
+     }
+    ]
+   },
+   "verdict": "did not work"
+  },
+  "lookback_9": {
+   "first_month": "2011-11",
+   "last_month": "2025-12",
+   "portfolios": {
+    "winners": {
+     "annual_return": 0.1597,
+     "volatility": 0.2035,
+     "sharpe": 0.832,
+     "worst_fall": -0.2682,
+     "growth_of_1": 8.161
+    },
+    "losers": {
+     "annual_return": 0.1247,
+     "volatility": 0.2903,
+     "sharpe": 0.544,
+     "worst_fall": -0.6966,
+     "growth_of_1": 5.287
+    },
+    "benchmark": {
+     "annual_return": 0.157,
+     "volatility": 0.2115,
+     "sharpe": 0.798,
+     "worst_fall": -0.4683,
+     "growth_of_1": 7.893
+    }
+   },
+   "winners_vs_benchmark": {
+    "months": 170,
+    "annual_mean": 0.0005,
+    "t_newey_west": 0.02,
+    "ci95_annual": [
+     -0.04,
+     0.0447
+    ],
+    "share_of_months_ahead": 0.512
+   },
+   "winners_minus_losers": {
+    "months": 170,
+    "annual_mean": 0.0113,
+    "t_newey_west": 0.21,
+    "ci95_annual": [
+     -0.0856,
+     0.1155
+    ],
+    "share_of_months_ahead": 0.535
+   },
+   "halves": {
+    "2012-2018": {
+     "winners": {
+      "annual_return": 0.0968,
+      "volatility": 0.1829,
+      "sharpe": 0.595,
+      "worst_fall": -0.2257,
+      "growth_of_1": 1.91
+     },
+     "benchmark": {
+      "annual_return": 0.1252,
+      "volatility": 0.196,
+      "sharpe": 0.699,
+      "worst_fall": -0.2632,
+      "growth_of_1": 2.284
+     },
+     "winners_vs_benchmark": {
+      "months": 84,
+      "annual_mean": -0.0282,
+      "t_newey_west": -0.92,
+      "ci95_annual": [
+       -0.0863,
+       0.0273
+      ],
+      "share_of_months_ahead": 0.5
+     }
+    },
+    "2019-2025": {
+     "winners": {
+      "annual_return": 0.2496,
+      "volatility": 0.2206,
+      "sharpe": 1.127,
+      "worst_fall": -0.241,
+      "growth_of_1": 4.758
+     },
+     "benchmark": {
+      "annual_return": 0.222,
+      "volatility": 0.223,
+      "sharpe": 1.017,
+      "worst_fall": -0.3789,
+      "growth_of_1": 4.069
+     },
+     "winners_vs_benchmark": {
+      "months": 84,
+      "annual_mean": 0.0219,
+      "t_newey_west": 0.55,
+      "ci95_annual": [
+       -0.0532,
+       0.1043
+      ],
+      "share_of_months_ahead": 0.512
+     }
+    }
+   },
+   "missing_returns": 0
+  },
+  "lookback_6": {
+   "first_month": "2011-08",
+   "last_month": "2025-12",
+   "portfolios": {
+    "winners": {
+     "annual_return": 0.1467,
+     "volatility": 0.2177,
+     "sharpe": 0.74,
+     "worst_fall": -0.3492,
+     "growth_of_1": 7.199
+    },
+    "losers": {
+     "annual_return": 0.1229,
+     "volatility": 0.2725,
+     "sharpe": 0.558,
+     "worst_fall": -0.6522,
+     "growth_of_1": 5.315
+    },
+    "benchmark": {
+     "annual_return": 0.1515,
+     "volatility": 0.2123,
+     "sharpe": 0.773,
+     "worst_fall": -0.4683,
+     "growth_of_1": 7.64
+    }
+   },
+   "winners_vs_benchmark": {
+    "months": 173,
+    "annual_mean": -0.003,
+    "t_newey_west": -0.11,
+    "ci95_annual": [
+     -0.048,
+     0.047
+    ],
+    "share_of_months_ahead": 0.543
+   },
+   "winners_minus_losers": {
+    "months": 173,
+    "annual_mean": 0.0091,
+    "t_newey_west": 0.19,
+    "ci95_annual": [
+     -0.0761,
+     0.1072
+    ],
+    "share_of_months_ahead": 0.555
+   },
+   "halves": {
+    "2012-2018": {
+     "winners": {
+      "annual_return": 0.0977,
+      "volatility": 0.1886,
+      "sharpe": 0.587,
+      "worst_fall": -0.331,
+      "growth_of_1": 1.92
+     },
+     "benchmark": {
+      "annual_return": 0.1252,
+      "volatility": 0.196,
+      "sharpe": 0.699,
+      "worst_fall": -0.2632,
+      "growth_of_1": 2.284
+     },
+     "winners_vs_benchmark": {
+      "months": 84,
+      "annual_mean": -0.0263,
+      "t_newey_west": -0.76,
+      "ci95_annual": [
+       -0.0827,
+       0.0342
+      ],
+      "share_of_months_ahead": 0.548
+     }
+    },
+    "2019-2025": {
+     "winners": {
+      "annual_return": 0.2228,
+      "volatility": 0.2446,
+      "sharpe": 0.951,
+      "worst_fall": -0.3492,
+      "growth_of_1": 4.088
+     },
+     "benchmark": {
+      "annual_return": 0.222,
+      "volatility": 0.223,
+      "sharpe": 1.017,
+      "worst_fall": -0.3789,
+      "growth_of_1": 4.069
+     },
+     "winners_vs_benchmark": {
+      "months": 84,
+      "annual_mean": 0.0058,
+      "t_newey_west": 0.14,
+      "ci95_annual": [
+       -0.0808,
+       0.0922
+      ],
+      "share_of_months_ahead": 0.536
+     }
+    }
+   },
+   "missing_returns": 0
+  }
+ }
+}
