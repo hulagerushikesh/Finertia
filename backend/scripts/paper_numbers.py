@@ -96,7 +96,44 @@ def main() -> None:
     m["yahooPit"] = pct(n8["portfolios"]["point_in_time"]["yearly_return"])
     m["yahooGap"] = pct(n8["primary"]["todays_list_minus_point_in_time"]["diff"])
 
-    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json; do not edit."]
+    # Strategies on both lists, India and US (strategies.json).
+    st = json.loads((RES / "strategies.json").read_text())
+    names = {"momentum": "Momentum (12--1)", "reversal": "Short-term reversal", "low_vol": "Low volatility",
+             "high_52w": "52-week high"}
+    srows = []
+    for mk, label in (("india", "India"), ("us", "US")):
+        for k, nm in names.items():
+            ls = st[mk][k]["long_short"]
+            p0, tl, ds = ls["point_in_time"], ls["todays_list"], ls["distortion"]
+            flag = "\\textbf{yes}" if ls["changes_conclusion"] else "no"
+            srows.append(f"{label} & {nm} & {pct(p0['yearly'])} ({p0['t']:.2f}) & {pct(tl['yearly'])} ({tl['t']:.2f}) & "
+                         f"{pct(ds['yearly'])} {ci(ds)} & {flag} \\\\")
+        if mk == "india":
+            srows.append("\\midrule")
+    m["stratrows"] = "%\n" + "\n".join(srows)
+    for mk, tag in (("india", "In"), ("us", "Us")):
+        lv = st[mk]["low_vol"]
+        m[f"lvBottomPit{tag}"] = pct(lv["legs_yearly"]["point_in_time"]["bottom"])
+        m[f"lvBottomToday{tag}"] = pct(lv["legs_yearly"]["todays_list"]["bottom"])
+        m[f"lvTopPit{tag}"] = pct(lv["legs_yearly"]["point_in_time"]["top"])
+        m[f"lvTopToday{tag}"] = pct(lv["legs_yearly"]["todays_list"]["top"])
+        m[f"lvLoDist{tag}"] = pct(lv["long_only"]["distortion"]["yearly"])
+        mo = st[mk]["momentum"]["long_only"]
+        m[f"momLoDist{tag}"] = pct(mo["distortion"]["yearly"])
+        m[f"momLoCi{tag}"] = ci(mo["distortion"])
+        m[f"momLoPit{tag}"] = pct(mo["point_in_time"]["yearly"])
+        m[f"momLoToday{tag}"] = pct(mo["todays_list"]["yearly"])
+    uc = st["us"]["coverage"]
+    m["usCompanies"] = str(uc["companies"])
+    m["usCovered"] = pct(uc["covered"])
+    m["usLeavers"] = pct(uc["leavers"])
+    m["usTiingo"] = str(uc["from_tiingo"])
+    m["usNever"] = str(len(uc["never_priced"]))
+    bd = st["us"]["bound_leavers_at_worst_month"]["low_vol"]["long_short"]
+    m["usBoundLvPit"] = pct(bd["point_in_time"]["yearly"])
+    m["usBoundLvDist"] = pct(bd["distortion"]["yearly"])
+
+    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json and strategies.json; do not edit."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     DIR.mkdir(parents=True, exist_ok=True)
     (DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
