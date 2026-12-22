@@ -1,0 +1,106 @@
+% Written by backend/scripts/paper_numbers.py from paper.json; do not edit.
+\newcommand{\retPzero}{13.45}
+\newcommand{\retPS}{19.22}
+\newcommand{\retPU}{17.67}
+\newcommand{\retTlist}{24.22}
+\newcommand{\valGap}{10.8}
+\newcommand{\ciGap}{[8.7, 13.2]}
+\newcommand{\valSurv}{6.2}
+\newcommand{\ciSurv}{[4.9, 7.6]}
+\newcommand{\valLook}{4.6}
+\newcommand{\ciLook}{[2.9, 6.7]}
+\newcommand{\valSurvA}{5.8}
+\newcommand{\ciSurvA}{[4.3, 7.3]}
+\newcommand{\valLookA}{5.0}
+\newcommand{\ciLookA}{[2.9, 7.4]}
+\newcommand{\valSurvB}{6.6}
+\newcommand{\ciSurvB}{[5.3, 8.0]}
+\newcommand{\valLookB}{4.2}
+\newcommand{\ciLookB}{[2.7, 6.0]}
+\newcommand{\shareSurv}{57}
+\newcommand{\shareLook}{43}
+\newcommand{\nCompanies}{939}
+\newcommand{\nToday}{501}
+\newcommand{\nLeavers}{438}
+\newcommand{\nJoins}{668}
+\newcommand{\nExits}{667}
+\newcommand{\nStopped}{106}
+\newcommand{\mmStopped}{3,894}
+\newcommand{\valStopped}{1.7}
+\newcommand{\ciStopped}{[0.9, 2.5]}
+\newcommand{\nStill}{332}
+\newcommand{\mmStill}{15,820}
+\newcommand{\valStill}{4.1}
+\newcommand{\ciStill}{[2.8, 5.4]}
+\newcommand{\cellsRunup}{3,941}
+\newcommand{\cellsEarlier}{16,285}
+\newcommand{\cellsFuture}{20,226}
+\newcommand{\shareCellsRunup}{19}
+\newcommand{\valRunup}{3.2}
+\newcommand{\ciRunup}{[1.8, 4.9]}
+\newcommand{\valEarlier}{2.8}
+\newcommand{\ciEarlier}{[1.2, 4.7]}
+\newcommand{\meanJA}{28.6}
+\newcommand{\medJA}{8.5}
+\newcommand{\tJA}{6.7}
+\newcommand{\nJA}{283}
+\newcommand{\meanJB}{69.2}
+\newcommand{\medJB}{30.7}
+\newcommand{\tJB}{8.3}
+\newcommand{\nJB}{389}
+\newcommand{\meanJC}{1.8}
+\newcommand{\medJC}{-8.9}
+\newcommand{\tJC}{0.9}
+\newcommand{\nJC}{599}
+\newcommand{\meanJD}{-0.5}
+\newcommand{\medJD}{-8.5}
+\newcommand{\tJD}{-0.2}
+\newcommand{\nJD}{534}
+\newcommand{\meanXA}{-6.6}
+\newcommand{\medXA}{-13.5}
+\newcommand{\tXA}{-2.7}
+\newcommand{\nXA}{492}
+\newcommand{\meanXB}{-18.8}
+\newcommand{\medXB}{-23.9}
+\newcommand{\tXB}{-12.4}
+\newcommand{\nXB}{603}
+\newcommand{\meanXC}{-0.2}
+\newcommand{\medXC}{-8.0}
+\newcommand{\tXC}{-0.1}
+\newcommand{\nXC}{534}
+\newcommand{\meanXD}{10.9}
+\newcommand{\medXD}{-1.6}
+\newcommand{\tXD}{3.3}
+\newcommand{\nXD}{479}
+\newcommand{\volPzero}{21.3}
+\newcommand{\ddPzero}{50}
+\newcommand{\shzPzero}{0.70}
+\newcommand{\shrPzero}{0.41}
+\newcommand{\wealthPzero}{4.0}
+\newcommand{\volTlist}{21.2}
+\newcommand{\ddTlist}{39}
+\newcommand{\shzTlist}{1.14}
+\newcommand{\shrTlist}{0.84}
+\newcommand{\wealthTlist}{10.9}
+\newcommand{\hzShort}{8.2}
+\newcommand{\hzLong}{10.8}
+\newcommand{\hzMax}{11.5}
+\newcommand{\covNse}{99.95}
+\newcommand{\covYahoo}{93.6}
+\newcommand{\covLeaversNse}{99.9}
+\newcommand{\covLeaversYahoo}{79.8}
+\newcommand{\agree}{98.7}
+\newcommand{\agreeMonths}{62,437}
+\newcommand{\droppedDays}{27}
+\newcommand{\yahooPit}{14.6}
+\newcommand{\yahooGap}{9.6}
+\newcommand{\robustrows}{%
+Primary (monthly rebalance) & 13.5 & 24.2 & 10.8 [8.7, 13.2] & 6.2 [4.9, 7.6] & 4.6 [2.9, 6.7] \\
+Quarterly rebalance & 14.0 & 24.9 & 10.9 [8.6, 13.6] & 6.0 [4.6, 7.4] & 4.9 [3.0, 7.2] \\
+Yearly rebalance & 13.6 & 24.9 & 11.3 [8.5, 14.6] & 5.0 [3.7, 6.3] & 6.4 [3.8, 9.4] \\
+Stopped member-month at $-30\%$ & 13.4 & 24.2 & 10.8 [8.7, 13.3] & 6.2 [4.9, 7.7] & 4.6 [2.9, 6.7] \\
+Stopped member-month at $-100\%$ & 13.2 & 24.2 & 11.0 [8.9, 13.5] & 6.4 [5.1, 7.8] & 4.6 [2.9, 6.7] \\
+Returns winsorised at 1/99\% & 13.7 & 23.6 & 9.8 [7.9, 12.2] & 5.9 [4.6, 7.2] & 4.0 [2.4, 5.8] \\
+Net of trading costs & 13.3 & 24.1 & 10.8 [8.7, 13.3] & 6.2 [4.9, 7.6] & 4.6 [2.9, 6.7] \\
+Bootstrap block 3 months & 13.5 & 24.2 & 10.8 [8.8, 13.0] & 6.2 [4.8, 7.5] & 4.6 [2.9, 6.5] \\
+Bootstrap block 12 months & 13.5 & 24.2 & 10.8 [8.5, 13.6] & 6.2 [4.8, 7.5] & 4.6 [2.6, 7.0] \\}

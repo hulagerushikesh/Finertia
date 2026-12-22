@@ -1,0 +1,493 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\input{numbers.tex}
+
+\title{Survivorship and Look-Ahead Bias in Indian Equity Backtests:\\
+Evidence from a Point-in-Time Nifty 500, 2015--2025}
+\author{Rushikesh Hulage\thanks{Independent researcher. All code, the membership
+data, and a script that re-computes every number in this paper from NSE's public
+daily price files are at \url{https://github.com/hulagerushikesh/Finertia}. The
+analysis plan was committed to the repository before any result in Sections
+4--6 was computed. Not investment advice.}}
+\date{Working paper, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Backtests of Indian equity strategies are routinely run on the current
+constituents of an index, held back through history. Using a point-in-time
+membership history of the Nifty 500 rebuilt from NSE Indices' official change
+notices and checked against six archived official lists, and total returns built from every NSE daily price file since
+November 2014 adjusted with NSE's own corporate actions, I measure what this
+shortcut costs. Over 2015--2025, an equal-weight portfolio of the index's actual
+members returned \retPzero\% a year; the same portfolio built from the 31 December
+2025 list returned \retTlist\%, an overstatement of \valGap{} percentage points a
+year (95\% block-bootstrap interval \ciGap). The overstatement mixes two errors. An
+order-independent (Shapley) decomposition attributes \valSurv{} points
+(\shareSurv\%) to survivorship, i.e.\ dropping companies that later left the index,
+and \valLook{} points (\shareLook\%) to look-ahead, i.e.\ holding today's members
+before they joined. Most of the survivorship part comes from companies that were
+demoted but kept trading (\valStill{} points), not from companies that stopped
+trading (\valStopped{} points). The mechanism is visible in event time: in the 12
+months before joining, future members beat the index portfolio by a median of
+\medJB\%; in the 12 months before leaving, leavers had a median excess
+return of \medXB\%. The gap is between \hzShort{} and \hzMax{} points a year for every
+backtest length from two to eleven years, and survives changes to rebalancing,
+delisting returns, extreme months, costs and bootstrap block length; the ranking of
+the two parts, however, flips under yearly rebalancing.
+\end{abstract}
+
+\section{Introduction}
+
+A backtest that picks its universe from today's index list answers the wrong
+question. It asks how the companies that are large and successful \emph{now}
+performed in the past, which is not something an investor could have known. The
+problem is old and well documented for US mutual funds and stocks
+\citep{brown1992,elton1996,carhart2002,shumway1997}, but evidence for India is
+thin, largely because free historical index membership and delisted-company prices
+have not been available together. Practitioner guidance in India warns against the
+shortcut without measuring it.
+
+This paper measures it for the Nifty 500, a broad and widely used Indian equity
+index, made up of the 500 largest eligible companies listed on NSE. It
+makes three contributions.
+
+\paragraph{Data.} I combine an independent, openly licensed reconstruction of the
+Nifty 500's membership from NSE Indices press releases \citep{marketcalls2026},
+which I verify against six archived official constituent lists (five exact, one
+differing by a same-day change), with total returns built from all 2,756 NSE
+daily price files (``bhavcopies'') between November 2014 and December 2025. Returns
+are adjusted for bonuses, splits and dividends using NSE's corporate-actions
+records. This prices \covNse\% of member-months, including \covLeaversNse\% for
+companies that later left the index, compared with \covLeaversYahoo\% from Yahoo
+Finance, a widely used free source.
+
+\paragraph{Magnitude.} The current-list shortcut overstates equal-weight returns
+by \valGap{} points a year (\retTlist\% against \retPzero\%), inflates the Sharpe
+ratio from \shzPzero{} to \shzTlist{}, and understates the worst drawdown
+(\ddTlist\% against \ddPzero\%).
+
+\paragraph{Decomposition and mechanism.} The shortcut makes two different errors,
+which the literature often treats as one. I separate them with a four-portfolio
+design and a Shapley split that does not depend on the order in which the errors
+are removed. Survivorship accounts for \shareSurv\% of the gap and look-ahead for
+\shareLook\%. Within survivorship, demoted companies matter more than failed ones.
+Event-time returns show why: companies rise sharply into the index and fall out of
+it, so both holding future members early and dropping past members late select on
+outcomes.
+
+The closest study is \citet{ranse2026}, who reports a 4.94-point bias in the Nifty
+Smallcap 250 over 2016--2025. That study reconstructs membership from traded-value
+ranks (estimated 85--90\% historical accuracy), compares today's members with the set of
+all companies that were ever members, and does not describe adjusting prices for
+splits or bonuses. The design here differs on each point: membership comes
+from official change notices, the honest benchmark holds each company only while
+it is a member, and returns are adjusted for corporate actions. The two estimates
+are therefore not directly comparable, and I do not claim either supersedes the
+other.
+
+\section{Related literature}
+
+\paragraph{Survivorship bias.} \citet{brown1992} show by simulation that
+conditioning on survival can create the appearance of performance persistence.
+\citet{elton1996} measure the bias in US mutual fund returns, and
+\citet{carhart2002} show that it grows with the length of the sample when survival
+depends on multi-period performance. For stocks, \citet{shumway1997} shows that
+missing delisting returns in CRSP bias average returns upward, especially for small
+firms \citep{shumway1999}. \citet{banz1986} and \citet{kothari1995} document
+related selection biases from databases that include firms only after they
+succeed.
+
+\paragraph{Index membership and look-ahead.} Using a current index list combines
+survivorship with a look-ahead error: firms enter large-cap indices after strong
+performance. The index-inclusion literature studies prices around the change
+itself \citep{shleifer1986,harris1986,chen2004}; for the Nifty, evidence on
+announcement and effective-day effects is mixed
+\citep{joshipura2015}. This paper looks instead at the 24 months either side of
+a change, the horizon that matters for a backtest.
+
+\paragraph{India.} \citet{agarwalla2014} build Indian Fama--French and momentum
+factors from CMIE Prowess and adjust for vanishing companies, finding the
+adjustment matters mainly before 2000. \citet{ranse2026} is, to my knowledge, the
+only study that measures index-list survivorship bias for an NSE index directly.
+
+\section{Data}
+
+\subsection{Membership}
+
+Membership spells for the Nifty 500 from January 2015 come from
+\citet{marketcalls2026} (MIT licence, commit \texttt{10bd1e2}), which reconstructs
+every addition and removal from NSE Indices press releases. Spells start on the
+effective date of an addition and end, exclusively, on the effective date of a
+removal; tickers and ISIN changes are linked through a symbol map. I checked the
+reconstruction against six archived copies of the official constituent list,
+from 2022 to 2026, that the upstream project did not use: five match exactly by
+ISIN and one differs by a single swap that took effect on the archive date itself.
+The universe is the \nCompanies{} companies that were members at any time in
+2015--2025; \nToday{} of them are members on 31 December 2025.
+
+\subsection{Prices and returns}
+
+Daily closing prices come from NSE's equity bhavcopies for every trading day from
+3 November 2014 to 31 December 2025 (2,756 files), for series EQ, BE and BZ, so
+that companies moved to surveillance or trade-to-trade segments are kept. The daily
+total return on day $t$ is
+\[
+r_t = \frac{P_t + D_t}{P_{t-1}\,f_t} - 1,
+\]
+where $D_t$ is the dividend going ex on $t$ and $f_t$ the bonus or split factor
+($b/(a+b)$ for an $a{:}b$ bonus; $Y/X$ for a split from face value $X$ to $Y$),
+both parsed from NSE's corporate-actions records. Rights issues, demergers and
+buybacks are not adjusted; \droppedDays{} days with returns below $-50\%$ or above
+$+100\%$ on the ex-date of such an action are set to missing. A company-month is
+covered if it has at least 15 prices; monthly returns compound daily returns.
+
+Where both NSE and Yahoo Finance price a member-month (\agreeMonths{} cases),
+\agree\% of monthly returns differ by less than one percentage point. Building the
+same comparison on Yahoo alone, where only \covLeaversYahoo\% of leavers'
+member-months are priced, gives a point-in-time return of \yahooPit\% and a gap of
+\yahooGap{} points: missing leavers flatter the honest backtest and so understate
+the bias.
+
+\section{Design}
+
+For each month $m$ and company $s$, let $\mathrm{PIT}_{m,s}=1$ if $s$ is a member
+on the last day of month $m-1$, and $\mathrm{TODAY}_s=1$ if $s$ is a member on
+31 December 2025. Four equal-weight portfolios hold, each month, every eligible
+company with a return:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Portfolio & Eligible if & Interpretation\\
+\midrule
+$P_0$ & PIT & honest backtest\\
+$P_S$ & PIT and TODAY & honest list minus leavers (survivorship only)\\
+$P_U$ & PIT or TODAY & honest list plus future joiners (look-ahead only)\\
+$T$ & TODAY & the shortcut\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+With $g(\cdot)$ the compound annual growth rate, the gap $g(T)-g(P_0)$ can be split
+along two paths: removing survivorship first,
+$[g(P_S)-g(P_0)] + [g(T)-g(P_S)]$, or look-ahead first,
+$[g(P_U)-g(P_0)] + [g(T)-g(P_U)]$. Because the two errors interact, the paths
+differ. I report both, and as the headline the Shapley value, the average of each
+error's contribution across the two orders. Confidence intervals come from a
+circular block bootstrap \citep{politis1992} of the 132 months, resampling all
+portfolios jointly (block 6 months, 5,000 draws). All rules, including the
+thresholds for calling a part ``material'' (at least 1 point a year with a 95\%
+interval above zero), were fixed in a plan committed before the analysis.
+
+\section{Results}
+
+\subsection{Magnitude and decomposition}
+
+\begin{table}[t]
+\centering
+\caption{The shortcut gap and its decomposition, 2015--2025. Equal-weight,
+monthly rebalanced, gross of costs. CAGR in percent a year; 95\% block-bootstrap
+intervals in brackets.}
+\label{tab:main}
+\begin{tabular}{lr}
+\toprule
+\multicolumn{2}{l}{\textit{Portfolio CAGR}}\\
+$P_0$ (point in time) & \retPzero\\
+$P_S$ (point in time, leavers removed) & \retPS\\
+$P_U$ (point in time plus future joiners) & \retPU\\
+$T$ (31 Dec 2025 list) & \retTlist\\
+\midrule
+\multicolumn{2}{l}{\textit{Gap and parts (percentage points a year)}}\\
+Gap $g(T)-g(P_0)$ & \valGap{} \ciGap\\
+Survivorship, Shapley & \valSurv{} \ciSurv\\
+Look-ahead, Shapley & \valLook{} \ciLook\\
+Survivorship first, then look-ahead & \valSurvA{} + \valLookA\\
+Look-ahead first, then survivorship & \valLookB{} + \valSurvB\\
+\midrule
+\multicolumn{2}{l}{\textit{Risk}}\\
+Volatility, $P_0$ / $T$ & \volPzero{} / \volTlist\\
+Sharpe (rf = 0), $P_0$ / $T$ & \shzPzero{} / \shzTlist\\
+Sharpe (rf = 6.5\%), $P_0$ / $T$ & \shrPzero{} / \shrTlist\\
+Worst drawdown, $P_0$ / $T$ & $-$\ddPzero{} / $-$\ddTlist\\
+Rs 1 became, $P_0$ / $T$ & \wealthPzero{} / \wealthTlist\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} gives the main result. The honest backtest returned
+\retPzero\% a year; the shortcut \retTlist\%. Over eleven years, one rupee grows to
+\wealthPzero{} in the first case and \wealthTlist{} in the second. The two portfolios
+have almost the same volatility, so the whole difference shows up in the Sharpe
+ratio, which rises by about 60\%, and in the drawdown, which the shortcut
+understates by about 11 points.
+
+Both errors are material. Survivorship contributes \valSurv{} points
+\ciSurv{} and look-ahead \valLook{} points \ciLook. Which part is larger depends a
+little on the order of removal (Table~\ref{tab:main}, last two rows), and on
+rebalancing frequency (Section~\ref{sec:robust}), so the safe conclusion is that
+the two are of similar size, not that one dominates.
+
+\subsection{Who the leavers are}
+
+The \nLeavers{} companies that left the index and were not back in by December
+2025 fall into two groups. \nStopped{} had stopped trading on NSE by December 2025
+(delisted, merged, suspended or otherwise gone; \mmStopped{} member-months), and
+\nStill{} were still trading, having been demoted (\mmStill{} member-months). A
+Shapley split of the survivorship part between the groups gives \valStill{} points
+\ciStill{} for still-trading companies and \valStopped{} points \ciStopped{} for
+companies that stopped trading. The common picture of survivorship bias as the
+omission of bankruptcies is therefore incomplete for an index list: most of the bias
+comes from companies that simply shrank out of the index. This matches the finding of
+\citet{ranse2026} that demoted and graduated companies, not only
+delistings, contribute in the Smallcap 250. One caveat: ``stopped trading'' mixes
+failures with takeovers, which usually end at a premium, and NSE's price files do
+not distinguish them.
+
+\subsection{Mechanism: returns around joining and leaving}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth,height=6.2cm,
+  xlabel={Months relative to first month in (joins) or out of (exits) the index},
+  ylabel={Cumulative avg.\ excess return (\%)},
+  xmin=-24,xmax=24,grid=major,grid style={gray!25},
+  legend pos=north west,legend style={font=\small,draw=none,fill=none},
+  every axis plot/.append style={thick}]
+\addplot[blue!70!black] table[x=month,y=cumulative] {event_joins.dat};
+\addplot[red!70!black,dashed] table[x=month,y=cumulative] {event_exits.dat};
+\draw[gray] (axis cs:0,\pgfkeysvalueof{/pgfplots/ymin}) -- (axis cs:0,\pgfkeysvalueof{/pgfplots/ymax});
+\legend{Joins (\nJoins{} events), Exits (\nExits{} events)}
+\end{axis}
+\end{tikzpicture}
+\caption{Sum of average monthly returns in excess of $P_0$, from month $-24$, around
+the first month a company is held by the point-in-time portfolio (joins) and the
+first month it is no longer held (exits). Averages use all events with a return in
+that month.}
+\label{fig:events}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Cumulative returns in excess of $P_0$ around index changes. Events with a
+full window only. $t$ is the cross-sectional $t$-statistic of event-level cumulative
+excess returns (descriptive; events overlap in time).}
+\label{tab:events}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Joins} & \multicolumn{4}{c}{Exits}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Window & $N$ & Mean & Median & $t$ & $N$ & Mean & Median & $t$\\
+\midrule
+$[-24,-13]$ & \nJA & \meanJA & \medJA & \tJA & \nXA & \meanXA & \medXA & \tXA\\
+$[-12,-1]$ & \nJB & \meanJB & \medJB & \tJB & \nXB & \meanXB & \medXB & \tXB\\
+$[0,+11]$ & \nJC & \meanJC & \medJC & \tJC & \nXC & \meanXC & \medXC & \tXC\\
+$[+12,+23]$ & \nJD & \meanJD & \medJD & \tJD & \nXD & \meanXD & \medXD & \tXD\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:events} and Table~\ref{tab:events} show why both errors arise.
+Companies join the Nifty 500 after large gains: in the year before joining their
+cumulative excess return has a median of \medJB\% (mean \meanJB\%, driven by a
+long right tail). After joining, the excess return is not distinguishable from zero
+on average and the median is negative. Leavers show the mirror image: a median
+excess return of \medXB\% in the year before leaving, then roughly nothing, and some
+recovery in the second year after exit (mean \meanXD\%, median \medXD\%), consistent
+with the reversal after index deletions reported for the US by \citet{chen2004}.
+Index membership is a lagging record of past returns, so a universe chosen by
+membership at the end of the sample is a universe chosen by returns.
+
+The run-up explains much of the look-ahead part. Of the \cellsFuture{}
+company-months in which the shortcut holds a future member early, only
+\cellsRunup{} (\shareCellsRunup\%) fall in the 12 months before the company joins,
+yet adding just those months to $P_S$ raises its return by \valRunup{} points
+\ciRunup, against \valEarlier{} points \ciEarlier{} for all earlier months combined.
+
+\subsection{Backtest length}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.5cm,
+  xlabel={Shortcut list date (backtest runs from January 2015 to December of that year)},
+  ylabel={Gap (points a year)},
+  xtick=data,xticklabel style={/pgf/number format/1000 sep={}},
+  ymin=0,grid=major,grid style={gray!25}]
+\addplot[blue!70!black,thick,mark=*,
+  error bars/.cd,y dir=both,y explicit]
+  table[x=year,y=gap,y error plus expr=\thisrow{hi}-\thisrow{gap},y error minus expr=\thisrow{gap}-\thisrow{lo}] {horizon.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{The shortcut gap for backtests ending in each year, using the index list
+on 31 December of that year. Bars: 95\% block-bootstrap intervals.}
+\label{fig:horizon}
+\end{figure}
+
+Survivorship bias in mutual fund studies grows with sample length
+\citep{carhart2002}. Figure~\ref{fig:horizon} repeats the comparison for backtests
+ending in each year from 2016 to 2025, each with the list of its own end date. The
+gap per year is already \hzShort{} points for a two-year backtest and lies between
+\hzShort{} and \hzMax{} points for every length. The annualised bias here does not
+grow much with length; the cumulative error does, because it compounds. A short
+backtest on a current list is not a safe shortcut.
+
+\section{Robustness}\label{sec:robust}
+
+\begin{table}[t]
+\centering
+\caption{Robustness. CAGR in percent a year; gap and Shapley parts in points a year,
+95\% block-bootstrap intervals in brackets.}
+\label{tab:robust}
+\small
+\begin{tabular}{lrrlll}
+\toprule
+Specification & $P_0$ & $T$ & Gap & Survivorship & Look-ahead\\
+\midrule
+\robustrows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:robust} varies one choice at a time. Quarterly or yearly rebalancing
+(weights drift between rebalances; a company leaving the index is sold at once)
+leaves the gap at 10.9--11.3 points. Under yearly rebalancing, look-ahead becomes the
+larger part, because drift lets the winners that the shortcut holds early grow in
+weight; this is why the paper does not claim that either part dominates. Giving the
+first missing member-month of a company that never trades again a return of
+$-30\%$ (roughly the average performance-related delisting return in
+\citealt{shumway1997}) or $-100\%$ hardly matters, because only ten such member-months
+exist: the index removes companies that stop trading quickly. Winsorising monthly
+returns at the pooled 1st and 99th percentiles lowers the gap to 9.8 points, so
+extreme months contribute but do not drive it. Trading costs (India's statutory
+charges plus 2 basis points of slippage per side) barely change the gap, because
+both portfolios trade similar amounts. Bootstrap block lengths of 3 and 12 months
+change the intervals only slightly.
+
+\section{Limitations}
+
+\begin{itemize}\itemsep0pt
+\item \textbf{Equal weight only.} No free source of historical share counts or
+free-float factors exists for NSE, so a value-weighted version cannot be built
+honestly. \citet{ranse2026} finds the sign of the bias can reverse under value
+weighting in small caps, because successful companies that graduate out of the
+index carry large weights. That cannot be tested here.
+\item \textbf{Corporate actions.} Rights issues, demergers and buybacks are not
+adjusted, and corporate-action text is parsed by rules. Agreement with Yahoo where
+both exist (\agree\% within one point) limits but does not rule out errors.
+\item \textbf{Membership.} The history is an independent reconstruction, not
+exchange data; it matched six archived lists but cannot be checked against every
+change.
+\item \textbf{Scope.} One index, one decade, one market, a strongly rising market
+for mid and small caps. The magnitude should not be carried to other periods
+without re-measurement.
+\end{itemize}
+
+\section{Conclusion}
+
+Testing Indian equity strategies on today's Nifty 500 list overstated returns by
+about 11 points a year over 2015--2025, more than doubling the eleven-year
+growth of an equal-weight portfolio and inflating its Sharpe ratio by about 60\%.
+Roughly half of the error is survivorship and half is look-ahead, and most of the
+survivorship part comes from companies that shrank out of the index rather than
+failed. Because index membership follows past returns, any universe defined at
+the end of a sample selects on the outcome being tested. Point-in-time membership
+and prices for delisted companies are now buildable from public NSE data, and the
+code to do so accompanies this paper.
+
+\begin{thebibliography}{}
+
+\bibitem[Agarwalla et~al.(2014)]{agarwalla2014}
+Agarwalla, S.~K., Jacob, J., and Varma, J.~R. (2014).
+\newblock Four factor model in {I}ndian equities market.
+\newblock Working Paper 2013-09-05, Indian Institute of Management Ahmedabad.
+
+\bibitem[Banz and Breen(1986)]{banz1986}
+Banz, R.~W. and Breen, W.~J. (1986).
+\newblock Sample-dependent results using accounting and market data: some evidence.
+\newblock {\em Journal of Finance}, 41(4):779--793.
+
+\bibitem[Brown et~al.(1992)]{brown1992}
+Brown, S.~J., Goetzmann, W., Ibbotson, R.~G., and Ross, S.~A. (1992).
+\newblock Survivorship bias in performance studies.
+\newblock {\em Review of Financial Studies}, 5(4):553--580.
+
+\bibitem[Carhart et~al.(2002)]{carhart2002}
+Carhart, M.~M., Carpenter, J.~N., Lynch, A.~W., and Musto, D.~K. (2002).
+\newblock Mutual fund survivorship.
+\newblock {\em Review of Financial Studies}, 15(5):1439--1463.
+
+\bibitem[Chen et~al.(2004)]{chen2004}
+Chen, H., Noronha, G., and Singal, V. (2004).
+\newblock The price response to {S\&P} 500 index additions and deletions: evidence of asymmetry and a new explanation.
+\newblock {\em Journal of Finance}, 59(4):1901--1930.
+
+\bibitem[Elton et~al.(1996)]{elton1996}
+Elton, E.~J., Gruber, M.~J., and Blake, C.~R. (1996).
+\newblock Survivor bias and mutual fund performance.
+\newblock {\em Review of Financial Studies}, 9(4):1097--1120.
+
+\bibitem[Harris and Gurel(1986)]{harris1986}
+Harris, L. and Gurel, E. (1986).
+\newblock Price and volume effects associated with changes in the {S\&P} 500 list: new evidence for the existence of price pressures.
+\newblock {\em Journal of Finance}, 41(4):815--829.
+
+\bibitem[Joshipura and Janakiramanan(2015)]{joshipura2015}
+Joshipura, M. and Janakiramanan, S. (2015).
+\newblock Price and volume effects associated with scheduled changes in constituents of index: study of {NIFTY} index in {I}ndia.
+\newblock {\em Afro-Asian Journal of Finance and Accounting}, 5(1):21--36.
+
+\bibitem[Kothari et~al.(1995)]{kothari1995}
+Kothari, S.~P., Shanken, J., and Sloan, R.~G. (1995).
+\newblock Another look at the cross-section of expected stock returns.
+\newblock {\em Journal of Finance}, 50(1):185--224.
+
+\bibitem[Marketcalls(2026)]{marketcalls2026}
+Marketcalls (2026).
+\newblock india-index-pit-universe: point-in-time {NSE} index membership.
+\newblock \url{https://github.com/marketcalls/india-index-pit-universe}, commit 10bd1e2, MIT licence.
+
+\bibitem[Politis and Romano(1992)]{politis1992}
+Politis, D.~N. and Romano, J.~P. (1992).
+\newblock A circular block-resampling procedure for stationary data.
+\newblock In LePage, R. and Billard, L., editors, {\em Exploring the Limits of Bootstrap}, pages 263--270. Wiley.
+
+\bibitem[Ranse(2026)]{ranse2026}
+Ranse, H.~S. (2026).
+\newblock Survivorship bias in emerging market small-cap indices: evidence from {I}ndia's {NIFTY} {S}mallcap 250.
+\newblock arXiv:2603.19380.
+
+\bibitem[Shleifer(1986)]{shleifer1986}
+Shleifer, A. (1986).
+\newblock Do demand curves for stocks slope down?
+\newblock {\em Journal of Finance}, 41(3):579--590.
+
+\bibitem[Shumway(1997)]{shumway1997}
+Shumway, T. (1997).
+\newblock The delisting bias in {CRSP} data.
+\newblock {\em Journal of Finance}, 52(1):327--340.
+
+\bibitem[Shumway and Warther(1999)]{shumway1999}
+Shumway, T. and Warther, V.~A. (1999).
+\newblock The delisting bias in {CRSP}'s {N}asdaq data and its implications for the size effect.
+\newblock {\em Journal of Finance}, 54(6):2361--2379.
+
+\end{thebibliography}
+
+\end{document}

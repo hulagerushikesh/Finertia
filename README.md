@@ -90,6 +90,18 @@ point-in-time portfolio made 13.4% a year, and the shortcut's overstatement is
 10.8% a year (95% range 8.7% to 13.2%).
 **[Read the study →](planning/research/nse-write-up.md)**
 
+### Working paper: where the 10.8% comes from
+
+Studies 8 and 9 as one paper, with a plan committed before any new figure. The
+gap splits into survivorship (dropping companies that later left: 6.2 points a
+year) and look-ahead (holding today's members before they joined: 4.6 points).
+Most of the survivorship part comes from companies that shrank out of the index
+and kept trading, not from failures. Companies beat the index portfolio by a
+median of 31% in the year before joining and lagged it by 24% in the year before
+leaving. The gap holds for every backtest length from two to eleven years and
+under nine robustness checks.
+**[Read the paper (PDF) →](planning/research/paper/main.pdf)**
+
 ## Check the figures yourself
 
 Each study has a script that re-runs every quoted number and fails if any
@@ -105,6 +117,7 @@ cd backend && .venv/bin/python scripts/sizing_study.py --check          # Sizing
 cd backend && .venv/bin/python scripts/universe_check.py                # Nifty 500 history against six archived official lists
 cd backend && .venv/bin/python scripts/nifty500_study.py --check        # Survivorship bias on the Nifty 500: re-runs on fresh prices
 cd backend && .venv/bin/python scripts/nse_prices.py && .venv/bin/python scripts/nse_study.py --check   # NSE prices: download once (about an hour), then re-run
+cd backend && .venv/bin/python scripts/paper_study.py --check           # The paper's decomposition and robustness, from the same NSE files
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and
