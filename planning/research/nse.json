@@ -1,0 +1,351 @@
+{
+  "plan": "planning/research/nse-plan.md",
+  "source": "NSE bhavcopies (EQ, BE, BZ) and corporate actions",
+  "settings": {
+    "start": "2015-01-01",
+    "end": "2026-01-01",
+    "min_closes_per_month": 15,
+    "drop_rule": {
+      "below": -0.5,
+      "above": 1.0,
+      "only_on_unadjusted_action_days": true
+    }
+  },
+  "coverage": {
+    "member_months": 66716,
+    "nse": 0.9995,
+    "yahoo": 0.936,
+    "nse_or_yahoo": 0.9995,
+    "usable": true,
+    "leavers": {
+      "nse": 0.9987,
+      "yahoo": 0.7985
+    },
+    "still_members": {
+      "nse": 0.9998,
+      "yahoo": 0.9931
+    },
+    "by_year": {
+      "2015": {
+        "nse": 1.0,
+        "yahoo": 0.8495
+      },
+      "2016": {
+        "nse": 1.0,
+        "yahoo": 0.8703
+      },
+      "2017": {
+        "nse": 0.9995,
+        "yahoo": 0.8902
+      },
+      "2018": {
+        "nse": 0.9998,
+        "yahoo": 0.9103
+      },
+      "2019": {
+        "nse": 1.0,
+        "yahoo": 0.9317
+      },
+      "2020": {
+        "nse": 1.0,
+        "yahoo": 0.9566
+      },
+      "2021": {
+        "nse": 1.0,
+        "yahoo": 0.9596
+      },
+      "2022": {
+        "nse": 0.9998,
+        "yahoo": 0.9677
+      },
+      "2023": {
+        "nse": 0.9993,
+        "yahoo": 0.9822
+      },
+      "2024": {
+        "nse": 0.9987,
+        "yahoo": 0.9865
+      },
+      "2025": {
+        "nse": 0.9969,
+        "yahoo": 0.9904
+      }
+    },
+    "companies_with_any_nse_price": 938,
+    "most_uncovered_on_nse": [
+      {
+        "symbol": "ADVENTHTL",
+        "uncovered_member_months": 5
+      },
+      {
+        "symbol": "SANOFICONR",
+        "uncovered_member_months": 4
+      },
+      {
+        "symbol": "ENRIN",
+        "uncovered_member_months": 3
+      },
+      {
+        "symbol": "TMCV",
+        "uncovered_member_months": 2
+      },
+      {
+        "symbol": "RAYMONDREL",
+        "uncovered_member_months": 2
+      },
+      {
+        "symbol": "RAYMONDLSL",
+        "uncovered_member_months": 2
+      },
+      {
+        "symbol": "JIOFIN",
+        "uncovered_member_months": 2
+      },
+      {
+        "symbol": "SKFINDUS",
+        "uncovered_member_months": 2
+      },
+      {
+        "symbol": "ABLBL",
+        "uncovered_member_months": 2
+      },
+      {
+        "symbol": "INOXLEISUR",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "IDFC",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "KWIL",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "SBBJ",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "ITCHOTELS",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "ISEC",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "SBT",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "TECHNO",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "HDFC",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "TV18BRDCST",
+        "uncovered_member_months": 1
+      },
+      {
+        "symbol": "MYSOREBANK",
+        "uncovered_member_months": 1
+      }
+    ],
+    "dropped_big_moves": 27,
+    "linked_by_symbol": 0,
+    "actions_used": {
+      "dividend": 8431,
+      "other": 2229,
+      "split": 146,
+      "bonus": 215,
+      "not adjusted": 403,
+      "bonus+split": 6,
+      "dividend+not adjusted": 4,
+      "bonus+dividend": 8,
+      "split+dividend": 1
+    }
+  },
+  "agreement_with_yahoo": {
+    "shared_company_months": 62437,
+    "within_1_point": 0.9872,
+    "median_abs_diff": 0.0,
+    "mean_diff_nse_minus_yahoo": -7e-05,
+    "agree": true,
+    "largest": [
+      {
+        "month": "2017-09",
+        "symbol": "AHLUCONT",
+        "nse": 0.0793,
+        "yahoo": 1.9278
+      },
+      {
+        "month": "2024-01",
+        "symbol": "MOTILALOFS",
+        "nse": 0.4413,
+        "yahoo": -0.6397
+      },
+      {
+        "month": "2024-01",
+        "symbol": "CGCL",
+        "nse": 0.2313,
+        "yahoo": -0.6922
+      },
+      {
+        "month": "2024-01",
+        "symbol": "GPIL",
+        "nse": 0.0063,
+        "yahoo": -0.7987
+      },
+      {
+        "month": "2017-02",
+        "symbol": "J&KBANK",
+        "nse": 0.165,
+        "yahoo": -0.5328
+      },
+      {
+        "month": "2015-10",
+        "symbol": "HCL-INSYS",
+        "nse": 0.5152,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2020-07",
+        "symbol": "M&MFIN",
+        "nse": -0.2238,
+        "yahoo": 0.2731
+      },
+      {
+        "month": "2025-04",
+        "symbol": "SIEMENS",
+        "nse": -0.45,
+        "yahoo": -0.063
+      },
+      {
+        "month": "2015-11",
+        "symbol": "FSL",
+        "nse": 0.3835,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2022-06",
+        "symbol": "AJANTPHARM",
+        "nse": -0.2787,
+        "yahoo": 0.082
+      },
+      {
+        "month": "2019-03",
+        "symbol": "IDEA",
+        "nse": -0.3896,
+        "yahoo": -0.0301
+      },
+      {
+        "month": "2015-07",
+        "symbol": "HCL-INSYS",
+        "nse": 0.3426,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2015-07",
+        "symbol": "MOTHERSON",
+        "nse": -0.3244,
+        "yahoo": 0.0142
+      },
+      {
+        "month": "2016-03",
+        "symbol": "SUVEN",
+        "nse": 0.271,
+        "yahoo": 0.5675
+      },
+      {
+        "month": "2016-03",
+        "symbol": "HCL-INSYS",
+        "nse": 0.2675,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2015-02",
+        "symbol": "J&KBANK",
+        "nse": -0.2637,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2016-10",
+        "symbol": "HCL-INSYS",
+        "nse": 0.2634,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2016-01",
+        "symbol": "HCL-INSYS",
+        "nse": -0.2519,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2016-02",
+        "symbol": "HCL-INSYS",
+        "nse": -0.2475,
+        "yahoo": 0.0
+      },
+      {
+        "month": "2016-04",
+        "symbol": "FSL",
+        "nse": 0.2206,
+        "yahoo": 0.0
+      }
+    ]
+  },
+  "portfolios": {
+    "point_in_time": {
+      "yearly_return": 0.1345,
+      "volatility": 0.2133,
+      "worst_fall": -0.5015,
+      "rupee_became": 4.008,
+      "average_held": 496.9
+    },
+    "todays_list": {
+      "yearly_return": 0.2422,
+      "volatility": 0.2121,
+      "worst_fall": -0.3856,
+      "rupee_became": 10.863,
+      "average_held": 403.7
+    }
+  },
+  "primary_gap": {
+    "todays_list_minus_point_in_time": {
+      "diff": 0.1077,
+      "ci95": [
+        0.0866,
+        0.1324
+      ]
+    },
+    "reading": "holds"
+  },
+  "study8_point_in_time_yearly_return": 0.1464,
+  "halves": {
+    "2015-2020": {
+      "point_in_time": 0.0695,
+      "todays_list": 0.1723,
+      "gap": {
+        "diff": 0.1029,
+        "ci95": [
+          0.0797,
+          0.1358
+        ]
+      }
+    },
+    "2021-2025": {
+      "point_in_time": 0.2178,
+      "todays_list": 0.3315,
+      "gap": {
+        "diff": 0.1137,
+        "ci95": [
+          0.0748,
+          0.16
+        ]
+      }
+    }
+  }
+}

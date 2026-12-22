@@ -80,6 +80,16 @@ made 14.6% a year, while today's list held back made 24.2% (gap 95% range
 for companies that left the index.
 **[Read the study →](planning/research/nifty500-write-up.md)**
 
+### 8. NSE's own daily prices close the gap, and the bias is 10.8% a year
+
+Every NSE daily price file since November 2014 (2,756 days), adjusted with NSE's
+own corporate actions, prices 99.95% of Nifty 500 member-months, including
+99.9% for companies that left (Yahoo: 80%). Where both sources have a price,
+98.7% of months agree within 1 point. With the missing companies back, the
+point-in-time portfolio made 13.4% a year, and the shortcut's overstatement is
+10.8% a year (95% range 8.7% to 13.2%).
+**[Read the study →](planning/research/nse-write-up.md)**
+
 ## Check the figures yourself
 
 Each study has a script that re-runs every quoted number and fails if any
@@ -94,6 +104,7 @@ cd backend && .venv/bin/python scripts/vol_study.py --check             # Volati
 cd backend && .venv/bin/python scripts/sizing_study.py --check          # Sizing from those forecasts (same requirement): re-runs on fresh prices
 cd backend && .venv/bin/python scripts/universe_check.py                # Nifty 500 history against six archived official lists
 cd backend && .venv/bin/python scripts/nifty500_study.py --check        # Survivorship bias on the Nifty 500: re-runs on fresh prices
+cd backend && .venv/bin/python scripts/nse_prices.py && .venv/bin/python scripts/nse_study.py --check   # NSE prices: download once (about an hour), then re-run
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and

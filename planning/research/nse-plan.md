@@ -81,6 +81,11 @@ failing if coverage moved by more than 0.5 points or the gap by more than 0.3%
 a year. A write-up follows in `planning/research/nse-write-up.md`. No product
 code changes. The NSE files are not redistributed.
 
+_Added after the results: the agreement check found two corporate-action
+matching bugs (an abbreviated split wording, and entries whose ISIN is not in
+the ticker history, now also matched by ticker). Both were fixed; the
+write-up gives the figures before and after._
+
 ## Limits, said now
 
 - **Rights issues, demergers and buybacks are not adjusted.** A demerger makes
