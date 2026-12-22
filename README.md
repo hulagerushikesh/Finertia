@@ -61,6 +61,15 @@ plain linear model on the same inputs did better still (16%), so the gain came
 from pooling stocks, fitting in logs and adding India VIX, not from the trees.
 **[Read the study →](planning/research/vol-write-up.md)**
 
+### 6. Better volatility forecasts did not earn more
+
+Each stock's position was sized from those forecasts (25% volatility target,
+weekly, no borrowing, after costs). Sizing from the most accurate forecast gave
+a Sharpe ratio of 1.03, against 1.06 from the best classic one: no difference
+shown (p = 0.46). The accurate forecast kept risk closer to target but traded
+more, and even perfect foresight added only 0.15 of Sharpe over holding.
+**[Read the study →](planning/research/sizing-write-up.md)**
+
 ## Check the figures yourself
 
 Each study has a script that re-runs every quoted number and fails if any
@@ -72,6 +81,7 @@ cd backend && .venv/bin/python scripts/reproduce_nifty.py               # Nifty 
 cd backend && .venv/bin/python scripts/xsmom_study.py --check           # Momentum ranking: re-runs on fresh prices, fails if a figure moved
 cd backend && .venv/bin/python scripts/overfit_study.py --check         # Luck checks graded: rebuilds the made-up stocks, fails if a rate moved
 cd backend && .venv/bin/python scripts/vol_study.py --check             # Volatility forecasts (needs requirements-research.txt): re-runs on fresh prices
+cd backend && .venv/bin/python scripts/sizing_study.py --check          # Sizing from those forecasts (same requirement): re-runs on fresh prices
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and
