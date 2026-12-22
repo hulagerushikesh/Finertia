@@ -31,3 +31,6 @@ firebase-debug.log
 .DS_Store
 .idea/
 .vscode/
+
+# NSE daily price files and corporate actions, downloaded by backend/scripts/nse_prices.py (not redistributed)
+backend/research_data/nse_cache/
