@@ -1,0 +1,252 @@
+{
+  "plan": "planning/research/nifty500-plan.md",
+  "membership_source": "backend/research_data/nifty500/SOURCE.md",
+  "settings": {
+    "start": "2015-01-01",
+    "end": "2026-01-01",
+    "todays_list_date": "2025-12-31",
+    "min_closes_per_month": 15,
+    "cost_per_rupee_traded": 0.001312,
+    "bootstrap": {
+      "block_months": 6,
+      "draws": 5000,
+      "seed": 2026
+    }
+  },
+  "coverage": {
+    "companies": 939,
+    "priced_at_all": 832,
+    "never_priced": 107,
+    "member_months": 66716,
+    "covered_share": 0.936,
+    "usable": false,
+    "by_year": {
+      "2015": 0.8495,
+      "2016": 0.8703,
+      "2017": 0.8902,
+      "2018": 0.9103,
+      "2019": 0.9317,
+      "2020": 0.9566,
+      "2021": 0.9596,
+      "2022": 0.9677,
+      "2023": 0.9822,
+      "2024": 0.9865,
+      "2025": 0.9904
+    },
+    "left_before_2026": {
+      "companies": 425,
+      "member_months": 19580,
+      "covered": 0.7985
+    },
+    "still_members": {
+      "companies": 514,
+      "member_months": 47136,
+      "covered": 0.9931
+    },
+    "most_uncovered": [
+      {
+        "symbol": "JBCHEPHARM",
+        "uncovered_member_months": 132,
+        "ticker_used": null
+      },
+      {
+        "symbol": "GSPL",
+        "uncovered_member_months": 132,
+        "ticker_used": null
+      },
+      {
+        "symbol": "PEL",
+        "uncovered_member_months": 123,
+        "ticker_used": null
+      },
+      {
+        "symbol": "TV18BRDCST",
+        "uncovered_member_months": 118,
+        "ticker_used": null
+      },
+      {
+        "symbol": "IDFC",
+        "uncovered_member_months": 108,
+        "ticker_used": null
+      },
+      {
+        "symbol": "HDFC",
+        "uncovered_member_months": 103,
+        "ticker_used": null
+      },
+      {
+        "symbol": "TATAMTRDVR",
+        "uncovered_member_months": 101,
+        "ticker_used": null
+      },
+      {
+        "symbol": "INOXLEISUR",
+        "uncovered_member_months": 98,
+        "ticker_used": null
+      },
+      {
+        "symbol": "MINDTREE",
+        "uncovered_member_months": 93,
+        "ticker_used": null
+      },
+      {
+        "symbol": "SHRIRAMCIT",
+        "uncovered_member_months": 92,
+        "ticker_used": null
+      },
+      {
+        "symbol": "TATACOFFEE",
+        "uncovered_member_months": 88,
+        "ticker_used": null
+      },
+      {
+        "symbol": "DHANI",
+        "uncovered_member_months": 82,
+        "ticker_used": null
+      },
+      {
+        "symbol": "ISEC",
+        "uncovered_member_months": 79,
+        "ticker_used": null
+      },
+      {
+        "symbol": "EQUITAS",
+        "uncovered_member_months": 73,
+        "ticker_used": null
+      },
+      {
+        "symbol": "HEXAWARE",
+        "uncovered_member_months": 69,
+        "ticker_used": null
+      },
+      {
+        "symbol": "LAKSHVILAS",
+        "uncovered_member_months": 66,
+        "ticker_used": null
+      },
+      {
+        "symbol": "DHFL",
+        "uncovered_member_months": 66,
+        "ticker_used": null
+      },
+      {
+        "symbol": "TATASTLLP",
+        "uncovered_member_months": 64,
+        "ticker_used": null
+      },
+      {
+        "symbol": "UJJIVAN",
+        "uncovered_member_months": 63,
+        "ticker_used": null
+      },
+      {
+        "symbol": "RELCAPITAL",
+        "uncovered_member_months": 62,
+        "ticker_used": null
+      }
+    ],
+    "older_ticker_used": 0
+  },
+  "portfolios": {
+    "point_in_time": {
+      "yearly_return": 0.1464,
+      "volatility": 0.209,
+      "worst_fall": -0.4719,
+      "rupee_became": 4.494,
+      "average_held": 465.7,
+      "monthly_turnover": 0.0966
+    },
+    "todays_list": {
+      "yearly_return": 0.2422,
+      "volatility": 0.2114,
+      "worst_fall": -0.383,
+      "rupee_became": 10.871,
+      "average_held": 402.1,
+      "monthly_turnover": 0.0765
+    },
+    "point_in_time_worst_case": {
+      "yearly_return": 0.1464,
+      "volatility": 0.209,
+      "worst_fall": -0.4719,
+      "rupee_became": 4.494,
+      "members_counted_as_lost": 0
+    }
+  },
+  "primary": {
+    "todays_list_minus_point_in_time": {
+      "diff": 0.0959,
+      "ci95": [
+        0.0732,
+        0.1231
+      ]
+    },
+    "reading": "material"
+  },
+  "worst_case_gap": {
+    "diff": 0.0959,
+    "ci95": [
+      0.0732,
+      0.1231
+    ]
+  },
+  "with_costs": {
+    "point_in_time": {
+      "yearly_return": 0.1445,
+      "volatility": 0.209,
+      "worst_fall": -0.4736,
+      "rupee_became": 4.415
+    },
+    "todays_list": {
+      "yearly_return": 0.2406,
+      "volatility": 0.2113,
+      "worst_fall": -0.3847,
+      "rupee_became": 10.717
+    },
+    "gap": {
+      "diff": 0.0961,
+      "ci95": [
+        0.0735,
+        0.1233
+      ]
+    }
+  },
+  "halves": {
+    "2015-2020": {
+      "point_in_time": 0.0905,
+      "todays_list": 0.1724,
+      "gap": {
+        "diff": 0.0819,
+        "ci95": [
+          0.056,
+          0.1195
+        ]
+      }
+    },
+    "2021-2025": {
+      "point_in_time": 0.2172,
+      "todays_list": 0.3315,
+      "gap": {
+        "diff": 0.1143,
+        "ci95": [
+          0.0752,
+          0.1611
+        ]
+      }
+    }
+  },
+  "lost_in_worst_case": [],
+  "index_check": {
+    "ticker": "^CRSLDX",
+    "months": 132,
+    "yearly_return": 0.1213,
+    "volatility": 0.1643,
+    "worst_fall": -0.2998,
+    "rupee_became": 3.524,
+    "point_in_time_same_months": {
+      "yearly_return": 0.1464,
+      "volatility": 0.209,
+      "worst_fall": -0.4719,
+      "rupee_became": 4.494
+    }
+  }
+}

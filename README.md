@@ -70,6 +70,16 @@ shown (p = 0.46). The accurate forecast kept risk closer to target but traded
 more, and even perfect foresight added only 0.15 of Sharpe over holding.
 **[Read the study →](planning/research/sizing-write-up.md)**
 
+### 7. Using today's Nifty 500 list overstated returns by 9.6% a year
+
+A point-in-time Nifty 500 from 2015, built from every NSE Indices change notice
+(an open MIT reconstruction, checked here against six archived official
+lists). Equal weight, 2015–2025: the companies actually in the index each month
+made 14.6% a year, while today's list held back made 24.2% (gap 95% range
++7.3% to +12.3%). Free Yahoo prices cover 93.6% of member-months, but only 80%
+for companies that left the index.
+**[Read the study →](planning/research/nifty500-write-up.md)**
+
 ## Check the figures yourself
 
 Each study has a script that re-runs every quoted number and fails if any
@@ -82,6 +92,8 @@ cd backend && .venv/bin/python scripts/xsmom_study.py --check           # Moment
 cd backend && .venv/bin/python scripts/overfit_study.py --check         # Luck checks graded: rebuilds the made-up stocks, fails if a rate moved
 cd backend && .venv/bin/python scripts/vol_study.py --check             # Volatility forecasts (needs requirements-research.txt): re-runs on fresh prices
 cd backend && .venv/bin/python scripts/sizing_study.py --check          # Sizing from those forecasts (same requirement): re-runs on fresh prices
+cd backend && .venv/bin/python scripts/universe_check.py                # Nifty 500 history against six archived official lists
+cd backend && .venv/bin/python scripts/nifty500_study.py --check        # Survivorship bias on the Nifty 500: re-runs on fresh prices
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and
