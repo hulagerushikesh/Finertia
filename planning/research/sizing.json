@@ -1,0 +1,269 @@
+{
+  "plan": "planning/research/sizing-plan.md",
+  "data": {
+    "stocks": 43,
+    "start": "2011-01-01",
+    "end": "2026-01-01"
+  },
+  "settings": {
+    "horizon": 5,
+    "target_vol": 0.25,
+    "reset_every_days": 5,
+    "trade_delay_days": 1,
+    "cost_per_rupee_traded": 0.001312,
+    "max_position": 1.0,
+    "bootstrap": {
+      "block": 22,
+      "draws": 5000,
+      "seed": 2026
+    },
+    "names": {
+      "recent": "Recent average",
+      "ewma": "EWMA",
+      "garch": "GARCH(1,1)",
+      "gjr": "GJR-GARCH",
+      "har": "HAR",
+      "harx": "HAR-X",
+      "linx": "Linear-X",
+      "gbm": "Gradient boosting",
+      "hold": "Holding",
+      "oracle": "Perfect foresight"
+    }
+  },
+  "days": 2470,
+  "stocks": 43,
+  "table": {
+    "recent": {
+      "yearly_return": 0.131,
+      "volatility": 0.1251,
+      "sharpe": 1.0471,
+      "worst_fall": -0.3307,
+      "average_position": 0.7937,
+      "costs_per_year": 0.00265,
+      "rupee_became": 3.343,
+      "tracking_error": 0.0604
+    },
+    "ewma": {
+      "yearly_return": 0.1298,
+      "volatility": 0.1238,
+      "sharpe": 1.0478,
+      "worst_fall": -0.3185,
+      "average_position": 0.7873,
+      "costs_per_year": 0.00236,
+      "rupee_became": 3.306,
+      "tracking_error": 0.0602
+    },
+    "garch": {
+      "yearly_return": 0.126,
+      "volatility": 0.1217,
+      "sharpe": 1.0369,
+      "worst_fall": -0.3301,
+      "average_position": 0.7575,
+      "costs_per_year": 0.0034,
+      "rupee_became": 3.201,
+      "tracking_error": 0.0615
+    },
+    "gjr": {
+      "yearly_return": 0.1265,
+      "volatility": 0.1212,
+      "sharpe": 1.0434,
+      "worst_fall": -0.3252,
+      "average_position": 0.7598,
+      "costs_per_year": 0.00331,
+      "rupee_became": 3.213,
+      "tracking_error": 0.0614
+    },
+    "har": {
+      "yearly_return": 0.129,
+      "volatility": 0.1217,
+      "sharpe": 1.0576,
+      "worst_fall": -0.3136,
+      "average_position": 0.7614,
+      "costs_per_year": 0.00333,
+      "rupee_became": 3.283,
+      "tracking_error": 0.0621
+    },
+    "harx": {
+      "yearly_return": 0.1293,
+      "volatility": 0.1213,
+      "sharpe": 1.063,
+      "worst_fall": -0.307,
+      "average_position": 0.7735,
+      "costs_per_year": 0.00309,
+      "rupee_became": 3.292,
+      "tracking_error": 0.0605
+    },
+    "linx": {
+      "yearly_return": 0.1261,
+      "volatility": 0.1223,
+      "sharpe": 1.0332,
+      "worst_fall": -0.3061,
+      "average_position": 0.7873,
+      "costs_per_year": 0.00406,
+      "rupee_became": 3.204,
+      "tracking_error": 0.0566
+    },
+    "gbm": {
+      "yearly_return": 0.1274,
+      "volatility": 0.125,
+      "sharpe": 1.0221,
+      "worst_fall": -0.3126,
+      "average_position": 0.7958,
+      "costs_per_year": 0.00431,
+      "rupee_became": 3.24,
+      "tracking_error": 0.0572
+    },
+    "hold": {
+      "yearly_return": 0.1787,
+      "volatility": 0.1857,
+      "sharpe": 0.9792,
+      "worst_fall": -0.5244,
+      "average_position": 0.9996,
+      "costs_per_year": 0.00013,
+      "rupee_became": 5.011,
+      "tracking_error": 0.1133
+    },
+    "oracle": {
+      "yearly_return": 0.1328,
+      "volatility": 0.116,
+      "sharpe": 1.1337,
+      "worst_fall": -0.2526,
+      "average_position": 0.81,
+      "costs_per_year": 0.00766,
+      "rupee_became": 3.395,
+      "tracking_error": 0.0476
+    }
+  },
+  "primary": {
+    "a": "linx",
+    "b": "har",
+    "diff": -0.0244,
+    "ci95": [
+      -0.0945,
+      0.05
+    ],
+    "p": 0.4612
+  },
+  "verdict": "no difference shown",
+  "vs_hold": {
+    "recent": {
+      "diff": 0.068,
+      "ci95": [
+        -0.1016,
+        0.2197
+      ],
+      "p": 0.4508
+    },
+    "ewma": {
+      "diff": 0.0687,
+      "ci95": [
+        -0.1039,
+        0.2225
+      ],
+      "p": 0.442
+    },
+    "garch": {
+      "diff": 0.0577,
+      "ci95": [
+        -0.0637,
+        0.168
+      ],
+      "p": 0.3752
+    },
+    "gjr": {
+      "diff": 0.0643,
+      "ci95": [
+        -0.0662,
+        0.1861
+      ],
+      "p": 0.362
+    },
+    "har": {
+      "diff": 0.0785,
+      "ci95": [
+        -0.0494,
+        0.1965
+      ],
+      "p": 0.2512
+    },
+    "harx": {
+      "diff": 0.0838,
+      "ci95": [
+        -0.0673,
+        0.2267
+      ],
+      "p": 0.316
+    },
+    "linx": {
+      "diff": 0.0541,
+      "ci95": [
+        -0.1186,
+        0.2222
+      ],
+      "p": 0.6016
+    },
+    "gbm": {
+      "diff": 0.0429,
+      "ci95": [
+        -0.1354,
+        0.2099
+      ],
+      "p": 0.7044
+    },
+    "oracle": {
+      "diff": 0.1546,
+      "ci95": [
+        -0.1149,
+        0.4473
+      ],
+      "p": 0.3236
+    }
+  },
+  "halves": {
+    "2016-2020": {
+      "sharpe": {
+        "recent": 0.5755,
+        "ewma": 0.5617,
+        "garch": 0.6163,
+        "gjr": 0.6318,
+        "har": 0.6726,
+        "harx": 0.6819,
+        "linx": 0.6329,
+        "gbm": 0.6174,
+        "hold": 0.5203,
+        "oracle": 0.7301
+      },
+      "primary": {
+        "diff": -0.0398,
+        "ci95": [
+          -0.148,
+          0.0638
+        ],
+        "p": 0.4364
+      }
+    },
+    "2021-2025": {
+      "sharpe": {
+        "recent": 1.5291,
+        "ewma": 1.5396,
+        "garch": 1.4999,
+        "gjr": 1.4901,
+        "har": 1.4722,
+        "harx": 1.4731,
+        "linx": 1.4528,
+        "gbm": 1.4383,
+        "hold": 1.5563,
+        "oracle": 1.5367
+      },
+      "primary": {
+        "diff": -0.0195,
+        "ci95": [
+          -0.0767,
+          0.0449
+        ],
+        "p": 0.486
+      }
+    }
+  },
+  "spearman_loss_vs_sharpe": -0.2381
+}
