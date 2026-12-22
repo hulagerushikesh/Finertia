@@ -1,4 +1,4 @@
-% Written by backend/scripts/paper_numbers.py from paper.json and strategies.json; do not edit.
+% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json and factors.json; do not edit.
 \newcommand{\retPzero}{13.45}
 \newcommand{\retPS}{19.22}
 \newcommand{\retPU}{17.67}
@@ -129,6 +129,49 @@ US & 52-week high & -2.7 (-0.66) & -5.7 (-1.61) & -3.0 [-6.5, 0.5] & no \\}
 \newcommand{\usNever}{40}
 \newcommand{\usBoundLvPit}{-5.1}
 \newcommand{\usBoundLvDist}{-8.8}
+\newcommand{\factorgaprows}{%
+India & Gap ($T-P_0$) & 9.1 & 8.2 (11.27) & 0.02 & -0.04 & 0.02 & 0.04 & 0.11 \\
+India & Survivorship ($PS-P_0$) & 4.7 & 4.7 (8.09) & 0.01 & -0.10 & -0.04 & 0.03 & 0.58 \\
+India & Look-ahead ($T-PS$) & 4.4 & 3.5 (6.32) & 0.01 & 0.07 & 0.06 & 0.01 & 0.45 \\
+\midrule
+US & Gap ($T-P_0$) & 4.4 & 4.2 (12.00) & 0.01 & 0.01 & -0.08 & 0.05 & 0.54 \\
+US & Survivorship ($PS-P_0$) & 2.0 & 2.1 (7.77) & -0.02 & -0.04 & -0.04 & 0.03 & 0.58 \\
+US & Look-ahead ($T-PS$) & 2.4 & 2.1 (8.79) & 0.03 & 0.06 & -0.04 & 0.02 & 0.53 \\}
+\newcommand{\factoralpharows}{%
+India & Momentum (12--1) & 6.4 (1.81) & 5.1 (1.35) & -1.2 (-0.54) & no \\
+India & Short-term reversal & 7.8 (1.87) & 4.2 (0.93) & -3.6 (-2.05) & no \\
+India & Low volatility & 6.7 (1.86) & -9.3 (-2.51) & -15.9 (-7.26) & \textbf{yes} \\
+India & 52-week high & 4.0 (0.99) & -0.7 (-0.16) & -4.6 (-2.48) & no \\
+\midrule
+US & Momentum (12--1) & -0.4 (-0.20) & -0.5 (-0.31) & -0.1 (-0.08) & no \\
+US & Short-term reversal & -2.0 (-0.51) & -2.4 (-0.58) & -0.4 (-0.29) & no \\
+US & Low volatility & -0.4 (-0.17) & -8.4 (-2.82) & -8.0 (-4.95) & \textbf{yes} \\
+US & 52-week high & 1.1 (0.43) & -2.9 (-1.33) & -4.0 (-2.98) & no \\}
+\newcommand{\faGapRawIn}{9.1}
+\newcommand{\faGapAlphaIn}{8.2}
+\newcommand{\faGapTIn}{11.3}
+\newcommand{\faGapRsqIn}{0.11}
+\newcommand{\faGapShareIn}{10}
+\newcommand{\faGapMomIn}{0.04}
+\newcommand{\faPzeroAlphaIn}{0.3}
+\newcommand{\faPzeroTIn}{0.21}
+\newcommand{\faTAlphaIn}{8.5}
+\newcommand{\faTTIn}{7.45}
+\newcommand{\faLvDistMktIn}{-0.04}
+\newcommand{\faLvDistMktTIn}{-1.26}
+\newcommand{\faGapRawUs}{4.4}
+\newcommand{\faGapAlphaUs}{4.2}
+\newcommand{\faGapTUs}{12.0}
+\newcommand{\faGapRsqUs}{0.54}
+\newcommand{\faGapShareUs}{5}
+\newcommand{\faGapMomUs}{0.05}
+\newcommand{\faPzeroAlphaUs}{-1.5}
+\newcommand{\faPzeroTUs}{-1.37}
+\newcommand{\faTAlphaUs}{2.7}
+\newcommand{\faTTUs}{2.73}
+\newcommand{\faLvDistMktUs}{-0.04}
+\newcommand{\faLvDistMktTUs}{-1.06}
+\newcommand{\faGapAlphaUsFive}{4.2}
 \newcommand{\robustrows}{%
 Primary (monthly rebalance) & 13.5 & 24.2 & 10.8 [8.7, 13.2] & 6.2 [4.9, 7.6] & 4.6 [2.9, 6.7] \\
 Quarterly rebalance & 14.0 & 24.9 & 10.9 [8.6, 13.6] & 6.0 [4.6, 7.4] & 4.9 [3.0, 7.2] \\

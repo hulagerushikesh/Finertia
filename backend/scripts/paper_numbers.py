@@ -133,7 +133,51 @@ def main() -> None:
     m["usBoundLvPit"] = pct(bd["point_in_time"]["yearly"])
     m["usBoundLvDist"] = pct(bd["distortion"]["yearly"])
 
-    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json and strategies.json; do not edit."]
+    # Factor attribution (factors.json).
+    fa = json.loads((RES / "factors.json").read_text())
+
+    def a_t(r: dict) -> str:
+        return f"{pct(r['four']['alpha_yearly'])} ({r['four']['alpha_t']:.2f})"
+
+    grows = []
+    parts = {"gap": "Gap ($T-P_0$)", "survivorship": "Survivorship ($PS-P_0$)", "lookahead": "Look-ahead ($T-PS$)"}
+    for mk, label in (("india", "India"), ("us", "US")):
+        for k, nm in parts.items():
+            r = fa[mk]["gap"][k]
+            ld = r["four"]["loadings"]
+            lds = " & ".join(f"{ld[f]['beta']:.2f}" for f in ("MKT", "SMB", "HML", "MOM"))
+            grows.append(f"{label} & {nm} & {pct(r['raw_yearly'])} & {a_t(r)} & {lds} & {r['four']['r2']:.2f} \\\\")
+        if mk == "india":
+            grows.append("\\midrule")
+    m["factorgaprows"] = "%\n" + "\n".join(grows)
+    arows = []
+    for mk, label in (("india", "India"), ("us", "US")):
+        for k, nm in names.items():
+            r = fa[mk]["strategies"][k]
+            flag = "\\textbf{yes}" if r["changes_alpha_conclusion"] else "no"
+            arows.append(f"{label} & {nm} & {a_t(r['point_in_time'])} & {a_t(r['todays_list'])} & "
+                         f"{a_t(r['distortion'])} & {flag} \\\\")
+        if mk == "india":
+            arows.append("\\midrule")
+    m["factoralpharows"] = "%\n" + "\n".join(arows)
+    for mk, tag in (("india", "In"), ("us", "Us")):
+        g = fa[mk]["gap"]
+        m[f"faGapRaw{tag}"] = pct(g["gap"]["raw_yearly"])
+        m[f"faGapAlpha{tag}"] = pct(g["gap"]["four"]["alpha_yearly"])
+        m[f"faGapT{tag}"] = f"{g['gap']['four']['alpha_t']:.1f}"
+        m[f"faGapRsq{tag}"] = f"{g['gap']['four']['r2']:.2f}"
+        m[f"faGapShare{tag}"] = f"{g['gap']['primary']['share_explained'] * 100:.0f}"
+        m[f"faGapMom{tag}"] = f"{g['gap']['four']['loadings']['MOM']['beta']:.2f}"
+        m[f"faPzeroAlpha{tag}"] = pct(g["P0_excess"]["four"]["alpha_yearly"])
+        m[f"faPzeroT{tag}"] = f"{g['P0_excess']['four']['alpha_t']:.2f}"
+        m[f"faTAlpha{tag}"] = pct(g["T_excess"]["four"]["alpha_yearly"])
+        m[f"faTT{tag}"] = f"{g['T_excess']['four']['alpha_t']:.2f}"
+        lv = fa[mk]["strategies"]["low_vol"]["distortion"]["four"]["loadings"]["MKT"]
+        m[f"faLvDistMkt{tag}"] = f"{lv['beta']:.2f}"
+        m[f"faLvDistMktT{tag}"] = f"{lv['t']:.2f}"
+    m["faGapAlphaUsFive"] = pct(fa["us"]["gap"]["gap"]["ff5_mom"]["alpha_yearly"])
+
+    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json and factors.json; do not edit."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     DIR.mkdir(parents=True, exist_ok=True)
     (DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
