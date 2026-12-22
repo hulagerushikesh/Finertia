@@ -1,0 +1,1413 @@
+{
+  "plan": "planning/research/paper-plan.md",
+  "settings": {
+    "start": "2015-01-01",
+    "end": "2026-01-01",
+    "todays_list_date": "2025-12-31",
+    "bootstrap": {
+      "block_months": 6,
+      "draws": 5000,
+      "seed": 2026
+    },
+    "event_window": 24,
+    "runup_months": 12,
+    "risk_free_yearly": 0.065
+  },
+  "primary": {
+    "gap": {
+      "value": 0.1077,
+      "ci95": [
+        0.0866,
+        0.1324
+      ]
+    },
+    "survivorship_path_a": {
+      "value": 0.0577,
+      "ci95": [
+        0.0432,
+        0.0729
+      ]
+    },
+    "lookahead_path_a": {
+      "value": 0.0499,
+      "ci95": [
+        0.0295,
+        0.0736
+      ]
+    },
+    "lookahead_path_b": {
+      "value": 0.0422,
+      "ci95": [
+        0.0274,
+        0.0597
+      ]
+    },
+    "survivorship_path_b": {
+      "value": 0.0655,
+      "ci95": [
+        0.0529,
+        0.0795
+      ]
+    },
+    "survivorship_shapley": {
+      "value": 0.0616,
+      "ci95": [
+        0.0487,
+        0.076
+      ],
+      "material": true
+    },
+    "lookahead_shapley": {
+      "value": 0.046,
+      "ci95": [
+        0.0285,
+        0.0666
+      ],
+      "material": true
+    },
+    "yearly_return": {
+      "P0": 0.1345,
+      "PS": 0.1922,
+      "PU": 0.1767,
+      "T": 0.2422
+    },
+    "main_source": "survivorship"
+  },
+  "leavers": {
+    "stopped_trading": {
+      "companies": 106,
+      "member_months": 3894,
+      "survivorship_shapley": {
+        "value": 0.017,
+        "ci95": [
+          0.009,
+          0.0248
+        ]
+      }
+    },
+    "still_trading": {
+      "companies": 332,
+      "member_months": 15820,
+      "survivorship_shapley": {
+        "value": 0.0407,
+        "ci95": [
+          0.0283,
+          0.0539
+        ]
+      }
+    },
+    "survivorship_path_a_total": 0.0577,
+    "stopped_trading_list": [
+      "ABGSHIP",
+      "ABIRLANUVO",
+      "ACLGATI",
+      "ADVANTA",
+      "AJRINFRA",
+      "ALBK",
+      "ALOKTEXT",
+      "AMTEKAUTO",
+      "ANDHRABANK",
+      "BALLARPUR",
+      "BHARATFIN",
+      "BRFL",
+      "CAIRN",
+      "CAPF",
+      "CASTEXTECH",
+      "CMC",
+      "CORPBANK",
+      "COX&KINGS",
+      "DALMIABHA",
+      "DENABANK",
+      "DHANI",
+      "DHFL",
+      "DISHMAN",
+      "ELDERPHARM",
+      "EQUITAS",
+      "EROSMEDIA",
+      "ESSDEE",
+      "EXCELCROP",
+      "FRETAIL",
+      "GAMMONIND",
+      "GDL",
+      "GEOMETRIC",
+      "GITANJALI",
+      "GLOBOFFS",
+      "GRUH",
+      "GSKCONS",
+      "GUJNRECOKE",
+      "GUJRATGAS",
+      "HDFC",
+      "HEXAWARE",
+      "IDFC",
+      "INGVYSYABK",
+      "INOXLEISUR",
+      "ISEC",
+      "IVRCLINFRA",
+      "JBFIND",
+      "JETAIRWAYS",
+      "JMTAUTOLTD",
+      "JPINFRATEC",
+      "JSLHISAR",
+      "KENNAMET",
+      "KIRLFER",
+      "KSK",
+      "KWALITY",
+      "LAKSHVILAS",
+      "LITL",
+      "MANDHANA",
+      "MANGCHEFER",
+      "MANPASAND",
+      "MAXINDIA",
+      "MERCATOR",
+      "METALFORGE",
+      "MINDTREE",
+      "MONNETISPA",
+      "MONSANTO",
+      "MYSOREBANK",
+      "NITINFIRE",
+      "OCL",
+      "OPTOCIRCUI",
+      "ORCHIDPHAR",
+      "ORIENTBANK",
+      "PEL",
+      "POLARIS",
+      "PUNJLLOYD",
+      "RASOYPR",
+      "REIAGROLTD",
+      "RELCAPITAL",
+      "RNAVAL",
+      "RUCHISOYA",
+      "SBBJ",
+      "SBT",
+      "SFCL",
+      "SHASUNPHAR",
+      "SHILPI",
+      "SHRENUJ",
+      "SHRIRAMCIT",
+      "SINTEX",
+      "SPICEJET",
+      "SPTL",
+      "SREINFRA",
+      "SRIPIPES",
+      "SUPPETRO",
+      "SYNDIBANK",
+      "TATACOFFEE",
+      "TATAMTRDVR",
+      "TATASTLBSL",
+      "TATASTLLP",
+      "TCNSBRANDS",
+      "TECHNO",
+      "TUBEINVEST",
+      "TV18BRDCST",
+      "UJJIVAN",
+      "UNITEDBNK",
+      "UTTAMSTL",
+      "VIDEOIND",
+      "VIJAYABANK"
+    ]
+  },
+  "events": {
+    "joins": {
+      "events": 668,
+      "windows": {
+        "-24..-13": {
+          "events_with_full_window": 283,
+          "mean_cumulative_excess": 0.2861,
+          "median_cumulative_excess": 0.0852,
+          "t": 6.7
+        },
+        "-12..-1": {
+          "events_with_full_window": 389,
+          "mean_cumulative_excess": 0.6925,
+          "median_cumulative_excess": 0.3074,
+          "t": 8.3
+        },
+        "0..11": {
+          "events_with_full_window": 599,
+          "mean_cumulative_excess": 0.0182,
+          "median_cumulative_excess": -0.0887,
+          "t": 0.93
+        },
+        "12..23": {
+          "events_with_full_window": 534,
+          "mean_cumulative_excess": -0.0051,
+          "median_cumulative_excess": -0.0846,
+          "t": -0.25
+        }
+      },
+      "monthly": [
+        {
+          "month": -24,
+          "avg_excess": 0.0218,
+          "events": 285,
+          "cumulative": 0.0218
+        },
+        {
+          "month": -23,
+          "avg_excess": 0.0182,
+          "events": 285,
+          "cumulative": 0.04
+        },
+        {
+          "month": -22,
+          "avg_excess": 0.0273,
+          "events": 287,
+          "cumulative": 0.0673
+        },
+        {
+          "month": -21,
+          "avg_excess": 0.0204,
+          "events": 304,
+          "cumulative": 0.0877
+        },
+        {
+          "month": -20,
+          "avg_excess": 0.0213,
+          "events": 308,
+          "cumulative": 0.109
+        },
+        {
+          "month": -19,
+          "avg_excess": 0.005,
+          "events": 311,
+          "cumulative": 0.114
+        },
+        {
+          "month": -18,
+          "avg_excess": 0.0204,
+          "events": 312,
+          "cumulative": 0.1344
+        },
+        {
+          "month": -17,
+          "avg_excess": 0.0201,
+          "events": 312,
+          "cumulative": 0.1545
+        },
+        {
+          "month": -16,
+          "avg_excess": 0.045,
+          "events": 383,
+          "cumulative": 0.1995
+        },
+        {
+          "month": -15,
+          "avg_excess": 0.0215,
+          "events": 385,
+          "cumulative": 0.221
+        },
+        {
+          "month": -14,
+          "avg_excess": 0.0225,
+          "events": 387,
+          "cumulative": 0.2435
+        },
+        {
+          "month": -13,
+          "avg_excess": 0.019,
+          "events": 392,
+          "cumulative": 0.2626
+        },
+        {
+          "month": -12,
+          "avg_excess": 0.0465,
+          "events": 396,
+          "cumulative": 0.3091
+        },
+        {
+          "month": -11,
+          "avg_excess": 0.0391,
+          "events": 401,
+          "cumulative": 0.3481
+        },
+        {
+          "month": -10,
+          "avg_excess": 0.0536,
+          "events": 415,
+          "cumulative": 0.4017
+        },
+        {
+          "month": -9,
+          "avg_excess": 0.0549,
+          "events": 440,
+          "cumulative": 0.4567
+        },
+        {
+          "month": -8,
+          "avg_excess": 0.0522,
+          "events": 469,
+          "cumulative": 0.5088
+        },
+        {
+          "month": -7,
+          "avg_excess": 0.0298,
+          "events": 501,
+          "cumulative": 0.5387
+        },
+        {
+          "month": -6,
+          "avg_excess": 0.0421,
+          "events": 549,
+          "cumulative": 0.5808
+        },
+        {
+          "month": -5,
+          "avg_excess": 0.0336,
+          "events": 583,
+          "cumulative": 0.6143
+        },
+        {
+          "month": -4,
+          "avg_excess": 0.026,
+          "events": 620,
+          "cumulative": 0.6403
+        },
+        {
+          "month": -3,
+          "avg_excess": 0.0127,
+          "events": 653,
+          "cumulative": 0.653
+        },
+        {
+          "month": -2,
+          "avg_excess": 0.0122,
+          "events": 658,
+          "cumulative": 0.6652
+        },
+        {
+          "month": -1,
+          "avg_excess": 0.0127,
+          "events": 658,
+          "cumulative": 0.6778
+        },
+        {
+          "month": 0,
+          "avg_excess": 0.0057,
+          "events": 659,
+          "cumulative": 0.6836
+        },
+        {
+          "month": 1,
+          "avg_excess": -0.0001,
+          "events": 664,
+          "cumulative": 0.6834
+        },
+        {
+          "month": 2,
+          "avg_excess": -0.0019,
+          "events": 663,
+          "cumulative": 0.6815
+        },
+        {
+          "month": 3,
+          "avg_excess": -0.0047,
+          "events": 645,
+          "cumulative": 0.6768
+        },
+        {
+          "month": 4,
+          "avg_excess": -0.0005,
+          "events": 646,
+          "cumulative": 0.6763
+        },
+        {
+          "month": 5,
+          "avg_excess": -0.0003,
+          "events": 643,
+          "cumulative": 0.676
+        },
+        {
+          "month": 6,
+          "avg_excess": -0.0028,
+          "events": 642,
+          "cumulative": 0.6733
+        },
+        {
+          "month": 7,
+          "avg_excess": 0.0011,
+          "events": 639,
+          "cumulative": 0.6743
+        },
+        {
+          "month": 8,
+          "avg_excess": -0.005,
+          "events": 636,
+          "cumulative": 0.6694
+        },
+        {
+          "month": 9,
+          "avg_excess": -0.0075,
+          "events": 605,
+          "cumulative": 0.6618
+        },
+        {
+          "month": 10,
+          "avg_excess": 0.0007,
+          "events": 605,
+          "cumulative": 0.6626
+        },
+        {
+          "month": 11,
+          "avg_excess": 0.0023,
+          "events": 603,
+          "cumulative": 0.6649
+        },
+        {
+          "month": 12,
+          "avg_excess": 0.0026,
+          "events": 601,
+          "cumulative": 0.6675
+        },
+        {
+          "month": 13,
+          "avg_excess": -0.0071,
+          "events": 601,
+          "cumulative": 0.6604
+        },
+        {
+          "month": 14,
+          "avg_excess": 0.0005,
+          "events": 599,
+          "cumulative": 0.6609
+        },
+        {
+          "month": 15,
+          "avg_excess": -0.0129,
+          "events": 572,
+          "cumulative": 0.648
+        },
+        {
+          "month": 16,
+          "avg_excess": -0.0026,
+          "events": 572,
+          "cumulative": 0.6454
+        },
+        {
+          "month": 17,
+          "avg_excess": 0.004,
+          "events": 571,
+          "cumulative": 0.6494
+        },
+        {
+          "month": 18,
+          "avg_excess": 0.0065,
+          "events": 569,
+          "cumulative": 0.6559
+        },
+        {
+          "month": 19,
+          "avg_excess": -0.0103,
+          "events": 569,
+          "cumulative": 0.6456
+        },
+        {
+          "month": 20,
+          "avg_excess": -0.0045,
+          "events": 569,
+          "cumulative": 0.6411
+        },
+        {
+          "month": 21,
+          "avg_excess": -0.0014,
+          "events": 535,
+          "cumulative": 0.6397
+        },
+        {
+          "month": 22,
+          "avg_excess": 0.0006,
+          "events": 535,
+          "cumulative": 0.6403
+        },
+        {
+          "month": 23,
+          "avg_excess": 0.0006,
+          "events": 535,
+          "cumulative": 0.6409
+        },
+        {
+          "month": 24,
+          "avg_excess": -0.0077,
+          "events": 535,
+          "cumulative": 0.6332
+        }
+      ]
+    },
+    "exits": {
+      "events": 667,
+      "windows": {
+        "-24..-13": {
+          "events_with_full_window": 492,
+          "mean_cumulative_excess": -0.0657,
+          "median_cumulative_excess": -0.135,
+          "t": -2.73
+        },
+        "-12..-1": {
+          "events_with_full_window": 603,
+          "mean_cumulative_excess": -0.1877,
+          "median_cumulative_excess": -0.2393,
+          "t": -12.41
+        },
+        "0..11": {
+          "events_with_full_window": 534,
+          "mean_cumulative_excess": -0.0022,
+          "median_cumulative_excess": -0.0795,
+          "t": -0.1
+        },
+        "12..23": {
+          "events_with_full_window": 479,
+          "mean_cumulative_excess": 0.1094,
+          "median_cumulative_excess": -0.0162,
+          "t": 3.33
+        }
+      },
+      "monthly": [
+        {
+          "month": -24,
+          "avg_excess": 0.006,
+          "events": 493,
+          "cumulative": 0.006
+        },
+        {
+          "month": -23,
+          "avg_excess": -0.0036,
+          "events": 495,
+          "cumulative": 0.0024
+        },
+        {
+          "month": -22,
+          "avg_excess": 0.0019,
+          "events": 496,
+          "cumulative": 0.0043
+        },
+        {
+          "month": -21,
+          "avg_excess": -0.0029,
+          "events": 520,
+          "cumulative": 0.0014
+        },
+        {
+          "month": -20,
+          "avg_excess": -0.0152,
+          "events": 520,
+          "cumulative": -0.0138
+        },
+        {
+          "month": -19,
+          "avg_excess": -0.0085,
+          "events": 523,
+          "cumulative": -0.0223
+        },
+        {
+          "month": -18,
+          "avg_excess": 0.0031,
+          "events": 525,
+          "cumulative": -0.0192
+        },
+        {
+          "month": -17,
+          "avg_excess": -0.017,
+          "events": 528,
+          "cumulative": -0.0362
+        },
+        {
+          "month": -16,
+          "avg_excess": -0.0001,
+          "events": 604,
+          "cumulative": -0.0363
+        },
+        {
+          "month": -15,
+          "avg_excess": -0.0068,
+          "events": 605,
+          "cumulative": -0.0431
+        },
+        {
+          "month": -14,
+          "avg_excess": -0.0121,
+          "events": 607,
+          "cumulative": -0.0552
+        },
+        {
+          "month": -13,
+          "avg_excess": -0.0185,
+          "events": 611,
+          "cumulative": -0.0737
+        },
+        {
+          "month": -12,
+          "avg_excess": -0.013,
+          "events": 616,
+          "cumulative": -0.0868
+        },
+        {
+          "month": -11,
+          "avg_excess": -0.0182,
+          "events": 616,
+          "cumulative": -0.105
+        },
+        {
+          "month": -10,
+          "avg_excess": 0.0009,
+          "events": 619,
+          "cumulative": -0.1041
+        },
+        {
+          "month": -9,
+          "avg_excess": -0.0286,
+          "events": 636,
+          "cumulative": -0.1327
+        },
+        {
+          "month": -8,
+          "avg_excess": -0.0398,
+          "events": 636,
+          "cumulative": -0.1725
+        },
+        {
+          "month": -7,
+          "avg_excess": -0.0408,
+          "events": 636,
+          "cumulative": -0.2133
+        },
+        {
+          "month": -6,
+          "avg_excess": -0.0095,
+          "events": 637,
+          "cumulative": -0.2228
+        },
+        {
+          "month": -5,
+          "avg_excess": -0.0178,
+          "events": 638,
+          "cumulative": -0.2407
+        },
+        {
+          "month": -4,
+          "avg_excess": -0.0154,
+          "events": 639,
+          "cumulative": -0.2561
+        },
+        {
+          "month": -3,
+          "avg_excess": -0.0151,
+          "events": 655,
+          "cumulative": -0.2712
+        },
+        {
+          "month": -2,
+          "avg_excess": -0.0108,
+          "events": 658,
+          "cumulative": -0.2821
+        },
+        {
+          "month": -1,
+          "avg_excess": -0.0063,
+          "events": 650,
+          "cumulative": -0.2884
+        },
+        {
+          "month": 0,
+          "avg_excess": -0.0049,
+          "events": 651,
+          "cumulative": -0.2933
+        },
+        {
+          "month": 1,
+          "avg_excess": -0.0049,
+          "events": 641,
+          "cumulative": -0.2982
+        },
+        {
+          "month": 2,
+          "avg_excess": -0.0025,
+          "events": 631,
+          "cumulative": -0.3007
+        },
+        {
+          "month": 3,
+          "avg_excess": -0.0023,
+          "events": 612,
+          "cumulative": -0.3031
+        },
+        {
+          "month": 4,
+          "avg_excess": -0.0053,
+          "events": 604,
+          "cumulative": -0.3084
+        },
+        {
+          "month": 5,
+          "avg_excess": -0.003,
+          "events": 601,
+          "cumulative": -0.3114
+        },
+        {
+          "month": 6,
+          "avg_excess": 0.0077,
+          "events": 597,
+          "cumulative": -0.3037
+        },
+        {
+          "month": 7,
+          "avg_excess": -0.001,
+          "events": 592,
+          "cumulative": -0.3048
+        },
+        {
+          "month": 8,
+          "avg_excess": 0.0108,
+          "events": 590,
+          "cumulative": -0.294
+        },
+        {
+          "month": 9,
+          "avg_excess": -0.0041,
+          "events": 558,
+          "cumulative": -0.2981
+        },
+        {
+          "month": 10,
+          "avg_excess": -0.0177,
+          "events": 556,
+          "cumulative": -0.3159
+        },
+        {
+          "month": 11,
+          "avg_excess": -0.0035,
+          "events": 552,
+          "cumulative": -0.3193
+        },
+        {
+          "month": 12,
+          "avg_excess": 0.0133,
+          "events": 551,
+          "cumulative": -0.3061
+        },
+        {
+          "month": 13,
+          "avg_excess": 0.012,
+          "events": 549,
+          "cumulative": -0.2941
+        },
+        {
+          "month": 14,
+          "avg_excess": 0.0184,
+          "events": 551,
+          "cumulative": -0.2757
+        },
+        {
+          "month": 15,
+          "avg_excess": 0.0037,
+          "events": 522,
+          "cumulative": -0.272
+        },
+        {
+          "month": 16,
+          "avg_excess": 0.003,
+          "events": 523,
+          "cumulative": -0.269
+        },
+        {
+          "month": 17,
+          "avg_excess": -0.0078,
+          "events": 522,
+          "cumulative": -0.2768
+        },
+        {
+          "month": 18,
+          "avg_excess": 0.0224,
+          "events": 522,
+          "cumulative": -0.2544
+        },
+        {
+          "month": 19,
+          "avg_excess": 0.0008,
+          "events": 522,
+          "cumulative": -0.2535
+        },
+        {
+          "month": 20,
+          "avg_excess": 0.0239,
+          "events": 521,
+          "cumulative": -0.2297
+        },
+        {
+          "month": 21,
+          "avg_excess": -0.0061,
+          "events": 485,
+          "cumulative": -0.2358
+        },
+        {
+          "month": 22,
+          "avg_excess": -0.0073,
+          "events": 481,
+          "cumulative": -0.2431
+        },
+        {
+          "month": 23,
+          "avg_excess": -0.0113,
+          "events": 483,
+          "cumulative": -0.2544
+        },
+        {
+          "month": 24,
+          "avg_excess": 0.0098,
+          "events": 482,
+          "cumulative": -0.2446
+        }
+      ]
+    }
+  },
+  "lookahead_by_timing": {
+    "future_joiner_cells": 20226,
+    "within_12_months_before_join": {
+      "cells": 3941,
+      "lookahead": {
+        "value": 0.0319,
+        "ci95": [
+          0.0184,
+          0.0494
+        ]
+      }
+    },
+    "earlier": {
+      "cells": 16285,
+      "lookahead": {
+        "value": 0.0279,
+        "ci95": [
+          0.0117,
+          0.0467
+        ]
+      }
+    },
+    "never_joined_in_window": 0,
+    "all_path_a": 0.0499
+  },
+  "robustness": {
+    "rebalance_quarterly": {
+      "gap": {
+        "value": 0.1088,
+        "ci95": [
+          0.0858,
+          0.1357
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0551,
+        "ci95": [
+          0.0401,
+          0.0707
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0537,
+        "ci95": [
+          0.0314,
+          0.0802
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0448,
+        "ci95": [
+          0.0284,
+          0.0643
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.064,
+        "ci95": [
+          0.0507,
+          0.0785
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0596,
+        "ci95": [
+          0.046,
+          0.0742
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0492,
+        "ci95": [
+          0.0301,
+          0.0719
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1402,
+        "PS": 0.1953,
+        "PU": 0.185,
+        "T": 0.249
+      },
+      "main_source": "survivorship"
+    },
+    "rebalance_yearly": {
+      "gap": {
+        "value": 0.1135,
+        "ci95": [
+          0.085,
+          0.1463
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0462,
+        "ci95": [
+          0.0317,
+          0.0604
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0673,
+        "ci95": [
+          0.0378,
+          0.1019
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0599,
+        "ci95": [
+          0.0367,
+          0.0875
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0536,
+        "ci95": [
+          0.04,
+          0.0673
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0499,
+        "ci95": [
+          0.0368,
+          0.063
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0636,
+        "ci95": [
+          0.0375,
+          0.0945
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1358,
+        "PS": 0.1819,
+        "PU": 0.1957,
+        "T": 0.2493
+      },
+      "main_source": "lookahead"
+    },
+    "horizon": {
+      "2016": {
+        "years": 2,
+        "value": 0.0815,
+        "ci95": [
+          0.0373,
+          0.1288
+        ]
+      },
+      "2017": {
+        "years": 3,
+        "value": 0.0853,
+        "ci95": [
+          0.0521,
+          0.1306
+        ]
+      },
+      "2018": {
+        "years": 4,
+        "value": 0.0894,
+        "ci95": [
+          0.0591,
+          0.1243
+        ]
+      },
+      "2019": {
+        "years": 5,
+        "value": 0.1048,
+        "ci95": [
+          0.0782,
+          0.135
+        ]
+      },
+      "2020": {
+        "years": 6,
+        "value": 0.1048,
+        "ci95": [
+          0.0813,
+          0.1304
+        ]
+      },
+      "2021": {
+        "years": 7,
+        "value": 0.113,
+        "ci95": [
+          0.0925,
+          0.1339
+        ]
+      },
+      "2022": {
+        "years": 8,
+        "value": 0.1154,
+        "ci95": [
+          0.0915,
+          0.1404
+        ]
+      },
+      "2023": {
+        "years": 9,
+        "value": 0.1091,
+        "ci95": [
+          0.0882,
+          0.133
+        ]
+      },
+      "2024": {
+        "years": 10,
+        "value": 0.1092,
+        "ci95": [
+          0.0911,
+          0.1306
+        ]
+      },
+      "2025": {
+        "years": 11,
+        "value": 0.1077,
+        "ci95": [
+          0.0866,
+          0.1324
+        ]
+      }
+    },
+    "stopped_member_month_return_-30pct": {
+      "gap": {
+        "value": 0.1083,
+        "ci95": [
+          0.0872,
+          0.1331
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0584,
+        "ci95": [
+          0.0438,
+          0.0735
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0499,
+        "ci95": [
+          0.0295,
+          0.0736
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0422,
+        "ci95": [
+          0.0274,
+          0.0597
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0661,
+        "ci95": [
+          0.0535,
+          0.0801
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0622,
+        "ci95": [
+          0.0493,
+          0.0766
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0461,
+        "ci95": [
+          0.0285,
+          0.0666
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1339,
+        "PS": 0.1922,
+        "PU": 0.1761,
+        "T": 0.2422
+      },
+      "main_source": "survivorship",
+      "member_months_set": 10
+    },
+    "stopped_member_month_return_-100pct": {
+      "gap": {
+        "value": 0.1097,
+        "ci95": [
+          0.0886,
+          0.1347
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0598,
+        "ci95": [
+          0.0455,
+          0.0746
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0499,
+        "ci95": [
+          0.0295,
+          0.0736
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0423,
+        "ci95": [
+          0.0275,
+          0.0598
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0674,
+        "ci95": [
+          0.0548,
+          0.0813
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0636,
+        "ci95": [
+          0.0507,
+          0.0779
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0461,
+        "ci95": [
+          0.0286,
+          0.0666
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1324,
+        "PS": 0.1922,
+        "PU": 0.1747,
+        "T": 0.2422
+      },
+      "main_source": "survivorship",
+      "member_months_set": 10
+    },
+    "winsorised_1_99": {
+      "bounds": [
+        -0.3125,
+        0.4723
+      ],
+      "gap": {
+        "value": 0.0984,
+        "ci95": [
+          0.0788,
+          0.1215
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0558,
+        "ci95": [
+          0.0424,
+          0.0698
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0427,
+        "ci95": [
+          0.0245,
+          0.0632
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0372,
+        "ci95": [
+          0.0236,
+          0.0531
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0613,
+        "ci95": [
+          0.0494,
+          0.0743
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0585,
+        "ci95": [
+          0.0463,
+          0.0718
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0399,
+        "ci95": [
+          0.0242,
+          0.0579
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1372,
+        "PS": 0.193,
+        "PU": 0.1744,
+        "T": 0.2356
+      },
+      "main_source": "survivorship"
+    },
+    "net_of_costs": {
+      "gap": {
+        "value": 0.1079,
+        "ci95": [
+          0.0868,
+          0.1326
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0579,
+        "ci95": [
+          0.0434,
+          0.073
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0501,
+        "ci95": [
+          0.0296,
+          0.0737
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0422,
+        "ci95": [
+          0.0274,
+          0.0597
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0658,
+        "ci95": [
+          0.0532,
+          0.0797
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0618,
+        "ci95": [
+          0.0489,
+          0.0763
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0461,
+        "ci95": [
+          0.0286,
+          0.0667
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1326,
+        "PS": 0.1905,
+        "PU": 0.1748,
+        "T": 0.2406
+      },
+      "main_source": "survivorship"
+    },
+    "risk": {
+      "P0": {
+        "yearly_return": 0.1345,
+        "volatility": 0.2133,
+        "worst_fall": -0.5015,
+        "rupee_became": 4.008,
+        "sharpe_rf0": 0.705,
+        "sharpe_rf6_5": 0.409
+      },
+      "T": {
+        "yearly_return": 0.2422,
+        "volatility": 0.2121,
+        "worst_fall": -0.3856,
+        "rupee_became": 10.863,
+        "sharpe_rf0": 1.14,
+        "sharpe_rf6_5": 0.842
+      }
+    },
+    "block_length": {
+      "3": {
+        "gap": {
+          "value": 0.1077,
+          "ci95": [
+            0.0883,
+            0.1303
+          ]
+        },
+        "survivorship_shapley": {
+          "value": 0.0616,
+          "ci95": [
+            0.0483,
+            0.0749
+          ],
+          "material": true
+        },
+        "lookahead_shapley": {
+          "value": 0.046,
+          "ci95": [
+            0.0292,
+            0.0654
+          ],
+          "material": true
+        }
+      },
+      "12": {
+        "gap": {
+          "value": 0.1077,
+          "ci95": [
+            0.0847,
+            0.1356
+          ]
+        },
+        "survivorship_shapley": {
+          "value": 0.0616,
+          "ci95": [
+            0.0479,
+            0.0747
+          ],
+          "material": true
+        },
+        "lookahead_shapley": {
+          "value": 0.046,
+          "ci95": [
+            0.0263,
+            0.0698
+          ],
+          "material": true
+        }
+      }
+    }
+  },
+  "counts": {
+    "companies": 939,
+    "todays_members_in_universe": 501,
+    "leavers": 438,
+    "joins": 668,
+    "exits": 667
+  }
+}

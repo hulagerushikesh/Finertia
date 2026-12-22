@@ -1,0 +1,134 @@
+"""Write the paper's numbers and figure data from planning/research/paper.json
+and the Study 8/9 results, so no figure in the paper is typed by hand.
+
+    cd backend && .venv/bin/python scripts/paper_numbers.py
+
+Output: planning/research/paper/numbers.tex (LaTeX macros) and *.dat files
+for the figures. Then build the PDF with `tectonic main.tex` in that folder.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+RES = Path(__file__).resolve().parents[2] / "planning" / "research"
+DIR = RES / "paper"
+
+
+def pct(x: float, nd: int = 1) -> str:
+    return f"{x * 100:.{nd}f}"
+
+
+def ci(d: dict, nd: int = 1) -> str:
+    return f"[{pct(d['ci95'][0], nd)}, {pct(d['ci95'][1], nd)}]"
+
+
+def main() -> None:
+    p = json.loads((RES / "paper.json").read_text())
+    n9 = json.loads((RES / "nse.json").read_text())
+    n8 = json.loads((RES / "nifty500.json").read_text())
+    pr, rob, lv, lt = p["primary"], p["robustness"], p["leavers"], p["lookahead_by_timing"]
+    m: dict[str, str] = {}
+
+    yr = pr["yearly_return"]
+    for k, name in (("P0", "Pzero"), ("PS", "PS"), ("PU", "PU"), ("T", "Tlist")):
+        m[f"ret{name}"] = pct(yr[k], 2)
+    for k, name in (("gap", "Gap"), ("survivorship_shapley", "Surv"), ("lookahead_shapley", "Look"),
+                    ("survivorship_path_a", "SurvA"), ("lookahead_path_a", "LookA"),
+                    ("survivorship_path_b", "SurvB"), ("lookahead_path_b", "LookB")):
+        m[f"val{name}"] = pct(pr[k]["value"])
+        m[f"ci{name}"] = ci(pr[k])
+    m["shareSurv"] = f"{pr['survivorship_shapley']['value'] / pr['gap']['value'] * 100:.0f}"
+    m["shareLook"] = f"{pr['lookahead_shapley']['value'] / pr['gap']['value'] * 100:.0f}"
+
+    c = p["counts"]
+    m["nCompanies"] = f"{c['companies']:,}"
+    m["nToday"] = str(c["todays_members_in_universe"])
+    m["nLeavers"] = str(c["leavers"])
+    m["nJoins"] = str(c["joins"])
+    m["nExits"] = str(c["exits"])
+
+    for k, name in (("stopped_trading", "Stopped"), ("still_trading", "Still")):
+        m[f"n{name}"] = str(lv[k]["companies"])
+        m[f"mm{name}"] = f"{lv[k]['member_months']:,}"
+        m[f"val{name}"] = pct(lv[k]["survivorship_shapley"]["value"])
+        m[f"ci{name}"] = ci(lv[k]["survivorship_shapley"])
+
+    m["cellsRunup"] = f"{lt['within_12_months_before_join']['cells']:,}"
+    m["cellsEarlier"] = f"{lt['earlier']['cells']:,}"
+    m["cellsFuture"] = f"{lt['future_joiner_cells']:,}"
+    m["shareCellsRunup"] = f"{lt['within_12_months_before_join']['cells'] / lt['future_joiner_cells'] * 100:.0f}"
+    m["valRunup"] = pct(lt["within_12_months_before_join"]["lookahead"]["value"])
+    m["ciRunup"] = ci(lt["within_12_months_before_join"]["lookahead"])
+    m["valEarlier"] = pct(lt["earlier"]["lookahead"]["value"])
+    m["ciEarlier"] = ci(lt["earlier"]["lookahead"])
+
+    for side in ("joins", "exits"):
+        w = p["events"][side]["windows"]
+        for key, name in (("-24..-13", "A"), ("-12..-1", "B"), ("0..11", "C"), ("12..23", "D")):
+            tag = ("J" if side == "joins" else "X") + name
+            m[f"mean{tag}"] = pct(w[key]["mean_cumulative_excess"])
+            m[f"med{tag}"] = pct(w[key]["median_cumulative_excess"])
+            m[f"t{tag}"] = f"{w[key]['t']:.1f}"
+            m[f"n{tag}"] = str(w[key]["events_with_full_window"])
+
+    rk = rob["risk"]
+    for k, name in (("P0", "Pzero"), ("T", "Tlist")):
+        m[f"vol{name}"] = pct(rk[k]["volatility"])
+        m[f"dd{name}"] = pct(-rk[k]["worst_fall"], 0)
+        m[f"shz{name}"] = f"{rk[k]['sharpe_rf0']:.2f}"
+        m[f"shr{name}"] = f"{rk[k]['sharpe_rf6_5']:.2f}"
+        m[f"wealth{name}"] = f"{rk[k]['rupee_became']:.1f}"
+
+    hz = rob["horizon"]
+    m["hzShort"] = pct(hz["2016"]["value"])
+    m["hzLong"] = pct(hz["2025"]["value"])
+    m["hzMax"] = pct(max(v["value"] for v in hz.values()))
+
+    m["covNse"] = pct(n9["coverage"]["nse"], 2)
+    m["covYahoo"] = pct(n9["coverage"]["yahoo"], 1)
+    m["covLeaversNse"] = pct(n9["coverage"]["leavers"]["nse"], 1)
+    m["covLeaversYahoo"] = pct(n9["coverage"]["leavers"]["yahoo"], 1)
+    m["agree"] = pct(n9["agreement_with_yahoo"]["within_1_point"], 1)
+    m["agreeMonths"] = f"{n9['agreement_with_yahoo']['shared_company_months']:,}"
+    m["droppedDays"] = str(n9["coverage"]["dropped_big_moves"])
+    m["yahooPit"] = pct(n8["portfolios"]["point_in_time"]["yearly_return"])
+    m["yahooGap"] = pct(n8["primary"]["todays_list_minus_point_in_time"]["diff"])
+
+    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json; do not edit."]
+    lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
+    DIR.mkdir(parents=True, exist_ok=True)
+    (DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
+
+    # Robustness table rows.
+    rows = [("Primary (monthly rebalance)", pr)]
+    names = [("rebalance_quarterly", "Quarterly rebalance"), ("rebalance_yearly", "Yearly rebalance"),
+             ("stopped_member_month_return_-30pct", "Stopped member-month at $-30\\%$"),
+             ("stopped_member_month_return_-100pct", "Stopped member-month at $-100\\%$"),
+             ("winsorised_1_99", "Returns winsorised at 1/99\\%"),
+             ("net_of_costs", "Net of trading costs")]
+    rows += [(label, rob[k]) for k, label in names]
+    for b in ("3", "12"):
+        rows.append((f"Bootstrap block {b} months", {**rob["block_length"][b], "yearly_return": pr["yearly_return"]}))
+    tex = []
+    for label, d in rows:
+        y = d["yearly_return"]
+        tex.append(f"{label} & {pct(y['P0'])} & {pct(y['T'])} & {pct(d['gap']['value'])} {ci(d['gap'])} & "
+                   f"{pct(d['survivorship_shapley']['value'])} {ci(d['survivorship_shapley'])} & "
+                   f"{pct(d['lookahead_shapley']['value'])} {ci(d['lookahead_shapley'])} \\\\")
+    # A macro, not an \input file: \input inside a tabular breaks \bottomrule.
+    with (DIR / "numbers.tex").open("a") as fh:
+        fh.write("\\newcommand{\\robustrows}{%\n" + "\n".join(tex) + "}\n")
+
+    for side in ("joins", "exits"):
+        rowsd = ["month cumulative"] + [f"{r['month']} {r['cumulative'] * 100:.3f}" for r in p["events"][side]["monthly"]]
+        (DIR / f"event_{side}.dat").write_text("\n".join(rowsd) + "\n")
+    rowsh = ["year gap lo hi"] + [f"{y} {v['value'] * 100:.2f} {v['ci95'][0] * 100:.2f} {v['ci95'][1] * 100:.2f}"
+                                  for y, v in hz.items()]
+    (DIR / "horizon.dat").write_text("\n".join(rowsh) + "\n")
+    print(f"wrote {len(m)} numbers to {DIR / 'numbers.tex'}")
+
+
+if __name__ == "__main__":
+    main()
