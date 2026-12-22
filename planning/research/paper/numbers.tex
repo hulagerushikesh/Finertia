@@ -1,4 +1,4 @@
-% Written by backend/scripts/paper_numbers.py from paper.json; do not edit.
+% Written by backend/scripts/paper_numbers.py from paper.json and strategies.json; do not edit.
 \newcommand{\retPzero}{13.45}
 \newcommand{\retPS}{19.22}
 \newcommand{\retPU}{17.67}
@@ -94,6 +94,41 @@
 \newcommand{\droppedDays}{27}
 \newcommand{\yahooPit}{14.6}
 \newcommand{\yahooGap}{9.6}
+\newcommand{\stratrows}{%
+India & Momentum (12--1) & 15.3 (2.67) & 15.8 (2.85) & 0.4 [-5.3, 6.0] & no \\
+India & Short-term reversal & 4.5 (1.12) & 0.9 (0.20) & -3.6 [-7.8, 0.5] & no \\
+India & Low volatility & 0.0 (0.00) & -18.3 (-2.44) & -18.4 [-23.4, -13.7] & \textbf{yes} \\
+India & 52-week high & 9.2 (1.67) & 4.7 (0.95) & -4.5 [-8.3, -0.8] & no \\
+\midrule
+US & Momentum (12--1) & -1.5 (-0.32) & 0.3 (0.08) & 1.8 [-1.5, 5.1] & no \\
+US & Short-term reversal & 1.9 (0.57) & 0.1 (0.03) & -1.7 [-4.3, 0.6] & no \\
+US & Low volatility & -5.4 (-1.10) & -13.9 (-2.91) & -8.6 [-12.6, -4.5] & \textbf{yes} \\
+US & 52-week high & -2.7 (-0.66) & -5.7 (-1.61) & -3.0 [-6.5, 0.5] & no \\}
+\newcommand{\lvBottomPitIn}{14.1}
+\newcommand{\lvBottomTodayIn}{34.6}
+\newcommand{\lvTopPitIn}{14.2}
+\newcommand{\lvTopTodayIn}{16.2}
+\newcommand{\lvLoDistIn}{-6.2}
+\newcommand{\momLoDistIn}{3.4}
+\newcommand{\momLoCiIn}{[0.0, 6.8]}
+\newcommand{\momLoPitIn}{6.5}
+\newcommand{\momLoTodayIn}{9.8}
+\newcommand{\lvBottomPitUs}{15.6}
+\newcommand{\lvBottomTodayUs}{25.4}
+\newcommand{\lvTopPitUs}{10.2}
+\newcommand{\lvTopTodayUs}{11.5}
+\newcommand{\lvLoDistUs}{-2.8}
+\newcommand{\momLoDistUs}{3.1}
+\newcommand{\momLoCiUs}{[1.5, 4.8]}
+\newcommand{\momLoPitUs}{-0.5}
+\newcommand{\momLoTodayUs}{2.6}
+\newcommand{\usCompanies}{735}
+\newcommand{\usCovered}{97.8}
+\newcommand{\usLeavers}{87.9}
+\newcommand{\usTiingo}{113}
+\newcommand{\usNever}{40}
+\newcommand{\usBoundLvPit}{-5.1}
+\newcommand{\usBoundLvDist}{-8.8}
 \newcommand{\robustrows}{%
 Primary (monthly rebalance) & 13.5 & 24.2 & 10.8 [8.7, 13.2] & 6.2 [4.9, 7.6] & 4.6 [2.9, 6.7] \\
 Quarterly rebalance & 14.0 & 24.9 & 10.9 [8.6, 13.6] & 6.0 [4.6, 7.4] & 4.9 [3.0, 7.2] \\

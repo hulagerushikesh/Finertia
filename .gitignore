@@ -34,3 +34,5 @@ firebase-debug.log
 
 # NSE daily price files and corporate actions, downloaded by backend/scripts/nse_prices.py (not redistributed)
 backend/research_data/nse_cache/
+# US prices from Yahoo and Tiingo for the strategies study: kept local, not redistributed.
+backend/research_data/us_cache/

@@ -98,6 +98,20 @@ with a `--check` that fails if any primary long-short figure moves by more than
 0.3 points a year; US prices are cached locally and git-ignored. Results go into
 the working paper as a new section, and into a short write-up.
 
+_Added after the results (US price coverage was seen before the fix; India's
+strategy results were seen, US strategy results were not):_
+- _Five S&P 500 renames handed the old ticker to a different company on the same
+  day (Ingersoll-Rand to TT while Gardner Denver took IR; 21st Century Fox to
+  TFCFA while Fox Corp took FOXA/FOX; Under Armour's share-class swap). The
+  upstream file keeps one unbroken spell for the old ticker, which priced
+  Ingersoll-Rand's 2017–2020 months with Gardner Denver's prices. Those spells
+  are now split on the day (`us_universe.py`), and the 12 affected companies
+  were re-priced._
+- _US coverage came out at 97.8% of member-months but 87.9% for leavers, so by
+  the rule above the US results are "incomplete" and the bound is reported. 40
+  companies could not be priced by either source; several are renames or mergers
+  the membership file does not link (for example GPS to GAP, STI to TFC)._
+
 ## Limits, said now
 
 - Equal weight; monthly; four textbook signals, not a search. A researcher
