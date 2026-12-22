@@ -1,0 +1,4 @@
+# Research scripts only (backend/scripts/vol_study.py). Not installed in the
+# product image or CI; the API never imports these.
+-r requirements.txt
+scikit-learn==1.10.0
