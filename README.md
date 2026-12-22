@@ -34,7 +34,7 @@ were on three stocks of one group that had lost over 90% of their value.
 ### 3. Buying last year's winners: not shown to work on 43 stocks
 
 Professional equity research mostly ranks stocks against each other rather
-than timing one. Study 3 bought, each month, the third of the 2011 Nifty 50
+than timing one. This study bought, each month, the third of the 2011 Nifty 50
 that had risen most over the past year, from 2012 to 2025, after India's costs.
 That beat holding all the stocks equally by 1.7% a year, but the 95% range was
 −4.5% to +7.7% and the t-statistic 0.57. By the rule written down first, it did
@@ -49,7 +49,7 @@ no longer matches:
 ```bash
 cd backend && .venv/bin/python scripts/reproduce_writeup.py runs.json   # Apple study: re-runs through the production code on fresh prices
 cd backend && .venv/bin/python scripts/reproduce_nifty.py               # Nifty study: checks every figure against the saved results
-cd backend && .venv/bin/python scripts/xsmom_study.py --check           # Study 3: re-runs on fresh prices, fails if a figure moved
+cd backend && .venv/bin/python scripts/xsmom_study.py --check           # Momentum ranking: re-runs on fresh prices, fails if a figure moved
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and

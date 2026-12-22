@@ -1,6 +1,6 @@
-# Study 3: does buying last year's winners work on India's largest companies?
+# Study 4: does buying last year's winners work on India's largest companies?
 
-_23 Dec 2026. Rules fixed beforehand in [xsmom-plan.md](xsmom-plan.md),
+_22 Dec 2026. Rules fixed beforehand in [xsmom-plan.md](xsmom-plan.md),
 committed before the first run. Every figure below comes from
 `backend/scripts/xsmom_study.py`, which writes [xsmom.json](xsmom.json); run
 it with `--check` to confirm the figures still match._

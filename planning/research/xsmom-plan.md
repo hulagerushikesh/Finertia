@@ -4,6 +4,11 @@ _Written 23 Dec 2026, before any result was computed. Committed on its own so
 the order can be checked in git history. Nothing below changes after the first
 run; anything added later is marked as added after the results._
 
+_Corrections, added after the results. Nothing in the method changes: (1) this
+was written on 22 Dec 2026, not 23 Dec, as the commit time shows; (2) the
+research plan already uses "Study 3" for the check of the Nifty survivors on
+2026, so this study is called Study 4 everywhere else._
+
 ## The question
 
 Studies 1 and 2 timed one stock at a time. Professional equity research mostly

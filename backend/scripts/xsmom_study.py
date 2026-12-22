@@ -1,4 +1,4 @@
-"""Study 3: 12–1 month momentum ranking on the 2011 Nifty 50.
+"""Study 4: 12–1 month momentum ranking on the 2011 Nifty 50.
 
     cd backend && .venv/bin/python scripts/xsmom_study.py           # the run; writes the results
     cd backend && .venv/bin/python scripts/xsmom_study.py --check   # re-run, exit 1 if a saved figure moved
