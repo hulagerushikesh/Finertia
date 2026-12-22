@@ -122,6 +122,11 @@ little). A write-up follows in `planning/research/vol-write-up.md`. scikit-learn
 is a research-only requirement (`backend/requirements-research.txt`); the
 product's requirements and code do not change.
 
+_Added after the results: the first re-run check moved the neural network's
+figures past the tolerance on prices that differed by under one part in a
+million, so `--check` no longer compares the network. Every other model and the
+verdict are still checked. Details are in the write-up._
+
 ## Limits, said now
 
 - **Daily data only.** True realised volatility uses minute prices, which are
