@@ -41,6 +41,16 @@ That beat holding all the stocks equally by 1.7% a year, but the 95% range was
 not work. The clearest difference was a smaller worst fall (−27% against
 −47%). **[Read the study →](planning/research/xsmom-write-up.md)**
 
+### 4. The luck checks rarely pass luck, and miss most real edges
+
+Finertia's own checks, graded on 2,000 made-up stocks built from real Nifty
+returns, where the truth is known. On 3,000 long-only runs with no timing edge,
+the full set of checks let through 2, and every p-value check stayed within its
+5% level. With a planted trend worth a Sharpe of 1.0, momentum survived the
+checks on only 7.4% of stocks: failing them does not prove a strategy useless.
+PBO passed half the stocks with nothing to find, so it is not a verdict on its
+own. **[Read the study →](planning/research/overfit-write-up.md)**
+
 ## Check the figures yourself
 
 Each study has a script that re-runs every quoted number and fails if any
@@ -50,6 +60,7 @@ no longer matches:
 cd backend && .venv/bin/python scripts/reproduce_writeup.py runs.json   # Apple study: re-runs through the production code on fresh prices
 cd backend && .venv/bin/python scripts/reproduce_nifty.py               # Nifty study: checks every figure against the saved results
 cd backend && .venv/bin/python scripts/xsmom_study.py --check           # Momentum ranking: re-runs on fresh prices, fails if a figure moved
+cd backend && .venv/bin/python scripts/overfit_study.py --check         # Luck checks graded: rebuilds the made-up stocks, fails if a rate moved
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and
