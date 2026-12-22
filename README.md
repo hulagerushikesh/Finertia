@@ -51,6 +51,16 @@ checks on only 7.4% of stocks: failing them does not prove a strategy useless.
 PBO passed half the stocks with nothing to find, so it is not a verdict on its
 own. **[Read the study →](planning/research/overfit-write-up.md)**
 
+### 5. Forecasting volatility: the inputs mattered more than the model
+
+Nine models forecast next week's volatility of 43 Indian stocks, 2016–2025,
+each refitted yearly on past data only, with every setting fixed beforehand.
+Gradient boosting beat HAR-X, the strongest classic model given the same
+market data, by 11% (Diebold-Mariano p = 0.007), which met the plan's rule. A
+plain linear model on the same inputs did better still (16%), so the gain came
+from pooling stocks, fitting in logs and adding India VIX, not from the trees.
+**[Read the study →](planning/research/vol-write-up.md)**
+
 ## Check the figures yourself
 
 Each study has a script that re-runs every quoted number and fails if any
@@ -61,6 +71,7 @@ cd backend && .venv/bin/python scripts/reproduce_writeup.py runs.json   # Apple 
 cd backend && .venv/bin/python scripts/reproduce_nifty.py               # Nifty study: checks every figure against the saved results
 cd backend && .venv/bin/python scripts/xsmom_study.py --check           # Momentum ranking: re-runs on fresh prices, fails if a figure moved
 cd backend && .venv/bin/python scripts/overfit_study.py --check         # Luck checks graded: rebuilds the made-up stocks, fails if a rate moved
+cd backend && .venv/bin/python scripts/vol_study.py --check             # Volatility forecasts (needs requirements-research.txt): re-runs on fresh prices
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and
