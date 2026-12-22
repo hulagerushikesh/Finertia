@@ -90,6 +90,12 @@ membership helper `backend/scripts/universe.py` is for later studies. A
 write-up follows in `planning/research/nifty500-write-up.md`. No product code
 changes.
 
+_Added after the results: (1) Yahoo returned "no data" for some companies it
+does price when asked for many at once, so every miss is now retried one at a
+time, twice, before it counts as uncovered. (2) The worst-case rule never
+triggered, because Yahoo drops a departed company's whole history rather than
+cutting it short. Both are explained in the write-up._
+
 ## Limits, said now
 
 - **Yahoo only.** Companies Yahoo has dropped cannot be priced. The study
