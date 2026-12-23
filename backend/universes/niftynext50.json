@@ -1,8 +1,8 @@
 {
  "name": "niftynext50",
  "title": "Nifty Next 50",
- "source": "Wikipedia, NIFTY Next 50",
- "as_of": "2026-11-27",
+ "source": "members on as_of in backend/research_data/nifty_indices/NIFTYNEXT50 (checked exact against the official list of 30 Sep 2026, scripts/indices_check.py); replaced a Wikipedia copy that was five changes behind",
+ "as_of": "2026-12-23",
  "count": 50,
  "tickers": [
   "ABB.NS",
@@ -29,11 +29,10 @@
   "HDFCAMC.NS",
   "HINDZINC.NS",
   "HYUNDAI.NS",
-  "INDHOTEL.NS",
+  "IDEA.NS",
   "IOC.NS",
   "IRFC.NS",
   "JINDALSTEL.NS",
-  "LODHA.NS",
   "LTM.NS",
   "MAZDOCK.NS",
   "MOTHERSON.NS",
@@ -41,8 +40,8 @@
   "PFC.NS",
   "PIDILITIND.NS",
   "PNB.NS",
-  "RECLTD.NS",
-  "SHREECEM.NS",
+  "POLYCAB.NS",
+  "POWERINDIA.NS",
   "SIEMENS.NS",
   "SOLARINDS.NS",
   "TATACAP.NS",
@@ -51,9 +50,10 @@
   "TORNTPHARM.NS",
   "TVSMOTOR.NS",
   "UNIONBANK.NS",
-  "UNITDSPR.NS",
+  "VAML.NS",
   "VBL.NS",
   "VEDL.NS",
+  "WIPRO.NS",
   "ZYDUSLIFE.NS"
  ]
 }

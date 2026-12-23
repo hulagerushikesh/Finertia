@@ -19,7 +19,7 @@ import universes
 router = APIRouter()
 
 # The indexes a scan may cover — every tracked list.
-SCANNABLE = ("nifty50", "niftynext50", "nasdaq100", "sp500", "nifty50_history")
+SCANNABLE = ("nifty50", "niftynext50", "nasdaq100", "sp500", "nifty50_history", "niftynext50_history")
 
 UNPRICED = "no longer priced by Yahoo (merged or delisted), so it is missing from this scan"
 

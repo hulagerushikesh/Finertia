@@ -7,9 +7,9 @@ never depends on a page that can move.
 
 Symbols are Yahoo's: "BRK-B" not "BRK.B", and ".NS" on every NSE listing.
 
-nifty50_history is different: every company in the Nifty 50 since 2015 with
-its membership dates ("companies"), for scans that test each company only
-while it was a member. Its "tickers" are the companies Yahoo can still price;
+nifty50_history and niftynext50_history are different: every company in that
+index since 2015 with its membership dates ("companies"), for scans that test
+each company only while it was a member (built by scripts/index_history.py). Its "tickers" are the companies Yahoo can still price;
 the nightly load keeps those fresh like any other list.
 """
 
@@ -20,7 +20,7 @@ from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NAMES = ("sp500", "nasdaq100", "nifty50", "niftynext50", "nifty50_history")
+NAMES = ("sp500", "nasdaq100", "nifty50", "niftynext50", "nifty50_history", "niftynext50_history")
 
 
 @lru_cache(maxsize=None)

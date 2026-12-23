@@ -329,6 +329,30 @@ describe("ScanPage — how the stocks were chosen", () => {
     expect(api.runScan).toHaveBeenLastCalledWith(expect.anything(), "nifty50_history", null, expect.any(Function));
   });
 
+  it("offers the Next 50's members at the time from today's Next 50, and none for a US list", async () => {
+    const next = { ...TODAY, universe: "niftynext50", universe_title: "Nifty Next 50" };
+    api.runScan.mockResolvedValueOnce(next).mockResolvedValueOnce({ ...next, universe: "nasdaq100", universe_title: "Nasdaq-100" });
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Run scan" }));
+    let note = await screen.findByTestId("membership-note");
+    expect(note).toHaveTextContent("between 7 and 13 points a year");
+    expect(note).toHaveTextContent("the Next 50 itself was not measured");
+    await userEvent.click(within(note).getByRole("button", { name: "Scan the members at the time instead." }));
+    expect(screen.getByRole("button", { name: "Nifty Next 50, members at the time" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
+    expect(api.runScan).toHaveBeenLastCalledWith(expect.anything(), "niftynext50_history", null, expect.any(Function));
+    note = await screen.findByTestId("membership-note");
+    expect(note).toHaveTextContent("S&P 500");
+    expect(within(note).queryByRole("button")).toBeNull();
+  });
+
+  it("names the Next 50 in a Next 50 members-at-the-time note", async () => {
+    api.runScan.mockResolvedValue({ ...PIT, universe: "niftynext50_history", universe_title: "Nifty Next 50, members at the time" });
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Run scan" }));
+    expect(await screen.findByTestId("membership-note")).toHaveTextContent("tested only while it was in the Nifty Next 50");
+  });
+
   it("shows each membership spell as its own row and names the members it cannot price", async () => {
     api.runScan.mockResolvedValue(PIT);
     renderPage();

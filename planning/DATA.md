@@ -21,12 +21,13 @@ date, refreshed by hand when membership changes (a few times a year).
 | S&P 500 | 503 | Wikipedia, List of S&P 500 companies |
 | Nasdaq-100 | 101 | Nasdaq's published list |
 | Nifty 50 | 50 | the list the Nifty studies use |
-| Nifty Next 50 | 50 | Wikipedia, NIFTY Next 50 |
-| Nifty 50, members since 2015 | 82 priced of 87 | the working paper's membership history (`scripts/nifty50_history.py`); each company carries its membership dates, and the five Yahoo cannot price (merged or delisted, e.g. HDFC Ltd.) are listed but not loaded |
-| **All, without overlaps** | **634** | |
+| Nifty Next 50 | 50 | members today in the same reconstruction as the history lists (checked exact against the official list of 30 Sep 2026); until 23 Dec 2026 a Wikipedia copy that had missed the 30 Sep changes |
+| Nifty 50, members since 2015 | 83 priced of 87 | the working paper's membership history (`scripts/index_history.py`); each company carries its membership dates, and the four Yahoo cannot price (merged or delisted, e.g. HDFC Ltd.) are listed but not loaded |
+| Nifty Next 50, members since 2015 | 144 priced of 151 | the same, from the reconstruction's Nifty Next 50 history; seven unpriced (e.g. Piramal Enterprises, MindTree) |
+| **All, without overlaps** | **700** | |
 
-The point-in-time list lets the Scan test each company only while it was in
-the Nifty 50 (one row per membership spell). Scans on the other lists use
+The point-in-time lists let the Scan test each company only while it was in
+the Nifty 50 or Nifty Next 50 (one row per membership spell). Scans on the other lists use
 today's members and say so on the page, with the size of that shortcut from
 the paper.
 

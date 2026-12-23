@@ -1,0 +1,2025 @@
+{
+ "name": "niftynext50_history",
+ "title": "Nifty Next 50, members at the time",
+ "source": "backend/research_data/nifty_indices/NIFTYNEXT50 (marketcalls/india-index-pit-universe 10bd1e2, MIT); built by backend/scripts/index_history.py",
+ "as_of": "2026-12-23",
+ "spell_rule": "start inclusive, end exclusive, null end = still a member",
+ "count": 144,
+ "tickers": [
+  "ABB.NS",
+  "ABBOTINDIA.NS",
+  "ABCAPITAL.NS",
+  "ACC.NS",
+  "ADANIENSOL.NS",
+  "ADANIENT.NS",
+  "ADANIGREEN.NS",
+  "ADANIPORTS.NS",
+  "ADANIPOWER.NS",
+  "ALKEM.NS",
+  "AMBUJACEM.NS",
+  "APOLLOHOSP.NS",
+  "ASHOKLEY.NS",
+  "ATGL.NS",
+  "AUROPHARMA.NS",
+  "AWL.NS",
+  "BAJAJFINSV.NS",
+  "BAJAJHFL.NS",
+  "BAJAJHLDNG.NS",
+  "BAJFINANCE.NS",
+  "BANDHANBNK.NS",
+  "BANKBARODA.NS",
+  "BANKINDIA.NS",
+  "BEL.NS",
+  "BERGEPAINT.NS",
+  "BHARATFORG.NS",
+  "BHEL.NS",
+  "BIOCON.NS",
+  "BOSCHLTD.NS",
+  "BPCL.NS",
+  "BRITANNIA.NS",
+  "CANBK.NS",
+  "CASTROLIND.NS",
+  "CGPOWER.NS",
+  "CHOLAFIN.NS",
+  "COLPAL.NS",
+  "CONCOR.NS",
+  "CUMMINSIND.NS",
+  "DABUR.NS",
+  "DIVISLAB.NS",
+  "DLF.NS",
+  "DMART.NS",
+  "EICHERMOT.NS",
+  "EMAMILTD.NS",
+  "ENRIN.NS",
+  "ETERNAL.NS",
+  "EXIDEIND.NS",
+  "FEDERALBNK.NS",
+  "GAIL.NS",
+  "GICRE.NS",
+  "GLAND.NS",
+  "GLAXO.NS",
+  "GLENMARK.NS",
+  "GODREJCP.NS",
+  "HAL.NS",
+  "HAVELLS.NS",
+  "HDFCAMC.NS",
+  "HDFCLIFE.NS",
+  "HINDPETRO.NS",
+  "HINDZINC.NS",
+  "HYUNDAI.NS",
+  "ICICIGI.NS",
+  "ICICILIFE.NS",
+  "IDEA.NS",
+  "IGL.NS",
+  "INDHOTEL.NS",
+  "INDIGO.NS",
+  "INDUSTOWER.NS",
+  "IOC.NS",
+  "IRCTC.NS",
+  "IRFC.NS",
+  "JINDALSTEL.NS",
+  "JIOFIN.NS",
+  "JSWENERGY.NS",
+  "JSWSTEEL.NS",
+  "JUBLFOOD.NS",
+  "LICHSGFIN.NS",
+  "LICI.NS",
+  "LODHA.NS",
+  "LTF.NS",
+  "LTM.NS",
+  "LUPIN.NS",
+  "M&MFIN.NS",
+  "MARICO.NS",
+  "MAZDOCK.NS",
+  "MOTHERSON.NS",
+  "MPHASIS.NS",
+  "MRF.NS",
+  "MUTHOOTFIN.NS",
+  "NAUKRI.NS",
+  "NHPC.NS",
+  "NIACL.NS",
+  "NMDC.NS",
+  "NYKAA.NS",
+  "OFSS.NS",
+  "OIL.NS",
+  "PAGEIND.NS",
+  "PAYTM.NS",
+  "PETRONET.NS",
+  "PFC.NS",
+  "PGHH.NS",
+  "PIDILITIND.NS",
+  "PIIND.NS",
+  "PNB.NS",
+  "POLYCAB.NS",
+  "POWERINDIA.NS",
+  "RCOM.NS",
+  "RECLTD.NS",
+  "RELINFRA.NS",
+  "RPOWER.NS",
+  "SAIL.NS",
+  "SAMMAANCAP.NS",
+  "SBICARD.NS",
+  "SBILIFE.NS",
+  "SHREECEM.NS",
+  "SHRIRAMFIN.NS",
+  "SIEMENS.NS",
+  "SOLARINDS.NS",
+  "SRF.NS",
+  "SUNDARMFIN.NS",
+  "SUNTV.NS",
+  "SWIGGY.NS",
+  "TATACAP.NS",
+  "TATACHEM.NS",
+  "TATACONSUM.NS",
+  "TATAPOWER.NS",
+  "TITAN.NS",
+  "TMCV.NS",
+  "TORNTPHARM.NS",
+  "TRENT.NS",
+  "TVSMOTOR.NS",
+  "UBL.NS",
+  "UNIONBANK.NS",
+  "UNITDSPR.NS",
+  "UPL.NS",
+  "VAML.NS",
+  "VBL.NS",
+  "VEDL.NS",
+  "VEDPOWER.NS",
+  "VISL.NS",
+  "VOGL.NS",
+  "WIPRO.NS",
+  "YESBANK.NS",
+  "ZYDUSLIFE.NS"
+ ],
+ "companies": [
+  {
+   "ticker": "ABB.NS",
+   "name": "ABB India Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2019-09-27"
+    ],
+    [
+     "2023-03-31",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ABBOTINDIA.NS",
+   "name": "Abbott India Ltd.",
+   "spells": [
+    [
+     "2020-06-26",
+     "2021-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ABCAPITAL.NS",
+   "name": "Aditya Birla Capital Ltd.",
+   "spells": [
+    [
+     "2018-04-02",
+     "2019-03-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ABIRLANUVO.NS",
+   "name": "Aditya Birla Nuvo Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-10-19"
+    ]
+   ],
+   "priced": false
+  },
+  {
+   "ticker": "ACC.NS",
+   "name": "ACC Ltd.",
+   "spells": [
+    [
+     "2017-09-29",
+     "2023-09-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ADANIENSOL.NS",
+   "name": "Adani Energy Solutions Ltd.",
+   "spells": [
+    [
+     "2020-03-19",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ADANIENT.NS",
+   "name": "Adani Enterprises Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-05-29"
+    ],
+    [
+     "2021-03-31",
+     "2022-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ADANIGREEN.NS",
+   "name": "Adani Green Energy Ltd.",
+   "spells": [
+    [
+     "2020-09-25",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ADANIPORTS.NS",
+   "name": "Adani Ports and Special Economic Zone Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-09-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ADANIPOWER.NS",
+   "name": "Adani Power Ltd.",
+   "spells": [
+    [
+     "2024-03-28",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ALKEM.NS",
+   "name": "Alkem Laboratories Ltd.",
+   "spells": [
+    [
+     "2020-09-25",
+     "2021-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "AMBUJACEM.NS",
+   "name": "Ambuja Cements Ltd.",
+   "spells": [
+    [
+     "2018-04-02",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "APOLLOHOSP.NS",
+   "name": "Apollo Hospitals Enterprises Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2017-03-31"
+    ],
+    [
+     "2021-03-31",
+     "2022-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ASHOKLEY.NS",
+   "name": "Ashok Leyland Ltd.",
+   "spells": [
+    [
+     "2015-09-28",
+     "2020-06-26"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ATGL.NS",
+   "name": "Adani Total Gas Ltd.",
+   "spells": [
+    [
+     "2022-09-30",
+     "2025-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "AUROPHARMA.NS",
+   "name": "Aurobindo Pharma Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ],
+    [
+     "2018-04-02",
+     "2022-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "AWL.NS",
+   "name": "Adani Wilmar Ltd.",
+   "spells": [
+    [
+     "2023-03-31",
+     "2024-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BAJAJFINSV.NS",
+   "name": "Bajaj Finserv Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-04-02"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BAJAJHFL.NS",
+   "name": "Bajaj Housing Finance Ltd.",
+   "spells": [
+    [
+     "2025-03-28",
+     "2026-03-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BAJAJHLDNG.NS",
+   "name": "Bajaj Holdings & Investment Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ],
+    [
+     "2019-03-29",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BAJFINANCE.NS",
+   "name": "Bajaj Finance Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2017-09-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BANDHANBNK.NS",
+   "name": "Bandhan Bank Ltd.",
+   "spells": [
+    [
+     "2018-09-28",
+     "2023-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BANKBARODA.NS",
+   "name": "Bank of Baroda",
+   "spells": [
+    [
+     "2017-09-29",
+     "2021-03-31"
+    ],
+    [
+     "2021-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BANKINDIA.NS",
+   "name": "Bank of India",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BEL.NS",
+   "name": "Bharat Electronics Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2019-03-29"
+    ],
+    [
+     "2022-09-30",
+     "2024-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BERGEPAINT.NS",
+   "name": "Berger Paints India Ltd.",
+   "spells": [
+    [
+     "2019-09-27",
+     "2024-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BHARATFORG.NS",
+   "name": "Bharat Forge Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2017-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BHEL.NS",
+   "name": "Bharat Heavy Electricals Ltd.",
+   "spells": [
+    [
+     "2017-03-31",
+     "2019-09-27"
+    ],
+    [
+     "2024-09-30",
+     "2025-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BIOCON.NS",
+   "name": "Biocon Ltd.",
+   "spells": [
+    [
+     "2018-09-28",
+     "2023-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BOSCHLTD.NS",
+   "name": "Bosch Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-05-29"
+    ],
+    [
+     "2018-04-02",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BPCL.NS",
+   "name": "Bharat Petroleum Corporation Ltd.",
+   "spells": [
+    [
+     "2025-03-28",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "BRITANNIA.NS",
+   "name": "Britannia Industries Ltd.",
+   "spells": [
+    [
+     "2015-05-29",
+     "2019-03-29"
+    ],
+    [
+     "2025-03-28",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "CAIRN.NS",
+   "name": "Cairn India Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2016-11-15"
+    ]
+   ],
+   "priced": false
+  },
+  {
+   "ticker": "CANBK.NS",
+   "name": "Canara Bank",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ],
+    [
+     "2023-03-31",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "CASTROLIND.NS",
+   "name": "Castrol India Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2017-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "CGPOWER.NS",
+   "name": "CG Power and Industrial Solutions Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-09-28"
+    ],
+    [
+     "2025-03-28",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "CHOLAFIN.NS",
+   "name": "Cholamandalam Investment and Finance Company Ltd.",
+   "spells": [
+    [
+     "2021-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "COLPAL.NS",
+   "name": "Colgate Palmolive (India) Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2024-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "CONCOR.NS",
+   "name": "Container Corporation of India Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2021-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "CUMMINSIND.NS",
+   "name": "Cummins India Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-09-28"
+    ],
+    [
+     "2026-03-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "DABUR.NS",
+   "name": "Dabur India Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2025-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "DIVISLAB.NS",
+   "name": "Divi's Laboratories Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2017-09-29"
+    ],
+    [
+     "2019-03-29",
+     "2020-09-25"
+    ],
+    [
+     "2024-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "DLF.NS",
+   "name": "DLF Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "DMART.NS",
+   "name": "Avenue Supermarts Ltd.",
+   "spells": [
+    [
+     "2017-09-29",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "EICHERMOT.NS",
+   "name": "Eicher Motors Ltd.",
+   "spells": [
+    [
+     "2015-02-02",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "EMAMILTD.NS",
+   "name": "Emami Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2018-09-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ENRIN.NS",
+   "name": "Siemens Energy India Ltd.",
+   "spells": [
+    [
+     "2025-04-07",
+     "2025-06-27"
+    ],
+    [
+     "2025-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ETERNAL.NS",
+   "name": "Zomato Ltd.",
+   "spells": [
+    [
+     "2022-03-31",
+     "2025-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "EXIDEIND.NS",
+   "name": "Exide Industries Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "FEDERALBNK.NS",
+   "name": "Federal Bank Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "GAIL.NS",
+   "name": "GAIL (India) Ltd.",
+   "spells": [
+    [
+     "2021-03-31",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "GICRE.NS",
+   "name": "General Insurance Corporation of India",
+   "spells": [
+    [
+     "2018-04-02",
+     "2021-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "GLAND.NS",
+   "name": "Gland Pharma Ltd.",
+   "spells": [
+    [
+     "2021-06-30",
+     "2023-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "GLAXO.NS",
+   "name": "Glaxosmithkline Pharmaceuticals Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-04-02"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "GLENMARK.NS",
+   "name": "Glenmark Pharmaceuticals Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-04-02"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "GODREJCP.NS",
+   "name": "Godrej Consumer Products Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "GSKCONS.NS",
+   "name": "GlaxoSmithkline Consumer Healthcare Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-04-02"
+    ]
+   ],
+   "priced": false
+  },
+  {
+   "ticker": "HAL.NS",
+   "name": "Hindustan Aeronautics Ltd.",
+   "spells": [
+    [
+     "2022-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "HAVELLS.NS",
+   "name": "Havells India Ltd.",
+   "spells": [
+    [
+     "2016-11-15",
+     "2026-03-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "HDFCAMC.NS",
+   "name": "HDFC Asset Management Company Ltd.",
+   "spells": [
+    [
+     "2019-03-29",
+     "2023-09-29"
+    ],
+    [
+     "2026-03-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "HDFCLIFE.NS",
+   "name": "HDFC Standard Life Insurance Company Ltd.",
+   "spells": [
+    [
+     "2018-09-28",
+     "2020-07-09"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "HINDPETRO.NS",
+   "name": "Hindustan Petroleum Corporation Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2017-09-29"
+    ],
+    [
+     "2019-03-29",
+     "2022-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "HINDZINC.NS",
+   "name": "Hindustan Zinc Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2021-03-31"
+    ],
+    [
+     "2025-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "HYUNDAI.NS",
+   "name": "Hyundai Motor India Ltd.",
+   "spells": [
+    [
+     "2025-03-28",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ICICIGI.NS",
+   "name": "ICICI Lombard General Insurance Company Ltd.",
+   "spells": [
+    [
+     "2018-09-28",
+     "2026-03-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ICICILIFE.NS",
+   "name": "ICICI Prudential Life Insurance Company Ltd.",
+   "spells": [
+    [
+     "2017-03-31",
+     "2025-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "IDEA.NS",
+   "name": "Vodafone Idea Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-03-27"
+    ],
+    [
+     "2017-03-31",
+     "2020-06-26"
+    ],
+    [
+     "2026-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "IGL.NS",
+   "name": "Indraprastha Gas Ltd.",
+   "spells": [
+    [
+     "2020-06-26",
+     "2022-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "INDHOTEL.NS",
+   "name": "Indian Hotels Co. Ltd.",
+   "spells": [
+    [
+     "2025-03-28",
+     "2026-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "INDIGO.NS",
+   "name": "InterGlobe Aviation Ltd.",
+   "spells": [
+    [
+     "2016-09-30",
+     "2025-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "INDUSTOWER.NS",
+   "name": "Bharti Infratel Limited",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ],
+    [
+     "2020-09-25",
+     "2023-09-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "INGVYSYABK.NS",
+   "name": "ING Vysya Bank Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-02-02"
+    ]
+   ],
+   "priced": false
+  },
+  {
+   "ticker": "IOC.NS",
+   "name": "Indian Oil Corporation Ltd.",
+   "spells": [
+    [
+     "2015-10-19",
+     "2017-03-31"
+    ],
+    [
+     "2022-03-31",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "IRCTC.NS",
+   "name": "Indian Railway Catering and Tourism Corporation Ltd.",
+   "spells": [
+    [
+     "2022-09-30",
+     "2025-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "IRFC.NS",
+   "name": "Indian Railway Finance Corporation Ltd.",
+   "spells": [
+    [
+     "2024-03-28",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "JINDALSTEL.NS",
+   "name": "Jindal Steel Ltd.",
+   "spells": [
+    [
+     "2021-09-30",
+     "2022-03-31"
+    ],
+    [
+     "2023-07-13",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "JIOFIN.NS",
+   "name": "Jio Financial Services Ltd.",
+   "spells": [
+    [
+     "2024-03-28",
+     "2025-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "JSWENERGY.NS",
+   "name": "JSW Energy Ltd.",
+   "spells": [
+    [
+     "2024-09-30",
+     "2026-03-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "JSWSTEEL.NS",
+   "name": "JSW Steel Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-09-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "JUBLFOOD.NS",
+   "name": "Jubilant Foodworks Ltd.",
+   "spells": [
+    [
+     "2021-03-31",
+     "2022-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "LICHSGFIN.NS",
+   "name": "LIC Housing Finance Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2019-03-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "LICI.NS",
+   "name": "Life Insurance Corporation of India",
+   "spells": [
+    [
+     "2022-08-08",
+     "2026-03-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "LODHA.NS",
+   "name": "Macrotech Developers Ltd.",
+   "spells": [
+    [
+     "2024-09-30",
+     "2026-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "LTF.NS",
+   "name": "L&T Finance Holdings Ltd.",
+   "spells": [
+    [
+     "2018-04-02",
+     "2020-06-26"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "LTM.NS",
+   "name": "LTM Ltd.",
+   "spells": [
+    [
+     "2020-09-25",
+     "2023-07-13"
+    ],
+    [
+     "2024-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "LUPIN.NS",
+   "name": "Lupin Ltd.",
+   "spells": [
+    [
+     "2018-09-28",
+     "2022-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "M&MFIN.NS",
+   "name": "Mahindra & Mahindra Financial Services Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "MARICO.NS",
+   "name": "Marico Ltd.",
+   "spells": [
+    [
+     "2015-09-28",
+     "2024-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "MAZDOCK.NS",
+   "name": "Mazagoan Dock Shipbuilders Ltd.",
+   "spells": [
+    [
+     "2025-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "MINDTREE.NS",
+   "name": "MindTree Ltd.",
+   "spells": [
+    [
+     "2022-03-31",
+     "2022-09-30"
+    ]
+   ],
+   "priced": false
+  },
+  {
+   "ticker": "MOTHERSON.NS",
+   "name": "Samvardhana Motherson International Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2021-06-30"
+    ],
+    [
+     "2022-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "MPHASIS.NS",
+   "name": "MphasiS Ltd.",
+   "spells": [
+    [
+     "2022-09-30",
+     "2023-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "MRF.NS",
+   "name": "MRF Ltd.",
+   "spells": [
+    [
+     "2015-05-29",
+     "2016-04-01"
+    ],
+    [
+     "2017-09-29",
+     "2019-09-27"
+    ],
+    [
+     "2021-03-31",
+     "2021-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "MUTHOOTFIN.NS",
+   "name": "Muthoot Finance Ltd.",
+   "spells": [
+    [
+     "2020-06-26",
+     "2024-03-28"
+    ],
+    [
+     "2026-03-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "NAUKRI.NS",
+   "name": "Info Edge (India) Ltd.",
+   "spells": [
+    [
+     "2020-06-26",
+     "2026-03-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "NHPC.NS",
+   "name": "NHPC Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2020-09-25"
+    ],
+    [
+     "2024-09-30",
+     "2025-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "NIACL.NS",
+   "name": "The New India Assurance Company Ltd.",
+   "spells": [
+    [
+     "2018-09-28",
+     "2020-06-26"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "NMDC.NS",
+   "name": "NMDC Ltd.",
+   "spells": [
+    [
+     "2015-09-28",
+     "2022-08-08"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "NYKAA.NS",
+   "name": "FSN E-Commerce Ventures Ltd.",
+   "spells": [
+    [
+     "2022-03-31",
+     "2023-09-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "OFSS.NS",
+   "name": "Oracle Financial Services Software Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2021-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "OIL.NS",
+   "name": "Oil India Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2019-03-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PAGEIND.NS",
+   "name": "Page Industries Ltd.",
+   "spells": [
+    [
+     "2019-03-29",
+     "2020-09-25"
+    ],
+    [
+     "2023-03-31",
+     "2023-09-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PAYTM.NS",
+   "name": "One 97 Communications Ltd.",
+   "spells": [
+    [
+     "2022-03-31",
+     "2023-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PEL.NS",
+   "name": "Piramal Enterprises Ltd.",
+   "spells": [
+    [
+     "2016-09-30",
+     "2022-08-08"
+    ]
+   ],
+   "priced": false
+  },
+  {
+   "ticker": "PETRONET.NS",
+   "name": "Petronet LNG Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ],
+    [
+     "2017-03-31",
+     "2021-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PFC.NS",
+   "name": "Power Finance Corporation Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-09-28"
+    ],
+    [
+     "2019-09-27",
+     "2021-03-31"
+    ],
+    [
+     "2024-03-28",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PGHH.NS",
+   "name": "Procter & Gamble Hygiene & Health Care Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2024-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PIDILITIND.NS",
+   "name": "Pidilite Industries Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PIIND.NS",
+   "name": NaN,
+   "spells": [
+    [
+     "2021-09-30",
+     "2024-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "PNB.NS",
+   "name": "Punjab National Bank",
+   "spells": [
+    [
+     "2016-04-01",
+     "2018-09-28"
+    ],
+    [
+     "2019-09-27",
+     "2022-09-30"
+    ],
+    [
+     "2023-09-29",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "POLYCAB.NS",
+   "name": "Polycab India Ltd.",
+   "spells": [
+    [
+     "2026-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "POWERINDIA.NS",
+   "name": "Hitachi Energy India Ltd.",
+   "spells": [
+    [
+     "2026-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "RCOM.NS",
+   "name": "Reliance Communications Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "RECLTD.NS",
+   "name": "Rural Electrification Corporation Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-09-30"
+    ],
+    [
+     "2017-03-31",
+     "2018-09-28"
+    ],
+    [
+     "2024-03-28",
+     "2026-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "RELCAPITAL.NS",
+   "name": "Reliance Capital Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ]
+   ],
+   "priced": false
+  },
+  {
+   "ticker": "RELINFRA.NS",
+   "name": "Reliance Infrastructure Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "RPOWER.NS",
+   "name": "Reliance Power Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-09-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SAIL.NS",
+   "name": "Steel Authority of India Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2019-09-27"
+    ],
+    [
+     "2021-09-30",
+     "2022-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SAMMAANCAP.NS",
+   "name": "Indiabulls Housing Finance Ltd.",
+   "spells": [
+    [
+     "2015-03-27",
+     "2017-03-31"
+    ],
+    [
+     "2019-09-27",
+     "2020-06-26"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SBICARD.NS",
+   "name": "SBI Cards and Payment Services Ltd.",
+   "spells": [
+    [
+     "2020-07-09",
+     "2024-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SBILIFE.NS",
+   "name": "SBI Life Insurance Company Ltd.",
+   "spells": [
+    [
+     "2018-04-02",
+     "2020-09-25"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SHREECEM.NS",
+   "name": "Shree Cement Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2020-03-19"
+    ],
+    [
+     "2022-09-30",
+     "2026-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SHRIRAMFIN.NS",
+   "name": "Shriram Transport Finance Co. Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2020-09-25"
+    ],
+    [
+     "2023-09-29",
+     "2024-03-28"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SIEMENS.NS",
+   "name": "Siemens Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SOLARINDS.NS",
+   "name": "Solar Industries India Ltd.",
+   "spells": [
+    [
+     "2025-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SRF.NS",
+   "name": "SRF Ltd.",
+   "spells": [
+    [
+     "2022-03-31",
+     "2024-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SUNDARMFIN.NS",
+   "name": "Sundaram Finance Ltd.",
+   "spells": [
+    [
+     "2015-09-28",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SUNTV.NS",
+   "name": "Sun TV Network Ltd.",
+   "spells": [
+    [
+     "2017-05-26",
+     "2019-03-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "SWIGGY.NS",
+   "name": "Swiggy Ltd.",
+   "spells": [
+    [
+     "2025-03-28",
+     "2025-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TATACAP.NS",
+   "name": "Tata Capital Ltd.",
+   "spells": [
+    [
+     "2026-03-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TATACHEM.NS",
+   "name": "Tata Chemicals Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TATACONSUM.NS",
+   "name": "Tata Global Beverages Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2016-04-01"
+    ],
+    [
+     "2020-09-25",
+     "2021-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TATAPOWER.NS",
+   "name": "Tata Power Co. Ltd.",
+   "spells": [
+    [
+     "2017-09-29",
+     "2018-04-02"
+    ],
+    [
+     "2022-08-08",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TITAN.NS",
+   "name": "Titan Company Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2018-04-02"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TMCV.NS",
+   "name": "Tata Motors Ltd.",
+   "spells": [
+    [
+     "2026-03-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TORNTPHARM.NS",
+   "name": "Torrent Pharmaceuticals Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2018-04-02"
+    ],
+    [
+     "2020-06-26",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TRENT.NS",
+   "name": "Trent Ltd.",
+   "spells": [
+    [
+     "2023-09-29",
+     "2024-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "TVSMOTOR.NS",
+   "name": "TVS Motor Company Ltd.",
+   "spells": [
+    [
+     "2023-09-29",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "UBL.NS",
+   "name": "United Breweries Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2017-09-29"
+    ],
+    [
+     "2019-03-29",
+     "2021-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "UNIONBANK.NS",
+   "name": "Union Bank of India",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-09-28"
+    ],
+    [
+     "2024-09-30",
+     "2025-03-28"
+    ],
+    [
+     "2026-03-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "UNITDSPR.NS",
+   "name": "United Spirits Ltd.",
+   "spells": [
+    [
+     "2015-03-27",
+     "2026-09-30"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "UPL.NS",
+   "name": "UPL Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2017-09-29"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "VAML.NS",
+   "name": "Vedanta Aluminium Metal Ltd.",
+   "spells": [
+    [
+     "2026-04-30",
+     "2026-06-23"
+    ],
+    [
+     "2026-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "VBL.NS",
+   "name": "Varun Beverages Ltd.",
+   "spells": [
+    [
+     "2023-03-31",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "VEDL.NS",
+   "name": "Vedanta Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2017-05-26"
+    ],
+    [
+     "2021-03-31",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "VEDPOWER.NS",
+   "name": "Talwandi Sabo Power (Vedanta Power) spun off from Vedanta",
+   "spells": [
+    [
+     "2026-04-30",
+     "2026-06-19"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "VISL.NS",
+   "name": "Vedanta Iron and Steel spun off from Vedanta",
+   "spells": [
+    [
+     "2026-04-30",
+     "2026-06-19"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "VOGL.NS",
+   "name": "Malco Energy (Vedanta Oil and Gas) spun off from Vedanta",
+   "spells": [
+    [
+     "2026-04-30",
+     "2026-06-24"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "WIPRO.NS",
+   "name": "Wipro Ltd.",
+   "spells": [
+    [
+     "2026-09-30",
+     null
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "YESBANK.NS",
+   "name": "Yes Bank Ltd.",
+   "spells": [
+    [
+     "2015-01-01",
+     "2015-03-27"
+    ],
+    [
+     "2021-03-31",
+     "2022-03-31"
+    ]
+   ],
+   "priced": true
+  },
+  {
+   "ticker": "ZYDUSLIFE.NS",
+   "name": "Zydus Lifesciences Ltd.",
+   "spells": [
+    [
+     "2016-04-01",
+     "2022-09-30"
+    ],
+    [
+     "2023-09-29",
+     null
+    ]
+   ],
+   "priced": true
+  }
+ ]
+}

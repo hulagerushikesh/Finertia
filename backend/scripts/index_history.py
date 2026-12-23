@@ -1,9 +1,10 @@
-"""Build backend/universes/nifty50_history.json: every Nifty 50 member since 2015, with dates.
+"""Build the "members at the time" lists: every member of an index since 2015, with dates.
 
-    cd backend && .venv/bin/python scripts/nifty50_history.py
+    cd backend && .venv/bin/python scripts/index_history.py [nifty50_history|niftynext50_history]
 
-Membership comes from research_data/nifty_indices/NIFTY50 (the paper's
-reconstruction, checked against archived official lists). Each company gets
+With no name it builds both. Membership comes from
+research_data/nifty_indices/<INDEX> (the paper's reconstruction, checked
+against archived official lists by scripts/indices_check.py). Each company gets
 its Yahoo ticker (NSE symbol + ".NS") and its membership spells. A company
 Yahoo cannot price (merged or delisted, such as HDFC Ltd.) is kept with
 "priced": false, so a point-in-time scan can say what it is missing instead of
@@ -24,8 +25,11 @@ sys.path.insert(0, str(ROOT))
 
 import data  # noqa: E402
 
-SRC = ROOT / "research_data" / "nifty_indices" / "NIFTY50" / "intervals.csv"
-OUT = ROOT / "universes" / "nifty50_history.json"
+# universe name -> (folder under research_data/nifty_indices, page title)
+LISTS = {
+    "nifty50_history": ("NIFTY50", "Nifty 50, members at the time"),
+    "niftynext50_history": ("NIFTYNEXT50", "Nifty Next 50, members at the time"),
+}
 
 
 def priced(ticker: str) -> bool:
@@ -33,11 +37,15 @@ def priced(ticker: str) -> bool:
         df = data._download(ticker, "2015-01-01", f"{date.today().year + 1}-01-01")
     except Exception:  # noqa: BLE001 — anything Yahoo will not serve counts as unpriced
         return False
-    return df is not None and len(df) > 250
+    # 20 bars is the scan's own floor for a membership spell (scan.MIN_MEMBER_BARS);
+    # a recent listing such as VAML has months of prices, not years.
+    return df is not None and len(df) >= 20
 
 
-def main() -> int:
-    iv = pd.read_csv(SRC)
+def build(name: str) -> None:
+    folder, title = LISTS[name]
+    iv = pd.read_csv(ROOT / "research_data" / "nifty_indices" / folder / "intervals.csv")
+    out_path = ROOT / "universes" / f"{name}.json"
     companies = []
     for sym, g in iv.groupby("current_symbol", sort=True):
         t = f"{sym}.NS"
@@ -45,10 +53,10 @@ def main() -> int:
         companies.append({"ticker": t, "name": g["company"].iloc[0], "spells": spells, "priced": priced(t)})
         print(f"{t:18s} priced={companies[-1]['priced']} {spells}", flush=True)
     out = {
-        "name": "nifty50_history",
-        "title": "Nifty 50, members at the time",
-        "source": "backend/research_data/nifty_indices/NIFTY50 (marketcalls/india-index-pit-universe 10bd1e2, MIT); "
-                  "built by backend/scripts/nifty50_history.py",
+        "name": name,
+        "title": title,
+        "source": f"backend/research_data/nifty_indices/{folder} (marketcalls/india-index-pit-universe 10bd1e2, MIT); "
+                  "built by backend/scripts/index_history.py",
         "as_of": date.today().isoformat(),
         "spell_rule": "start inclusive, end exclusive, null end = still a member",
     }
@@ -57,8 +65,13 @@ def main() -> int:
     out["count"] = len(out["tickers"])
     out = {**{k: out[k] for k in ("name", "title", "source", "as_of", "spell_rule", "count", "tickers")},
            "companies": companies}
-    OUT.write_text(json.dumps(out, indent=1) + "\n")
-    print(f"{len(companies)} companies, {len(out['tickers'])} priced -> {OUT}")
+    out_path.write_text(json.dumps(out, indent=1) + "\n")
+    print(f"{len(companies)} companies, {len(out['tickers'])} priced -> {out_path}")
+
+
+def main() -> int:
+    for name in sys.argv[1:] or LISTS:
+        build(name)
     return 0
 
 
