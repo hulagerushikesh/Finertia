@@ -1,4 +1,4 @@
-# Nifty 50, Midcap 150 and Smallcap 250 membership histories
+# Nifty 50, Next 50, Midcap 150 and Smallcap 250 membership histories
 
 These files are copied unchanged from
 [marketcalls/india-index-pit-universe](https://github.com/marketcalls/india-index-pit-universe)
@@ -9,6 +9,7 @@ Nifty 500 files in `../nifty500`), under the MIT License (`LICENSE`, copyright
 | Folder | Upstream paths | Starts |
 |---|---|---|
 | `NIFTY50/` | `broad/{intervals,changes,validation}/NIFTY50.csv` | 1 Jan 2015 |
+| `NIFTYNEXT50/` | `broad/{intervals,changes,validation}/NIFTYNEXT50.csv` | 1 Jan 2015 |
 | `NIFTYMIDCAP150/` | `broad/{intervals,changes,validation}/NIFTYMIDCAP150.csv` | 1 Apr 2016 |
 | `NIFTYSMALLCAP250/` | `broad/{intervals,changes,validation}/NIFTYSMALLCAP250.csv` | 1 Apr 2016 |
 
@@ -21,7 +22,7 @@ is a trademark of its owner.
 
 ## Independent check (Finertia, 23 Dec 2026)
 
-Eight archived official lists that the upstream validation did not use, from the
+Eleven archived official lists that the upstream validation did not use, from the
 Wayback Machine, compared by ISIN. `backend/scripts/indices_check.py` repeats it.
 
 | Index | Archived list | Official | Reconstructed | Result |
@@ -30,10 +31,13 @@ Wayback Machine, compared by ISIN. `backend/scripts/indices_check.py` repeats it
 | Nifty 50 | 7 Aug 2025 | 50 | 50 | exact |
 | Nifty 50 | 27 Aug 2026 | 50 | 50 | exact |
 | Nifty 50 | 15 Oct 2026 | 50 | 50 | exact |
+| Nifty Next 50 | 24 Apr 2023 | 50 | 50 | exact |
+| Nifty Next 50 | 27 Aug 2026 | 50 | 50 | exact |
+| Nifty Next 50 | 30 Sep 2026 | 50 | 50 | exact |
 | Midcap 150 | 8 Sep 2026 | 150 | 150 | exact |
 | Midcap 150 | 12 Oct 2026 | 150 | 150 | exact |
 | Smallcap 250 | 4 Sep 2026 | 250 | 250 | exact |
 | Smallcap 250 | 25 Oct 2026 | 251 | 251 | exact |
 
-Six of the eight are from 2025–26, so they test the reconstruction's recent state
+Nine of the eleven are from 2025–26, so they test the reconstruction's recent state
 more than its past. The official files themselves are not stored here.

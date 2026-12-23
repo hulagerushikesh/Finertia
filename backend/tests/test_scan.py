@@ -308,3 +308,34 @@ def test_the_history_list_is_the_papers_membership():
     assert hdfc["priced"] is False and hdfc["spells"] == [["2015-01-01", "2023-07-13"]]
     today = {c["ticker"] for c in u["companies"] if any(b is None for _, b in c["spells"])}
     assert len(today) == 50
+
+
+def test_the_next_50_history_list_is_the_papers_membership():
+    u = universes.load("niftynext50_history")
+    assert u["title"] == "Nifty Next 50, members at the time"
+    assert len(u["companies"]) == 151 and u["count"] == len(u["tickers"])
+    assert set(u["tickers"]) == {c["ticker"] for c in u["companies"] if c["priced"]}
+    today = {c["ticker"] for c in u["companies"] if any(b is None for _, b in c["spells"])}
+    assert len(today) == 50
+    # A recent listing with months of prices is priced, not dropped.
+    assert next(c for c in u["companies"] if c["ticker"] == "VAML.NS")["priced"] is True
+
+
+def test_todays_lists_are_the_reconstructions_members_on_their_date():
+    """Today's Nifty 50 and Next 50 must be the members the history lists end
+    with (the reconstruction checked against official lists); the old Next 50
+    copy from Wikipedia had fallen five changes behind."""
+    for today_name, history_name in (("nifty50", "nifty50_history"), ("niftynext50", "niftynext50_history")):
+        today = universes.load(today_name)
+        members = {
+            c["ticker"] for c in universes.load(history_name)["companies"]
+            if any(a <= today["as_of"] and (b is None or today["as_of"] < b) for a, b in c["spells"])
+        }
+        assert set(today["tickers"]) == members, today_name
+
+
+def test_the_next_50_history_list_is_scannable(scanning):
+    client, _ = scanning
+    r = client.post("/api/scan", json={**BODY, "universe": "niftynext50_history"}, headers=AUTH)
+    # Accepted (not a 422); the test store holds none of its prices.
+    assert r.status_code == 503 and "No stored prices" in r.json()["detail"], r.text

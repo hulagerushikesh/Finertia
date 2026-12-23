@@ -23,6 +23,7 @@ export const UNIVERSES = [
   { id: "nifty50", label: "Nifty 50" },
   { id: "nifty50_history", label: "Nifty 50, members at the time" },
   { id: "niftynext50", label: "Nifty Next 50" },
+  { id: "niftynext50_history", label: "Nifty Next 50, members at the time" },
   { id: "nasdaq100", label: "Nasdaq-100" },
   { id: "sp500", label: "S&P 500", slow: true },
 ];
@@ -44,19 +45,31 @@ export const PAPER_URL = "/writeup/paper";
 
 const year = (d) => String(d || "").slice(0, 4);
 
+// Today's list -> its "members at the time" counterpart, where one exists.
+export const HISTORY_OF = { nifty50: "nifty50_history", niftynext50: "niftynext50_history" };
+
+// What the paper measured closest to each of today's lists (planning/research/paper).
+const MEASURED = {
+  nifty50: "about 7 points a year for an equal-weight Nifty 50 over 2016\u20132025",
+  niftynext50:
+    "between 7 and 13 points a year for equal-weight Nifty indices over 2016\u20132025 (the Nifty 50, Midcap 150 and Smallcap 250; the Next 50 itself was not measured)",
+  sp500: "about 4 points a year for an equal-weight S&P 500",
+  nasdaq100: "about 4 points a year for an equal-weight S&P 500 (the Nasdaq-100 itself was not measured)",
+};
+
 /** What the way the stocks were chosen does to the result, in one note. */
 export function MembershipNote({ result, onPick }) {
   if (result.membership === "todays_list") {
-    const isNifty50 = result.universe === "nifty50";
+    const history = HISTORY_OF[result.universe];
+    const measured = MEASURED[result.universe];
     return (
       <p className="text-xs text-graphite mt-4 leading-relaxed max-w-prose border-l-2 border-warn pl-3" data-testid="membership-note">
         These are today&rsquo;s members ({result.universe_title}, list of {result.universe_as_of}), tested over
         past years. Companies that left the index are missing, and companies that joined later are counted
         before they earned their place, so past results look better than an investor at the time could have
-        had. Our research measured this at about 7 points a year for an equal-weight Nifty 50 over
-        2016&ndash;2025.{" "}
-        {isNifty50 && (
-          <button type="button" className="text-pencil hover:underline" onClick={onPick}>
+        had.{measured && ` Our research measured this at ${measured}.`}{" "}
+        {history && (
+          <button type="button" className="text-pencil hover:underline" onClick={() => onPick(history)}>
             Scan the members at the time instead.
           </button>
         )}{" "}
@@ -68,9 +81,10 @@ export function MembershipNote({ result, onPick }) {
   }
   if (result.membership === "point_in_time") {
     const gone = result.unpriced || [];
+    const index = (result.universe_title || "").replace(/, members at the time$/, "") || "the index";
     return (
       <p className="text-xs text-graphite mt-4 leading-relaxed max-w-prose border-l-2 border-gain pl-3" data-testid="membership-note">
-        Each company is tested only while it was in the Nifty 50, so companies that later left are included
+        Each company is tested only while it was in the {index}, so companies that later left are included
         and companies that joined later are not counted early.
         {gone.length > 0 &&
           ` ${gone.length} ${gone.length === 1 ? "member" : "members"} from this period can no longer be priced (merged or delisted): ${gone
@@ -317,8 +331,8 @@ export default function ScanPage() {
             </p>
             <MembershipNote
               result={result}
-              onPick={() => {
-                setUniverse("nifty50_history");
+              onPick={(history) => {
+                setUniverse(history);
                 setListId(null);
                 setResult(null);
               }}

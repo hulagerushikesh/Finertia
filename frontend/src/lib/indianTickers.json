@@ -1,6 +1,6 @@
 {
  "about": "Ticker suggestions for NSE stocks: the Nifty 50 and Nifty Next 50, the same lists the index scan uses (backend/universes). backend/tests/test_universes_frontend.py keeps the symbols equal to those lists; the names are written by hand.",
- "as_of": "2026-11-27",
+ "as_of": "2026-12-23",
  "tickers": [
   { "symbol": "ADANIENT.NS", "name": "Adani Enterprises" },
   { "symbol": "ADANIPORTS.NS", "name": "Adani Ports and SEZ" },
@@ -76,11 +76,10 @@
   { "symbol": "HDFCAMC.NS", "name": "HDFC Asset Management" },
   { "symbol": "HINDZINC.NS", "name": "Hindustan Zinc" },
   { "symbol": "HYUNDAI.NS", "name": "Hyundai Motor India" },
-  { "symbol": "INDHOTEL.NS", "name": "Indian Hotels (Taj)" },
+  { "symbol": "IDEA.NS", "name": "Vodafone Idea" },
   { "symbol": "IOC.NS", "name": "Indian Oil Corporation" },
   { "symbol": "IRFC.NS", "name": "Indian Railway Finance" },
   { "symbol": "JINDALSTEL.NS", "name": "Jindal Steel" },
-  { "symbol": "LODHA.NS", "name": "Lodha Developers" },
   { "symbol": "LTM.NS", "name": "LTIMindtree" },
   { "symbol": "MAZDOCK.NS", "name": "Mazagon Dock Shipbuilders" },
   { "symbol": "MOTHERSON.NS", "name": "Samvardhana Motherson" },
@@ -88,8 +87,8 @@
   { "symbol": "PFC.NS", "name": "Power Finance Corporation" },
   { "symbol": "PIDILITIND.NS", "name": "Pidilite Industries" },
   { "symbol": "PNB.NS", "name": "Punjab National Bank" },
-  { "symbol": "RECLTD.NS", "name": "REC Ltd" },
-  { "symbol": "SHREECEM.NS", "name": "Shree Cement" },
+  { "symbol": "POLYCAB.NS", "name": "Polycab India" },
+  { "symbol": "POWERINDIA.NS", "name": "Hitachi Energy India" },
   { "symbol": "SIEMENS.NS", "name": "Siemens India" },
   { "symbol": "SOLARINDS.NS", "name": "Solar Industries" },
   { "symbol": "TATACAP.NS", "name": "Tata Capital" },
@@ -98,9 +97,10 @@
   { "symbol": "TORNTPHARM.NS", "name": "Torrent Pharmaceuticals" },
   { "symbol": "TVSMOTOR.NS", "name": "TVS Motor" },
   { "symbol": "UNIONBANK.NS", "name": "Union Bank of India" },
-  { "symbol": "UNITDSPR.NS", "name": "United Spirits" },
+  { "symbol": "VAML.NS", "name": "Vedanta Aluminium Metal" },
   { "symbol": "VBL.NS", "name": "Varun Beverages" },
   { "symbol": "VEDL.NS", "name": "Vedanta" },
+  { "symbol": "WIPRO.NS", "name": "Wipro" },
   { "symbol": "ZYDUSLIFE.NS", "name": "Zydus Lifesciences" }
  ]
 }

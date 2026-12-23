@@ -1,10 +1,10 @@
 {
  "name": "nifty50_history",
  "title": "Nifty 50, members at the time",
- "source": "backend/research_data/nifty_indices/NIFTY50 (marketcalls/india-index-pit-universe 10bd1e2, MIT); built by backend/scripts/nifty50_history.py",
+ "source": "backend/research_data/nifty_indices/NIFTY50 (marketcalls/india-index-pit-universe 10bd1e2, MIT); built by backend/scripts/index_history.py",
  "as_of": "2026-12-23",
  "spell_rule": "start inclusive, end exclusive, null end = still a member",
- "count": 82,
+ "count": 83,
  "tickers": [
   "ACC.NS",
   "ADANIENT.NS",
@@ -54,6 +54,7 @@
   "JIOFIN.NS",
   "JSWSTEEL.NS",
   "KOTAKBANK.NS",
+  "KWIL.NS",
   "LT.NS",
   "LTM.NS",
   "LUPIN.NS",
@@ -668,7 +669,7 @@
      "2026-02-24"
     ]
    ],
-   "priced": false
+   "priced": true
   },
   {
    "ticker": "LT.NS",

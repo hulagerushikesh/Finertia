@@ -51,7 +51,9 @@ def test_every_universe_has_its_source_and_yahoo_symbols():
 def test_the_tracked_set_is_the_union_of_the_lists():
     everything = universes.tickers()
     assert len(everything) == len(set(everything))
-    assert 550 < len(everything) < 700
+    # 700 with both "members at the time" lists (Dec 2026); the nightly job
+    # takes about 20 minutes for 618 against its 60-minute limit.
+    assert 550 < len(everything) < 800
     assert universes.is_tracked("aapl") and universes.is_tracked("RELIANCE.NS")
     assert not universes.is_tracked("NOT-A-TICKER")
 
