@@ -5,6 +5,7 @@ import Tooltip from "./Tooltip";
 import Spinner from "./Spinner";
 import RuleBuilder, { DEFAULT_RULE } from "./RuleBuilder";
 import CostModelField from "./CostModelField";
+import costTable from "../lib/costModels.json";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -192,6 +193,9 @@ const DEFAULTS = {
   // charges plus slippage (backend/fees.py).
   cost_model: "flat",
   slippage_bps: 2,
+  // Rupees in each stock; when set, Indian listings also pay the flat DP
+  // charge on each sale as a share of it. Empty leaves it out.
+  trade_size_inr: null,
   // Short positions (backend schemas.SIDES): "auto" holds cash instead of
   // going short on .NS and .BO listings, which a retail investor in India
   // cannot short overnight; "long" does so everywhere; "both" never.
@@ -546,6 +550,10 @@ export default function ConfigPanel({ params, setParams, onRun, loading, ruleToo
   // The first error that blocks the run, in the order the fields appear.
   // Repeating it beside the button matters because the offending field can be
   // inside a section the user has since collapsed.
+  const tradeSizeTooSmall =
+    ["india", "auto"].includes(params.cost_model) &&
+    params.trade_size_inr != null &&
+    params.trade_size_inr < costTable.min_trade_size_inr;
   const blocker = range.problem
     ? range.problem
     : macdInverted
@@ -554,7 +562,9 @@ export default function ConfigPanel({ params, setParams, onRun, loading, ruleToo
       ? "Take profit must be further from entry than the stop loss."
       : capTooSmall
         ? `Max weight must be at least ${minWeightCap} for ${params.tickers.length} holdings.`
-        : null;
+        : tradeSizeTooSmall
+          ? `Money in each stock must be at least ₹${costTable.min_trade_size_inr.toLocaleString("en-IN")}.`
+          : null;
 
   return (
     // Split into a scrolling body and a pinned footer. Previously the Run
@@ -718,6 +728,8 @@ export default function ConfigPanel({ params, setParams, onRun, loading, ruleToo
                 model={params.cost_model}
                 slippageBps={params.slippage_bps ?? 2}
                 onSlippage={(v) => handleChange("slippage_bps", v)}
+                tradeSizeInr={params.trade_size_inr ?? null}
+                onTradeSize={(v) => handleChange("trade_size_inr", v)}
                 inputClass={inputClass}
               />
             ) : feature("cost-in-bps") ? (

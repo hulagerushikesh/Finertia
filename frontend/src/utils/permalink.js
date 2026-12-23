@@ -20,7 +20,7 @@ const STRATEGY_KEYS = {
   rules: ["rule"],
 };
 
-const BASE_KEYS = ["ticker", "start", "end", "strategy", "transaction_cost", "cost_model", "slippage_bps", "sides"];
+const BASE_KEYS = ["ticker", "start", "end", "strategy", "transaction_cost", "cost_model", "slippage_bps", "trade_size_inr", "sides"];
 const COST_MODELS = new Set(["flat", "auto", "us", "india"]);
 const SIDES = new Set(["auto", "long", "both"]);
 
@@ -41,6 +41,7 @@ const RISK_KEYS = [
 const NUMERIC = new Set([
   "transaction_cost",
   "slippage_bps",
+  "trade_size_inr",
   "stop_loss",
   "take_profit",
   "target_vol",
@@ -90,6 +91,7 @@ export function encodeParams(params) {
     const market = (params.cost_model || "flat") !== "flat";
     if (key === "cost_model" && !market) continue;
     if (key === "slippage_bps" && !market) continue;
+    if (key === "trade_size_inr" && !["india", "auto"].includes(params.cost_model)) continue;
     if (key === "transaction_cost" && market) continue;
     // An own rule names its direction itself.
     if (key === "sides" && strategy === "rules") continue;

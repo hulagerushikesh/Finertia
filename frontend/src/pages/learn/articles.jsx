@@ -936,7 +936,7 @@ function CostsIndia() {
             ["Exchange transaction charge and SEBI fee", "a few thousandths of a percent", "Buy and sell"],
             ["GST", "18% of brokerage and exchange charges", "Buy and sell"],
             ["Brokerage", "set by the broker, often zero on delivery", "Buy and sell"],
-            ["Depository charge", "a flat amount per stock sold", "Sell"],
+            ["Depository charge", "a flat amount per stock per day sold, ₹15.34 at Zerodha with GST", "Sell"],
           ]}
         />
         <p>
@@ -959,6 +959,12 @@ function CostsIndia() {
           round trip costs 0.2%, which is about what STT and stamp duty take on their own.
           Brokerage, GST and the spread come on top, so for delivery trades the real figure
           sits between the default and the double-cost columns below.
+        </p>
+        <p>
+          The depository charge is different: it is the same few rupees whether the sale is
+          ₹5,000 or ₹5 lakh, so it matters most on small amounts. On ₹10,000 in a stock it is
+          0.15% of every sale, close to STT itself. The India cost setting in the workspace
+          adds it when you enter the money in each stock.
         </p>
         <p>
           The rules tested here also go short. In India a short sale of shares has to be
