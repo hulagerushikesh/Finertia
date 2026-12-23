@@ -17,9 +17,9 @@
 Survivorship and Look-Ahead Bias in Indian and US Equity Backtests}
 \author{Rushikesh Hulage\thanks{Independent researcher. All code, the membership
 data, and a script that re-computes every number in this paper from NSE's public
-daily price files are at \url{https://github.com/hulagerushikesh/Finertia}. Two
+daily price files are at \url{https://github.com/hulagerushikesh/Finertia}. Three
 analysis plans were committed to the repository before any result in Sections
-5--7 was computed. Not investment advice.}}
+5--8 was computed. Not investment advice.}}
 \date{Working paper, December 2026}
 
 \begin{document}
@@ -52,6 +52,9 @@ stock-selection signals on both lists in India and the US, the shortcut changes 
 verdict on the same one in both markets: low volatility, which shows no significant
 spread on the real lists but appears to fail significantly on today's lists,
 because the current list keeps the volatile companies that went on to succeed.
+Standard factor models do not absorb the bias: a four-factor model explains only
+\faGapShareIn\% of the gap in India and \faGapShareUs\% of a \faGapRawUs-point gap
+in an equal-weight S\&P 500; the rest is significant alpha.
 \end{abstract}
 
 \section{Introduction}
@@ -67,7 +70,7 @@ shortcut without measuring it.
 
 This paper measures it for the Nifty 500, a broad and widely used Indian equity
 index, made up of the 500 largest eligible companies listed on NSE. It
-makes four contributions.
+makes five contributions.
 
 \paragraph{Data.} I combine an independent, openly licensed reconstruction of the
 Nifty 500's membership from NSE Indices press releases \citep{marketcalls2026},
@@ -98,6 +101,13 @@ low volatility and 52-week-high signals on both lists, in the Nifty 500 and the
 S\&P 500, the shortcut flips the verdict on low volatility in both markets and
 materially moves long-only momentum in both. The bias is not a level shift that
 cancels in a long-short test: it changes which signals look like they work.
+
+\paragraph{Factor models do not catch it.} The shortcut's extra return is not a
+tilt towards market, size, value or momentum. Under a four-factor model the real
+member portfolio has an alpha near zero, while the current-list portfolio shows a
+significant alpha in both markets; the factors explain only about \faGapShareIn\%
+of the Indian gap. Controlling for factors does not protect a researcher who uses
+today's list, because the bias arrives as alpha.
 
 The closest study is \citet{ranse2026}, who reports a 4.94-point bias in the Nifty
 Smallcap 250 over 2016--2025. That study reconstructs membership from traded-value
@@ -432,6 +442,89 @@ the test sample. This is a result about a universe choice, not evidence for or
 against any of these strategies, and the US figures carry the coverage caveat
 above.
 
+\section{Is the extra return a factor tilt?}\label{sec:factors}
+
+A natural objection is that the shortcut only tilts the portfolio towards known
+sources of return, say small or rising stocks, that any standard model already
+prices; a researcher who controls for factors would then be protected. A third
+plan, committed before any regression was run, tests this. Each monthly return
+series is regressed on the four-factor model of \citet{carhart1997}, the market,
+size and value factors of \citet{famafrench1993} plus momentum, using the IIMA
+Indian factor library \citep{agarwalla2014} for India and the Kenneth French data
+library \citep{french2026} for the US. Alpha is the intercept times 12, with
+Newey--West $t$-statistics (6 lags). For the US the same equal-weight portfolios
+are built on the S\&P 500 for the first time here, under the coverage caveat of
+Section~\ref{sec:strategies}.
+
+\begin{table}[t]
+\centering
+\caption{Four-factor attribution of the shortcut's extra return. Raw: mean monthly
+difference times 12, percent a year. Alpha: four-factor intercept times 12, with
+Newey--West $t$-statistic. Loadings on market, size, value and momentum.
+India January 2015--December 2025 (IIMA factors); US the same months on the S\&P 500
+(French factors), incomplete by the coverage rule.}
+\label{tab:factorgap}
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+Market & Series & Raw & Alpha ($t$) & MKT & SMB & HML & MOM & $R^2$\\
+\midrule
+\factorgaprows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The gap is not a factor tilt.} Table~\ref{tab:factorgap} gives the
+answer. The real point-in-time portfolio is priced almost exactly by the factors
+(India alpha \faPzeroAlphaIn{} points a year, $t=\faPzeroTIn$; US \faPzeroAlphaUs,
+$t=\faPzeroTUs$). The current-list portfolio is not: it shows an alpha of
+\faTAlphaIn{} points in India ($t=\faTTIn$) and \faTAlphaUs{} in the US
+($t=\faTTUs$). The difference between them keeps almost all of its size after
+adjustment: in India a raw gap of \faGapRawIn{} points a year leaves a four-factor
+alpha of \faGapAlphaIn{} ($t=\faGapTIn$), so the factors explain only about
+\faGapShareIn\% of it; in the US, \faGapRawUs{} points leave \faGapAlphaUs{}
+($t=\faGapTUs$; \faGapAlphaUsFive{} under five factors plus momentum). The
+loadings are small (momentum \faGapMomIn{} in India, \faGapMomUs{} in the US),
+and both the survivorship and the look-ahead parts survive adjustment on their
+own. The plan's reading is therefore ``not explained'' in both markets. (The raw
+figure is a mean of monthly differences, not the difference in yearly growth
+used in Section 5, which is why it is smaller than \valGap{} points.)
+
+This is the central point for practice. A factor model is estimated on the
+returns it is given; it cannot know which stocks were selected using the future.
+The shortcut's extra return therefore shows up as alpha, the very quantity a
+researcher is trying to measure.
+
+\begin{table}[t]
+\centering
+\caption{Strategy long-short four-factor alphas, percent a year, with Newey--West
+$t$-statistics, on the point-in-time universe and on the 31 December 2025 list.
+Distortion: alpha of today's list minus point in time. January 2016--December 2025.}
+\label{tab:factoralpha}
+\small
+\begin{tabular}{llrrrc}
+\toprule
+Market & Strategy & Point in time & Today's list & Distortion & Verdict changes\\
+\midrule
+\factoralpharows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Strategy verdicts after factors.} Table~\ref{tab:factoralpha} repeats
+Section~\ref{sec:strategies} on four-factor alphas. The low-volatility flip
+survives in both markets: after adjustment, low volatility shows no significant
+alpha on the real lists but a significantly negative one on today's lists. Before
+the run the plan expected much of this distortion to be market exposure (volatile
+survivors of a rising market carry high betas). That expectation was wrong: the
+distortion's market loading is small and insignificant (\faLvDistMktIn{},
+$t=\faLvDistMktTIn$, in India; \faLvDistMktUs{}, $t=\faLvDistMktTUs$, in the US).
+The 52-week-high distortion becomes material in both markets once factors are
+removed, as does India's short-term reversal distortion, though neither changes a
+verdict. The momentum rows are reported for completeness only: a momentum
+strategy's alpha against a model that contains a momentum factor is mechanically
+small.
+
 \section{Robustness}\label{sec:robust}
 
 \begin{table}[t]
@@ -481,6 +574,12 @@ change.
 \item \textbf{US prices.} Free sources price only \usLeavers\% of US leavers'
 member-months, so the US strategy results are labelled incomplete; a bound changes
 no verdict, but companies that failed outright are the most likely to be missing.
+The US equal-weight gap in Section~\ref{sec:factors} has no such bound and may be
+understated, since missing leaver-months drop out of the point-in-time portfolio.
+\item \textbf{Factors.} The Indian factors are built by IIMA from all listed
+companies, not from the Nifty 500, and the four-factor model is the richest
+available for India; profitability and investment factors are tested for the US
+only.
 \item \textbf{Scope.} The decomposition uses one index, one decade, one market, a strongly rising market
 for mid and small caps. The magnitude should not be carried to other periods
 without re-measurement.
@@ -496,7 +595,9 @@ survivorship part comes from companies that shrank out of the index rather than
 failed. Because index membership follows past returns, any universe defined at
 the end of a sample selects on the outcome being tested, and in both India and
 the US that selection is enough to make low-volatility investing look like a
-significant failure when on the real lists it was neither good nor bad. Point-in-time membership
+significant failure when on the real lists it was neither good nor bad. Nor does a
+factor model clean the error up: the extra return survives as alpha, which is
+exactly where a researcher looks for skill. Point-in-time membership
 and prices for delisted companies are now buildable from public NSE data, and the
 code to do so accompanies this paper.
 
@@ -516,6 +617,11 @@ Banz, R.~W. and Breen, W.~J. (1986).
 Brown, S.~J., Goetzmann, W., Ibbotson, R.~G., and Ross, S.~A. (1992).
 \newblock Survivorship bias in performance studies.
 \newblock {\em Review of Financial Studies}, 5(4):553--580.
+
+\bibitem[Carhart(1997)]{carhart1997}
+Carhart, M.~M. (1997).
+\newblock On persistence in mutual fund performance.
+\newblock {\em Journal of Finance}, 52(1):57--82.
 
 \bibitem[Carhart et~al.(2002)]{carhart2002}
 Carhart, M.~M., Carpenter, J.~N., Lynch, A.~W., and Musto, D.~K. (2002).
@@ -546,6 +652,16 @@ Aultman, F.~J. (2026).
 George, T.~J. and Hwang, C.-Y. (2004).
 \newblock The 52-week high and momentum investing.
 \newblock {\em Journal of Finance}, 59(5):2145--2176.
+
+\bibitem[Fama and French(1993)]{famafrench1993}
+Fama, E.~F. and French, K.~R. (1993).
+\newblock Common risk factors in the returns on stocks and bonds.
+\newblock {\em Journal of Financial Economics}, 33(1):3--56.
+
+\bibitem[French(2026)]{french2026}
+French, K.~R. (2026).
+\newblock Data library: U.S. research returns (factors and momentum, monthly; files built from the 202610 CRSP database).
+\newblock \url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}.
 
 \bibitem[Harris and Gurel(1986)]{harris1986}
 Harris, L. and Gurel, E. (1986).

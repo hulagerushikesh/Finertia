@@ -36,3 +36,5 @@ firebase-debug.log
 backend/research_data/nse_cache/
 # US prices from Yahoo and Tiingo for the strategies study: kept local, not redistributed.
 backend/research_data/us_cache/
+# Factor files from the IIMA and Kenneth French data libraries: kept local, not redistributed.
+backend/research_data/factor_cache/

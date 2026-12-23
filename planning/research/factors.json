@@ -1,0 +1,2692 @@
+{
+  "plan": "planning/research/factors-plan.md",
+  "factor_files": {
+    "iima_monthly.csv": {
+      "sha256": "80ab2f7581561d95f6416fbec6f2f10d2589fb2dda786e932d383cf4cdd7f9f3",
+      "same_as_plan": true
+    },
+    "ff3.zip": {
+      "sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba",
+      "same_as_plan": true
+    },
+    "mom.zip": {
+      "sha256": "ea83a1f0152077a624330ebe273e38b7e2c817c51950acf5365fd299b25ac60b",
+      "same_as_plan": true
+    },
+    "ff5.zip": {
+      "sha256": "d261c5ca313a95388bd06ccbd619ab2ea89e903460542ae7b3afe1ee8e4a9422",
+      "same_as_plan": true
+    }
+  },
+  "settings": {
+    "gap_months": [
+      "2015-01",
+      "2025-12"
+    ],
+    "strategy_months": [
+      "2016-01",
+      "2025-12"
+    ],
+    "nw_lags": 6,
+    "primary_model": "four"
+  },
+  "india": {
+    "gap": {
+      "gap": {
+        "raw_yearly": 0.0914,
+        "raw_t": 10.99,
+        "capm": {
+          "alpha_yearly": 0.0909,
+          "alpha_t": 11.57,
+          "r2": 0.002,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.006,
+              "t": 0.45
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.0891,
+          "alpha_t": 10.98,
+          "r2": 0.049,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.015,
+              "t": 1.0
+            },
+            "SMB": {
+              "beta": -0.037,
+              "t": -3.17
+            },
+            "HML": {
+              "beta": 0.007,
+              "t": 0.49
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0819,
+          "alpha_t": 11.27,
+          "r2": 0.108,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.018,
+              "t": 1.24
+            },
+            "SMB": {
+              "beta": -0.037,
+              "t": -3.28
+            },
+            "HML": {
+              "beta": 0.021,
+              "t": 1.5
+            },
+            "MOM": {
+              "beta": 0.041,
+              "t": 2.47
+            }
+          }
+        },
+        "primary": {
+          "reading": "not explained",
+          "share_explained": 0.104
+        }
+      },
+      "survivorship": {
+        "raw_yearly": 0.0474,
+        "raw_t": 6.75,
+        "capm": {
+          "alpha_yearly": 0.0523,
+          "alpha_t": 7.63,
+          "r2": 0.125,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": -0.054,
+              "t": -3.78
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.0518,
+          "alpha_t": 9.0,
+          "r2": 0.551,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.003,
+              "t": 0.3
+            },
+            "SMB": {
+              "beta": -0.102,
+              "t": -8.75
+            },
+            "HML": {
+              "beta": -0.048,
+              "t": -3.99
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0468,
+          "alpha_t": 8.09,
+          "r2": 0.576,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.005,
+              "t": 0.45
+            },
+            "SMB": {
+              "beta": -0.102,
+              "t": -8.94
+            },
+            "HML": {
+              "beta": -0.038,
+              "t": -3.38
+            },
+            "MOM": {
+              "beta": 0.029,
+              "t": 2.42
+            }
+          }
+        }
+      },
+      "lookahead": {
+        "raw_yearly": 0.044,
+        "raw_t": 5.15,
+        "capm": {
+          "alpha_yearly": 0.0386,
+          "alpha_t": 5.5,
+          "r2": 0.168,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.06,
+              "t": 7.13
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.0373,
+          "alpha_t": 6.53,
+          "r2": 0.44,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.012,
+              "t": 1.03
+            },
+            "SMB": {
+              "beta": 0.065,
+              "t": 7.18
+            },
+            "HML": {
+              "beta": 0.055,
+              "t": 5.87
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0351,
+          "alpha_t": 6.32,
+          "r2": 0.445,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.013,
+              "t": 1.11
+            },
+            "SMB": {
+              "beta": 0.066,
+              "t": 7.26
+            },
+            "HML": {
+              "beta": 0.06,
+              "t": 5.94
+            },
+            "MOM": {
+              "beta": 0.013,
+              "t": 1.06
+            }
+          }
+        }
+      },
+      "P0_excess": {
+        "raw_yearly": 0.0933,
+        "raw_t": 1.43,
+        "capm": {
+          "alpha_yearly": -0.0182,
+          "alpha_t": -0.86,
+          "r2": 0.854,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 1.242,
+              "t": 19.48
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": -0.0228,
+          "alpha_t": -1.64,
+          "r2": 0.947,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.991,
+              "t": 33.55
+            },
+            "SMB": {
+              "beta": 0.367,
+              "t": 8.69
+            },
+            "HML": {
+              "beta": 0.271,
+              "t": 7.92
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0026,
+          "alpha_t": 0.21,
+          "r2": 0.955,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.983,
+              "t": 43.49
+            },
+            "SMB": {
+              "beta": 0.366,
+              "t": 9.46
+            },
+            "HML": {
+              "beta": 0.221,
+              "t": 7.53
+            },
+            "MOM": {
+              "beta": -0.146,
+              "t": -5.79
+            }
+          }
+        }
+      },
+      "T_excess": {
+        "raw_yearly": 0.1847,
+        "raw_t": 2.74,
+        "capm": {
+          "alpha_yearly": 0.0726,
+          "alpha_t": 3.62,
+          "r2": 0.873,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 1.248,
+              "t": 22.8
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.0663,
+          "alpha_t": 5.87,
+          "r2": 0.957,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 1.006,
+              "t": 40.9
+            },
+            "SMB": {
+              "beta": 0.33,
+              "t": 8.54
+            },
+            "HML": {
+              "beta": 0.278,
+              "t": 7.57
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0845,
+          "alpha_t": 7.45,
+          "r2": 0.961,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 1.001,
+              "t": 45.87
+            },
+            "SMB": {
+              "beta": 0.329,
+              "t": 9.07
+            },
+            "HML": {
+              "beta": 0.242,
+              "t": 8.29
+            },
+            "MOM": {
+              "beta": -0.104,
+              "t": -3.96
+            }
+          }
+        }
+      }
+    },
+    "strategies": {
+      "momentum": {
+        "point_in_time": {
+          "raw_yearly": 0.1533,
+          "raw_t": 2.67,
+          "capm": {
+            "alpha_yearly": 0.1822,
+            "alpha_t": 3.25,
+            "r2": 0.065,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.286,
+                "t": -1.77
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.1967,
+            "alpha_t": 3.8,
+            "r2": 0.219,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.003,
+                "t": 0.03
+              },
+              "SMB": {
+                "beta": -0.203,
+                "t": -1.56
+              },
+              "HML": {
+                "beta": -0.459,
+                "t": -2.24
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": 0.064,
+            "alpha_t": 1.81,
+            "r2": 0.591,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.059,
+                "t": 0.72
+              },
+              "SMB": {
+                "beta": -0.161,
+                "t": -1.59
+              },
+              "HML": {
+                "beta": -0.199,
+                "t": -1.57
+              },
+              "MOM": {
+                "beta": 0.842,
+                "t": 8.38
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": 0.1577,
+          "raw_t": 2.85,
+          "capm": {
+            "alpha_yearly": 0.1775,
+            "alpha_t": 3.27,
+            "r2": 0.031,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.196,
+                "t": -1.17
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.1962,
+            "alpha_t": 3.58,
+            "r2": 0.096,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.035,
+                "t": -0.3
+              },
+              "SMB": {
+                "beta": -0.008,
+                "t": -0.05
+              },
+              "HML": {
+                "beta": -0.333,
+                "t": -1.46
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": 0.0515,
+            "alpha_t": 1.35,
+            "r2": 0.547,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.026,
+                "t": 0.28
+              },
+              "SMB": {
+                "beta": 0.037,
+                "t": 0.3
+              },
+              "HML": {
+                "beta": -0.049,
+                "t": -0.35
+              },
+              "MOM": {
+                "beta": 0.919,
+                "t": 8.45
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "distortion": {
+          "raw_yearly": 0.0044,
+          "raw_t": 0.15,
+          "capm": {
+            "alpha_yearly": -0.0047,
+            "alpha_t": -0.17,
+            "r2": 0.043,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.09,
+                "t": 3.02
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0005,
+            "alpha_t": -0.02,
+            "r2": 0.255,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.039,
+                "t": -1.07
+              },
+              "SMB": {
+                "beta": 0.195,
+                "t": 4.58
+              },
+              "HML": {
+                "beta": 0.126,
+                "t": 3.25
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0125,
+            "alpha_t": -0.54,
+            "r2": 0.275,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.034,
+                "t": -0.96
+              },
+              "SMB": {
+                "beta": 0.198,
+                "t": 4.87
+              },
+              "HML": {
+                "beta": 0.15,
+                "t": 4.32
+              },
+              "MOM": {
+                "beta": 0.077,
+                "t": 1.81
+              }
+            }
+          },
+          "material": false
+        },
+        "changes_alpha_conclusion": false
+      },
+      "reversal": {
+        "point_in_time": {
+          "raw_yearly": 0.0452,
+          "raw_t": 1.12,
+          "capm": {
+            "alpha_yearly": 0.0097,
+            "alpha_t": 0.24,
+            "r2": 0.206,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.351,
+                "t": 3.28
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.0084,
+            "alpha_t": 0.2,
+            "r2": 0.269,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.221,
+                "t": 2.76
+              },
+              "SMB": {
+                "beta": 0.142,
+                "t": 1.89
+              },
+              "HML": {
+                "beta": 0.168,
+                "t": 1.74
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": 0.0783,
+            "alpha_t": 1.87,
+            "r2": 0.486,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.192,
+                "t": 2.92
+              },
+              "SMB": {
+                "beta": 0.12,
+                "t": 1.86
+              },
+              "HML": {
+                "beta": 0.031,
+                "t": 0.43
+              },
+              "MOM": {
+                "beta": -0.443,
+                "t": -7.24
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": 0.0093,
+          "raw_t": 0.2,
+          "capm": {
+            "alpha_yearly": -0.0213,
+            "alpha_t": -0.45,
+            "r2": 0.156,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.303,
+                "t": 2.72
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0249,
+            "alpha_t": -0.53,
+            "r2": 0.168,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.249,
+                "t": 2.54
+              },
+              "SMB": {
+                "beta": 0.028,
+                "t": 0.35
+              },
+              "HML": {
+                "beta": 0.091,
+                "t": 1.02
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": 0.0423,
+            "alpha_t": 0.93,
+            "r2": 0.372,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.221,
+                "t": 2.64
+              },
+              "SMB": {
+                "beta": 0.007,
+                "t": 0.1
+              },
+              "HML": {
+                "beta": -0.04,
+                "t": -0.55
+              },
+              "MOM": {
+                "beta": -0.426,
+                "t": -6.18
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "distortion": {
+          "raw_yearly": -0.0359,
+          "raw_t": -1.71,
+          "capm": {
+            "alpha_yearly": -0.031,
+            "alpha_t": -1.63,
+            "r2": 0.019,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.048,
+                "t": -1.96
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0333,
+            "alpha_t": -1.94,
+            "r2": 0.133,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.028,
+                "t": 0.8
+              },
+              "SMB": {
+                "beta": -0.114,
+                "t": -3.52
+              },
+              "HML": {
+                "beta": -0.076,
+                "t": -2.79
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.036,
+            "alpha_t": -2.05,
+            "r2": 0.134,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.029,
+                "t": 0.83
+              },
+              "SMB": {
+                "beta": -0.113,
+                "t": -3.44
+              },
+              "HML": {
+                "beta": -0.071,
+                "t": -2.7
+              },
+              "MOM": {
+                "beta": 0.017,
+                "t": 0.77
+              }
+            }
+          },
+          "material": true
+        },
+        "changes_alpha_conclusion": false
+      },
+      "low_vol": {
+        "point_in_time": {
+          "raw_yearly": 0.0003,
+          "raw_t": 0.0,
+          "capm": {
+            "alpha_yearly": 0.0714,
+            "alpha_t": 1.81,
+            "r2": 0.375,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.703,
+                "t": -8.04
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.078,
+            "alpha_t": 2.62,
+            "r2": 0.681,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.275,
+                "t": -4.48
+              },
+              "SMB": {
+                "beta": -0.445,
+                "t": -5.1
+              },
+              "HML": {
+                "beta": -0.571,
+                "t": -5.84
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": 0.0665,
+            "alpha_t": 1.86,
+            "r2": 0.684,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.27,
+                "t": -4.3
+              },
+              "SMB": {
+                "beta": -0.441,
+                "t": -5.19
+              },
+              "HML": {
+                "beta": -0.548,
+                "t": -6.92
+              },
+              "MOM": {
+                "beta": 0.073,
+                "t": 0.81
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": -0.1832,
+          "raw_t": -2.44,
+          "capm": {
+            "alpha_yearly": -0.1045,
+            "alpha_t": -2.22,
+            "r2": 0.397,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.779,
+                "t": -10.3
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.097,
+            "alpha_t": -2.91,
+            "r2": 0.71,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.313,
+                "t": -4.33
+              },
+              "SMB": {
+                "beta": -0.48,
+                "t": -5.29
+              },
+              "HML": {
+                "beta": -0.623,
+                "t": -6.37
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0928,
+            "alpha_t": -2.51,
+            "r2": 0.71,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.315,
+                "t": -4.31
+              },
+              "SMB": {
+                "beta": -0.482,
+                "t": -5.3
+              },
+              "HML": {
+                "beta": -0.631,
+                "t": -7.04
+              },
+              "MOM": {
+                "beta": -0.026,
+                "t": -0.31
+              }
+            }
+          },
+          "alpha_conclusion": "reversed"
+        },
+        "distortion": {
+          "raw_yearly": -0.1835,
+          "raw_t": -7.17,
+          "capm": {
+            "alpha_yearly": -0.1759,
+            "alpha_t": -7.76,
+            "r2": 0.042,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.075,
+                "t": -2.3
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.175,
+            "alpha_t": -7.82,
+            "r2": 0.064,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.038,
+                "t": -0.98
+              },
+              "SMB": {
+                "beta": -0.036,
+                "t": -0.84
+              },
+              "HML": {
+                "beta": -0.052,
+                "t": -1.6
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.1593,
+            "alpha_t": -7.26,
+            "r2": 0.112,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.045,
+                "t": -1.26
+              },
+              "SMB": {
+                "beta": -0.04,
+                "t": -1.02
+              },
+              "HML": {
+                "beta": -0.083,
+                "t": -2.47
+              },
+              "MOM": {
+                "beta": -0.099,
+                "t": -3.16
+              }
+            }
+          },
+          "material": true
+        },
+        "changes_alpha_conclusion": true
+      },
+      "high_52w": {
+        "point_in_time": {
+          "raw_yearly": 0.0918,
+          "raw_t": 1.67,
+          "capm": {
+            "alpha_yearly": 0.1484,
+            "alpha_t": 3.0,
+            "r2": 0.215,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.56,
+                "t": -4.39
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.1625,
+            "alpha_t": 3.73,
+            "r2": 0.452,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.165,
+                "t": -1.98
+              },
+              "SMB": {
+                "beta": -0.332,
+                "t": -3.11
+              },
+              "HML": {
+                "beta": -0.584,
+                "t": -3.06
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": 0.0395,
+            "alpha_t": 0.99,
+            "r2": 0.727,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.114,
+                "t": -1.22
+              },
+              "SMB": {
+                "beta": -0.293,
+                "t": -3.99
+              },
+              "HML": {
+                "beta": -0.343,
+                "t": -3.1
+              },
+              "MOM": {
+                "beta": 0.78,
+                "t": 7.69
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": 0.0474,
+          "raw_t": 0.95,
+          "capm": {
+            "alpha_yearly": 0.098,
+            "alpha_t": 2.19,
+            "r2": 0.19,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.501,
+                "t": -3.62
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.1158,
+            "alpha_t": 2.58,
+            "r2": 0.381,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.172,
+                "t": -1.92
+              },
+              "SMB": {
+                "beta": -0.218,
+                "t": -1.86
+              },
+              "HML": {
+                "beta": -0.532,
+                "t": -2.83
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0066,
+            "alpha_t": -0.16,
+            "r2": 0.682,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.12,
+                "t": -1.31
+              },
+              "SMB": {
+                "beta": -0.179,
+                "t": -2.11
+              },
+              "HML": {
+                "beta": -0.292,
+                "t": -2.75
+              },
+              "MOM": {
+                "beta": 0.777,
+                "t": 8.21
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "distortion": {
+          "raw_yearly": -0.0445,
+          "raw_t": -2.25,
+          "capm": {
+            "alpha_yearly": -0.0504,
+            "alpha_t": -2.65,
+            "r2": 0.027,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.059,
+                "t": 2.11
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0467,
+            "alpha_t": -2.91,
+            "r2": 0.12,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.006,
+                "t": -0.16
+              },
+              "SMB": {
+                "beta": 0.114,
+                "t": 2.66
+              },
+              "HML": {
+                "beta": 0.052,
+                "t": 2.21
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0461,
+            "alpha_t": -2.48,
+            "r2": 0.12,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.007,
+                "t": -0.16
+              },
+              "SMB": {
+                "beta": 0.114,
+                "t": 2.66
+              },
+              "HML": {
+                "beta": 0.051,
+                "t": 1.83
+              },
+              "MOM": {
+                "beta": -0.004,
+                "t": -0.09
+              }
+            }
+          },
+          "material": true
+        },
+        "changes_alpha_conclusion": false
+      }
+    }
+  },
+  "us": {
+    "coverage": {
+      "priced": 693,
+      "companies": 735,
+      "leavers": 0.8795,
+      "covered": 0.9781,
+      "complete": false
+    },
+    "gap": {
+      "gap": {
+        "raw_yearly": 0.0442,
+        "raw_t": 8.04,
+        "capm": {
+          "alpha_yearly": 0.0453,
+          "alpha_t": 6.79,
+          "r2": 0.006,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": -0.009,
+              "t": -0.62
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.044,
+          "alpha_t": 13.14,
+          "r2": 0.44,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": -0.008,
+              "t": -0.94
+            },
+            "SMB": {
+              "beta": -0.002,
+              "t": -0.14
+            },
+            "HML": {
+              "beta": -0.094,
+              "t": -9.18
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.042,
+          "alpha_t": 12.0,
+          "r2": 0.543,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.005,
+              "t": 0.58
+            },
+            "SMB": {
+              "beta": 0.015,
+              "t": 1.15
+            },
+            "HML": {
+              "beta": -0.078,
+              "t": -8.05
+            },
+            "MOM": {
+              "beta": 0.051,
+              "t": 4.26
+            }
+          }
+        },
+        "ff5_mom": {
+          "alpha_yearly": 0.042,
+          "alpha_t": 12.3,
+          "r2": 0.59,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.0,
+              "t": 0.03
+            },
+            "SMB": {
+              "beta": 0.007,
+              "t": 0.42
+            },
+            "HML": {
+              "beta": -0.05,
+              "t": -4.19
+            },
+            "RMW": {
+              "beta": -0.009,
+              "t": -0.51
+            },
+            "CMA": {
+              "beta": -0.064,
+              "t": -2.99
+            },
+            "MOM": {
+              "beta": 0.055,
+              "t": 4.93
+            }
+          }
+        },
+        "primary": {
+          "reading": "not explained",
+          "share_explained": 0.05
+        }
+      },
+      "survivorship": {
+        "raw_yearly": 0.0199,
+        "raw_t": 4.96,
+        "capm": {
+          "alpha_yearly": 0.0248,
+          "alpha_t": 5.91,
+          "r2": 0.195,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": -0.041,
+              "t": -3.39
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.0218,
+          "alpha_t": 8.2,
+          "r2": 0.51,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": -0.031,
+              "t": -3.74
+            },
+            "SMB": {
+              "beta": -0.054,
+              "t": -4.83
+            },
+            "HML": {
+              "beta": -0.046,
+              "t": -5.95
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0205,
+          "alpha_t": 7.77,
+          "r2": 0.579,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": -0.022,
+              "t": -2.62
+            },
+            "SMB": {
+              "beta": -0.043,
+              "t": -3.49
+            },
+            "HML": {
+              "beta": -0.036,
+              "t": -5.34
+            },
+            "MOM": {
+              "beta": 0.033,
+              "t": 3.25
+            }
+          }
+        },
+        "ff5_mom": {
+          "alpha_yearly": 0.0202,
+          "alpha_t": 7.55,
+          "r2": 0.585,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": -0.023,
+              "t": -2.7
+            },
+            "SMB": {
+              "beta": -0.039,
+              "t": -3.15
+            },
+            "HML": {
+              "beta": -0.032,
+              "t": -3.43
+            },
+            "RMW": {
+              "beta": 0.014,
+              "t": 1.43
+            },
+            "CMA": {
+              "beta": -0.012,
+              "t": -0.91
+            },
+            "MOM": {
+              "beta": 0.035,
+              "t": 3.52
+            }
+          }
+        }
+      },
+      "lookahead": {
+        "raw_yearly": 0.0243,
+        "raw_t": 5.81,
+        "capm": {
+          "alpha_yearly": 0.0205,
+          "alpha_t": 5.19,
+          "r2": 0.155,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.032,
+              "t": 6.24
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.0223,
+          "alpha_t": 9.16,
+          "r2": 0.499,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.022,
+              "t": 5.63
+            },
+            "SMB": {
+              "beta": 0.052,
+              "t": 5.7
+            },
+            "HML": {
+              "beta": -0.047,
+              "t": -8.57
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0215,
+          "alpha_t": 8.79,
+          "r2": 0.528,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.027,
+              "t": 6.74
+            },
+            "SMB": {
+              "beta": 0.059,
+              "t": 6.64
+            },
+            "HML": {
+              "beta": -0.042,
+              "t": -7.63
+            },
+            "MOM": {
+              "beta": 0.018,
+              "t": 2.87
+            }
+          }
+        },
+        "ff5_mom": {
+          "alpha_yearly": 0.0218,
+          "alpha_t": 9.53,
+          "r2": 0.615,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.024,
+              "t": 4.63
+            },
+            "SMB": {
+              "beta": 0.045,
+              "t": 3.87
+            },
+            "HML": {
+              "beta": -0.017,
+              "t": -2.44
+            },
+            "RMW": {
+              "beta": -0.024,
+              "t": -1.66
+            },
+            "CMA": {
+              "beta": -0.052,
+              "t": -3.47
+            },
+            "MOM": {
+              "beta": 0.02,
+              "t": 3.45
+            }
+          }
+        }
+      },
+      "P0_excess": {
+        "raw_yearly": 0.0959,
+        "raw_t": 2.59,
+        "capm": {
+          "alpha_yearly": -0.0246,
+          "alpha_t": -1.29,
+          "r2": 0.905,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 1.013,
+              "t": 23.98
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": -0.0177,
+          "alpha_t": -1.67,
+          "r2": 0.955,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.998,
+              "t": 47.35
+            },
+            "SMB": {
+              "beta": 0.075,
+              "t": 2.63
+            },
+            "HML": {
+              "beta": 0.278,
+              "t": 9.3
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": -0.0148,
+          "alpha_t": -1.37,
+          "r2": 0.958,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.978,
+              "t": 44.07
+            },
+            "SMB": {
+              "beta": 0.05,
+              "t": 1.71
+            },
+            "HML": {
+              "beta": 0.255,
+              "t": 8.14
+            },
+            "MOM": {
+              "beta": -0.074,
+              "t": -2.73
+            }
+          }
+        },
+        "ff5_mom": {
+          "alpha_yearly": -0.0171,
+          "alpha_t": -1.72,
+          "r2": 0.962,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.98,
+              "t": 42.47
+            },
+            "SMB": {
+              "beta": 0.109,
+              "t": 3.12
+            },
+            "HML": {
+              "beta": 0.208,
+              "t": 4.71
+            },
+            "RMW": {
+              "beta": 0.136,
+              "t": 2.76
+            },
+            "CMA": {
+              "beta": 0.083,
+              "t": 1.31
+            },
+            "MOM": {
+              "beta": -0.068,
+              "t": -2.66
+            }
+          }
+        }
+      },
+      "T_excess": {
+        "raw_yearly": 0.1401,
+        "raw_t": 3.92,
+        "capm": {
+          "alpha_yearly": 0.0207,
+          "alpha_t": 1.43,
+          "r2": 0.93,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 1.004,
+              "t": 33.07
+            }
+          }
+        },
+        "ff3": {
+          "alpha_yearly": 0.0263,
+          "alpha_t": 2.6,
+          "r2": 0.954,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.989,
+              "t": 52.97
+            },
+            "SMB": {
+              "beta": 0.073,
+              "t": 2.4
+            },
+            "HML": {
+              "beta": 0.184,
+              "t": 6.12
+            }
+          }
+        },
+        "four": {
+          "alpha_yearly": 0.0272,
+          "alpha_t": 2.73,
+          "r2": 0.954,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.983,
+              "t": 51.43
+            },
+            "SMB": {
+              "beta": 0.065,
+              "t": 1.86
+            },
+            "HML": {
+              "beta": 0.177,
+              "t": 6.14
+            },
+            "MOM": {
+              "beta": -0.023,
+              "t": -0.72
+            }
+          }
+        },
+        "ff5_mom": {
+          "alpha_yearly": 0.0249,
+          "alpha_t": 2.6,
+          "r2": 0.957,
+          "months": 132,
+          "loadings": {
+            "MKT": {
+              "beta": 0.98,
+              "t": 49.61
+            },
+            "SMB": {
+              "beta": 0.116,
+              "t": 2.95
+            },
+            "HML": {
+              "beta": 0.159,
+              "t": 4.2
+            },
+            "RMW": {
+              "beta": 0.126,
+              "t": 2.07
+            },
+            "CMA": {
+              "beta": 0.019,
+              "t": 0.33
+            },
+            "MOM": {
+              "beta": -0.013,
+              "t": -0.43
+            }
+          }
+        }
+      }
+    },
+    "strategies": {
+      "momentum": {
+        "point_in_time": {
+          "raw_yearly": -0.0148,
+          "raw_t": -0.32,
+          "capm": {
+            "alpha_yearly": 0.0436,
+            "alpha_t": 1.0,
+            "r2": 0.174,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.45,
+                "t": -3.4
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.0204,
+            "alpha_t": 0.65,
+            "r2": 0.394,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.354,
+                "t": -3.65
+              },
+              "SMB": {
+                "beta": -0.443,
+                "t": -4.28
+              },
+              "HML": {
+                "beta": -0.489,
+                "t": -4.41
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0036,
+            "alpha_t": -0.2,
+            "r2": 0.819,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.113,
+                "t": -1.8
+              },
+              "SMB": {
+                "beta": -0.075,
+                "t": -0.93
+              },
+              "HML": {
+                "beta": -0.22,
+                "t": -2.77
+              },
+              "MOM": {
+                "beta": 0.989,
+                "t": 13.54
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0005,
+            "alpha_t": -0.03,
+            "r2": 0.832,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.132,
+                "t": -2.16
+              },
+              "SMB": {
+                "beta": -0.138,
+                "t": -1.76
+              },
+              "HML": {
+                "beta": -0.092,
+                "t": -0.88
+              },
+              "RMW": {
+                "beta": -0.11,
+                "t": -0.97
+              },
+              "CMA": {
+                "beta": -0.274,
+                "t": -2.35
+              },
+              "MOM": {
+                "beta": 1.001,
+                "t": 15.36
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": 0.0032,
+          "raw_t": 0.08,
+          "capm": {
+            "alpha_yearly": 0.036,
+            "alpha_t": 0.97,
+            "r2": 0.069,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.253,
+                "t": -2.21
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.021,
+            "alpha_t": 0.65,
+            "r2": 0.219,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.192,
+                "t": -2.01
+              },
+              "SMB": {
+                "beta": -0.28,
+                "t": -2.4
+              },
+              "HML": {
+                "beta": -0.38,
+                "t": -2.95
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0047,
+            "alpha_t": -0.31,
+            "r2": 0.833,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.067,
+                "t": 1.38
+              },
+              "SMB": {
+                "beta": 0.115,
+                "t": 1.41
+              },
+              "HML": {
+                "beta": -0.091,
+                "t": -2.13
+              },
+              "MOM": {
+                "beta": 1.06,
+                "t": 18.23
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0017,
+            "alpha_t": -0.12,
+            "r2": 0.845,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.053,
+                "t": 1.19
+              },
+              "SMB": {
+                "beta": 0.052,
+                "t": 0.82
+              },
+              "HML": {
+                "beta": 0.014,
+                "t": 0.19
+              },
+              "RMW": {
+                "beta": -0.117,
+                "t": -1.37
+              },
+              "CMA": {
+                "beta": -0.219,
+                "t": -1.8
+              },
+              "MOM": {
+                "beta": 1.067,
+                "t": 22.42
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "distortion": {
+          "raw_yearly": 0.018,
+          "raw_t": 1.06,
+          "capm": {
+            "alpha_yearly": -0.0075,
+            "alpha_t": -0.45,
+            "r2": 0.275,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.197,
+                "t": 3.99
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.0007,
+            "alpha_t": 0.05,
+            "r2": 0.409,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.163,
+                "t": 4.46
+              },
+              "SMB": {
+                "beta": 0.163,
+                "t": 3.8
+              },
+              "HML": {
+                "beta": 0.11,
+                "t": 2.19
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0011,
+            "alpha_t": -0.08,
+            "r2": 0.428,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.18,
+                "t": 5.45
+              },
+              "SMB": {
+                "beta": 0.19,
+                "t": 4.28
+              },
+              "HML": {
+                "beta": 0.129,
+                "t": 2.53
+              },
+              "MOM": {
+                "beta": 0.071,
+                "t": 1.38
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0012,
+            "alpha_t": -0.09,
+            "r2": 0.431,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.185,
+                "t": 5.73
+              },
+              "SMB": {
+                "beta": 0.19,
+                "t": 3.25
+              },
+              "HML": {
+                "beta": 0.106,
+                "t": 1.92
+              },
+              "RMW": {
+                "beta": -0.007,
+                "t": -0.12
+              },
+              "CMA": {
+                "beta": 0.054,
+                "t": 0.79
+              },
+              "MOM": {
+                "beta": 0.066,
+                "t": 1.23
+              }
+            }
+          },
+          "material": false
+        },
+        "changes_alpha_conclusion": false
+      },
+      "reversal": {
+        "point_in_time": {
+          "raw_yearly": 0.0186,
+          "raw_t": 0.57,
+          "capm": {
+            "alpha_yearly": -0.03,
+            "alpha_t": -0.81,
+            "r2": 0.176,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.374,
+                "t": 2.76
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0261,
+            "alpha_t": -0.67,
+            "r2": 0.195,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.359,
+                "t": 2.81
+              },
+              "SMB": {
+                "beta": 0.069,
+                "t": 0.44
+              },
+              "HML": {
+                "beta": 0.136,
+                "t": 1.29
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0202,
+            "alpha_t": -0.51,
+            "r2": 0.233,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.299,
+                "t": 2.18
+              },
+              "SMB": {
+                "beta": -0.022,
+                "t": -0.15
+              },
+              "HML": {
+                "beta": 0.07,
+                "t": 0.7
+              },
+              "MOM": {
+                "beta": -0.244,
+                "t": -2.62
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0226,
+            "alpha_t": -0.57,
+            "r2": 0.241,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.281,
+                "t": 2.25
+              },
+              "SMB": {
+                "beta": 0.043,
+                "t": 0.29
+              },
+              "HML": {
+                "beta": 0.107,
+                "t": 0.84
+              },
+              "RMW": {
+                "beta": 0.173,
+                "t": 0.83
+              },
+              "CMA": {
+                "beta": -0.118,
+                "t": -0.7
+              },
+              "MOM": {
+                "beta": -0.214,
+                "t": -2.08
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": 0.0012,
+          "raw_t": 0.03,
+          "capm": {
+            "alpha_yearly": -0.0365,
+            "alpha_t": -0.95,
+            "r2": 0.117,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.291,
+                "t": 2.75
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0307,
+            "alpha_t": -0.76,
+            "r2": 0.126,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.266,
+                "t": 2.57
+              },
+              "SMB": {
+                "beta": 0.118,
+                "t": 0.74
+              },
+              "HML": {
+                "beta": 0.041,
+                "t": 0.36
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0238,
+            "alpha_t": -0.58,
+            "r2": 0.183,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.196,
+                "t": 1.71
+              },
+              "SMB": {
+                "beta": 0.012,
+                "t": 0.08
+              },
+              "HML": {
+                "beta": -0.036,
+                "t": -0.34
+              },
+              "MOM": {
+                "beta": -0.285,
+                "t": -2.62
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0245,
+            "alpha_t": -0.59,
+            "r2": 0.192,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.176,
+                "t": 1.66
+              },
+              "SMB": {
+                "beta": 0.037,
+                "t": 0.25
+              },
+              "HML": {
+                "beta": 0.041,
+                "t": 0.35
+              },
+              "RMW": {
+                "beta": 0.089,
+                "t": 0.47
+              },
+              "CMA": {
+                "beta": -0.194,
+                "t": -1.13
+              },
+              "MOM": {
+                "beta": -0.259,
+                "t": -2.3
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "distortion": {
+          "raw_yearly": -0.0174,
+          "raw_t": -1.41,
+          "capm": {
+            "alpha_yearly": -0.0065,
+            "alpha_t": -0.55,
+            "r2": 0.087,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.084,
+                "t": -2.08
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0047,
+            "alpha_t": -0.36,
+            "r2": 0.171,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.092,
+                "t": -2.54
+              },
+              "SMB": {
+                "beta": 0.049,
+                "t": 1.12
+              },
+              "HML": {
+                "beta": -0.095,
+                "t": -3.82
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0036,
+            "alpha_t": -0.29,
+            "r2": 0.182,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.103,
+                "t": -2.71
+              },
+              "SMB": {
+                "beta": 0.033,
+                "t": 0.75
+              },
+              "HML": {
+                "beta": -0.106,
+                "t": -4.35
+              },
+              "MOM": {
+                "beta": -0.042,
+                "t": -1.14
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0019,
+            "alpha_t": -0.15,
+            "r2": 0.213,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.105,
+                "t": -2.99
+              },
+              "SMB": {
+                "beta": -0.006,
+                "t": -0.12
+              },
+              "HML": {
+                "beta": -0.066,
+                "t": -2.32
+              },
+              "RMW": {
+                "beta": -0.084,
+                "t": -1.19
+              },
+              "CMA": {
+                "beta": -0.076,
+                "t": -1.25
+              },
+              "MOM": {
+                "beta": -0.044,
+                "t": -1.23
+              }
+            }
+          },
+          "material": false
+        },
+        "changes_alpha_conclusion": false
+      },
+      "low_vol": {
+        "point_in_time": {
+          "raw_yearly": -0.0538,
+          "raw_t": -1.1,
+          "capm": {
+            "alpha_yearly": 0.0418,
+            "alpha_t": 1.03,
+            "r2": 0.395,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.737,
+                "t": -7.04
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.0058,
+            "alpha_t": 0.2,
+            "r2": 0.581,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.584,
+                "t": -7.73
+              },
+              "SMB": {
+                "beta": -0.735,
+                "t": -6.03
+              },
+              "HML": {
+                "beta": -0.292,
+                "t": -2.95
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0043,
+            "alpha_t": -0.17,
+            "r2": 0.644,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.483,
+                "t": -6.72
+              },
+              "SMB": {
+                "beta": -0.581,
+                "t": -4.48
+              },
+              "HML": {
+                "beta": -0.179,
+                "t": -2.22
+              },
+              "MOM": {
+                "beta": 0.414,
+                "t": 4.89
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.015,
+            "alpha_t": -0.56,
+            "r2": 0.697,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.494,
+                "t": -6.89
+              },
+              "SMB": {
+                "beta": -0.326,
+                "t": -2.75
+              },
+              "HML": {
+                "beta": -0.3,
+                "t": -2.72
+              },
+              "RMW": {
+                "beta": 0.582,
+                "t": 3.92
+              },
+              "CMA": {
+                "beta": 0.175,
+                "t": 1.16
+              },
+              "MOM": {
+                "beta": 0.462,
+                "t": 5.78
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": -0.1394,
+          "raw_t": -2.91,
+          "capm": {
+            "alpha_yearly": -0.0415,
+            "alpha_t": -1.26,
+            "r2": 0.44,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.755,
+                "t": -9.72
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0758,
+            "alpha_t": -2.37,
+            "r2": 0.574,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.607,
+                "t": -8.37
+              },
+              "SMB": {
+                "beta": -0.729,
+                "t": -5.54
+              },
+              "HML": {
+                "beta": -0.018,
+                "t": -0.17
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0837,
+            "alpha_t": -2.82,
+            "r2": 0.616,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.527,
+                "t": -7.07
+              },
+              "SMB": {
+                "beta": -0.607,
+                "t": -4.6
+              },
+              "HML": {
+                "beta": 0.071,
+                "t": 0.73
+              },
+              "MOM": {
+                "beta": 0.325,
+                "t": 3.35
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0966,
+            "alpha_t": -3.19,
+            "r2": 0.699,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.531,
+                "t": -7.51
+              },
+              "SMB": {
+                "beta": -0.306,
+                "t": -2.53
+              },
+              "HML": {
+                "beta": -0.115,
+                "t": -0.97
+              },
+              "RMW": {
+                "beta": 0.674,
+                "t": 5.37
+              },
+              "CMA": {
+                "beta": 0.306,
+                "t": 1.92
+              },
+              "MOM": {
+                "beta": 0.372,
+                "t": 4.38
+              }
+            }
+          },
+          "alpha_conclusion": "reversed"
+        },
+        "distortion": {
+          "raw_yearly": -0.0856,
+          "raw_t": -4.04,
+          "capm": {
+            "alpha_yearly": -0.0832,
+            "alpha_t": -3.19,
+            "r2": 0.002,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.018,
+                "t": -0.31
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0816,
+            "alpha_t": -5.22,
+            "r2": 0.404,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.023,
+                "t": -0.61
+              },
+              "SMB": {
+                "beta": 0.006,
+                "t": 0.13
+              },
+              "HML": {
+                "beta": 0.274,
+                "t": 6.76
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0795,
+            "alpha_t": -4.95,
+            "r2": 0.433,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.044,
+                "t": -1.06
+              },
+              "SMB": {
+                "beta": -0.027,
+                "t": -0.59
+              },
+              "HML": {
+                "beta": 0.249,
+                "t": 5.77
+              },
+              "MOM": {
+                "beta": -0.089,
+                "t": -1.97
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0816,
+            "alpha_t": -5.09,
+            "r2": 0.469,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.037,
+                "t": -0.91
+              },
+              "SMB": {
+                "beta": 0.02,
+                "t": 0.37
+              },
+              "HML": {
+                "beta": 0.185,
+                "t": 3.22
+              },
+              "RMW": {
+                "beta": 0.092,
+                "t": 1.33
+              },
+              "CMA": {
+                "beta": 0.131,
+                "t": 1.44
+              },
+              "MOM": {
+                "beta": -0.09,
+                "t": -2.02
+              }
+            }
+          },
+          "material": true
+        },
+        "changes_alpha_conclusion": true
+      },
+      "high_52w": {
+        "point_in_time": {
+          "raw_yearly": -0.0268,
+          "raw_t": -0.66,
+          "capm": {
+            "alpha_yearly": 0.0555,
+            "alpha_t": 1.33,
+            "r2": 0.302,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.634,
+                "t": -4.7
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": 0.0301,
+            "alpha_t": 0.95,
+            "r2": 0.46,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.528,
+                "t": -5.49
+              },
+              "SMB": {
+                "beta": -0.499,
+                "t": -3.71
+              },
+              "HML": {
+                "beta": -0.393,
+                "t": -2.91
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": 0.0109,
+            "alpha_t": 0.43,
+            "r2": 0.698,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.335,
+                "t": -3.8
+              },
+              "SMB": {
+                "beta": -0.205,
+                "t": -1.52
+              },
+              "HML": {
+                "beta": -0.177,
+                "t": -1.92
+              },
+              "MOM": {
+                "beta": 0.791,
+                "t": 8.27
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": 0.0085,
+            "alpha_t": 0.31,
+            "r2": 0.706,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.362,
+                "t": -4.15
+              },
+              "SMB": {
+                "beta": -0.137,
+                "t": -1.13
+              },
+              "HML": {
+                "beta": -0.103,
+                "t": -0.7
+              },
+              "RMW": {
+                "beta": 0.193,
+                "t": 1.23
+              },
+              "CMA": {
+                "beta": -0.207,
+                "t": -0.95
+              },
+              "MOM": {
+                "beta": 0.83,
+                "t": 10.7
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "todays_list": {
+          "raw_yearly": -0.0569,
+          "raw_t": -1.61,
+          "capm": {
+            "alpha_yearly": 0.0124,
+            "alpha_t": 0.4,
+            "r2": 0.275,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.534,
+                "t": -5.18
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0094,
+            "alpha_t": -0.3,
+            "r2": 0.371,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.442,
+                "t": -5.17
+              },
+              "SMB": {
+                "beta": -0.444,
+                "t": -3.45
+              },
+              "HML": {
+                "beta": -0.197,
+                "t": -1.51
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.0291,
+            "alpha_t": -1.33,
+            "r2": 0.692,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.244,
+                "t": -3.21
+              },
+              "SMB": {
+                "beta": -0.142,
+                "t": -1.21
+              },
+              "HML": {
+                "beta": 0.025,
+                "t": 0.35
+              },
+              "MOM": {
+                "beta": 0.812,
+                "t": 8.68
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0323,
+            "alpha_t": -1.33,
+            "r2": 0.699,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": -0.26,
+                "t": -3.59
+              },
+              "SMB": {
+                "beta": -0.06,
+                "t": -0.58
+              },
+              "HML": {
+                "beta": 0.045,
+                "t": 0.4
+              },
+              "RMW": {
+                "beta": 0.208,
+                "t": 1.38
+              },
+              "CMA": {
+                "beta": -0.084,
+                "t": -0.44
+              },
+              "MOM": {
+                "beta": 0.842,
+                "t": 11.64
+              }
+            }
+          },
+          "alpha_conclusion": "not shown"
+        },
+        "distortion": {
+          "raw_yearly": -0.0301,
+          "raw_t": -1.65,
+          "capm": {
+            "alpha_yearly": -0.043,
+            "alpha_t": -2.04,
+            "r2": 0.095,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.1,
+                "t": 2.15
+              }
+            }
+          },
+          "ff3": {
+            "alpha_yearly": -0.0395,
+            "alpha_t": -2.93,
+            "r2": 0.378,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.086,
+                "t": 2.72
+              },
+              "SMB": {
+                "beta": 0.055,
+                "t": 1.42
+              },
+              "HML": {
+                "beta": 0.196,
+                "t": 5.23
+              }
+            }
+          },
+          "four": {
+            "alpha_yearly": -0.04,
+            "alpha_t": -2.98,
+            "r2": 0.38,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.091,
+                "t": 2.68
+              },
+              "SMB": {
+                "beta": 0.063,
+                "t": 1.6
+              },
+              "HML": {
+                "beta": 0.202,
+                "t": 5.08
+              },
+              "MOM": {
+                "beta": 0.021,
+                "t": 0.6
+              }
+            }
+          },
+          "ff5_mom": {
+            "alpha_yearly": -0.0408,
+            "alpha_t": -3.07,
+            "r2": 0.403,
+            "months": 120,
+            "loadings": {
+              "MKT": {
+                "beta": 0.101,
+                "t": 2.81
+              },
+              "SMB": {
+                "beta": 0.077,
+                "t": 1.45
+              },
+              "HML": {
+                "beta": 0.148,
+                "t": 2.6
+              },
+              "RMW": {
+                "beta": 0.015,
+                "t": 0.27
+              },
+              "CMA": {
+                "beta": 0.123,
+                "t": 1.69
+              },
+              "MOM": {
+                "beta": 0.012,
+                "t": 0.33
+              }
+            }
+          },
+          "material": true
+        },
+        "changes_alpha_conclusion": false
+      }
+    }
+  }
+}

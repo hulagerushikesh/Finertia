@@ -102,9 +102,13 @@ leaving. The gap holds for every backtest length from two to eleven years and
 under nine robustness checks. A second plan tests four textbook stock-selection
 signals on both lists in India and the US: the shortcut flips the verdict on
 the same one in both markets, low volatility, which shows no significant spread
-on the real lists but appears to fail on today's lists.
+on the real lists but appears to fail on today's lists. A third plan checks
+whether standard factor models (market, size, value, momentum) absorb the bias.
+They do not: they explain only 10% of the Indian gap and 5% of a 4.4-point gap
+in an equal-weight S&P 500, so the shortcut's extra return shows up as alpha.
 **[Read the paper (PDF) →](planning/research/paper/main.pdf)** ·
-[strategies write-up](planning/research/strategies-write-up.md)
+[strategies write-up](planning/research/strategies-write-up.md) ·
+[factors write-up](planning/research/factors-write-up.md)
 
 ## Check the figures yourself
 
@@ -123,6 +127,7 @@ cd backend && .venv/bin/python scripts/nifty500_study.py --check        # Surviv
 cd backend && .venv/bin/python scripts/nse_prices.py && .venv/bin/python scripts/nse_study.py --check   # NSE prices: download once (about an hour), then re-run
 cd backend && .venv/bin/python scripts/paper_study.py --check           # The paper's decomposition and robustness, from the same NSE files
 cd backend && .venv/bin/python scripts/strategies_study.py --check      # Four strategies on both lists, India and US (US needs a free Tiingo key; slow)
+cd backend && .venv/bin/python scripts/factors_study.py --check         # Factor attribution: downloads the IIMA and French factors again, fails if an alpha moved
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and
