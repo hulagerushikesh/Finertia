@@ -322,7 +322,7 @@ describe("ScanPage — how the stocks were chosen", () => {
     const note = await screen.findByTestId("membership-note");
     expect(note).toHaveTextContent("today’s members");
     expect(note).toHaveTextContent("about 7 points a year");
-    expect(within(note).getByRole("link", { name: "Read the paper" })).toHaveAttribute("href", expect.stringContaining("paper/main.pdf"));
+    expect(within(note).getByRole("link", { name: "Read the paper" })).toHaveAttribute("href", "/writeup/paper");
     await userEvent.click(within(note).getByRole("button", { name: "Scan the members at the time instead." }));
     expect(screen.getByRole("button", { name: "Nifty 50, members at the time" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: "Run scan" }));

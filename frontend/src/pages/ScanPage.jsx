@@ -38,8 +38,9 @@ const COLUMNS = [
   ["p_value", "p", "p"],
 ];
 
-// The working paper that measured the today's-list shortcut (planning/research/paper).
-export const PAPER_URL = "https://github.com/hulagerushikesh/Finertia/blob/main/planning/research/paper/main.pdf";
+// The working paper that measured the today's-list shortcut, in plain words with
+// the PDF linked. Opened in a new tab so the scan's results stay on screen.
+export const PAPER_URL = "/writeup/paper";
 
 const year = (d) => String(d || "").slice(0, 4);
 

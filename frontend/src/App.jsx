@@ -52,6 +52,7 @@ export const PRELOAD = {
   support: SupportPage.preload,
   writeup: WriteupPage.preload,
   "writeup-nifty": WriteupPage.preload,
+  "writeup-paper": WriteupPage.preload,
   strategies: StrategyPage.preload,
   "strategy-momentum": StrategyPage.preload,
   "strategy-macd": StrategyPage.preload,
@@ -142,6 +143,7 @@ export function Layout() {
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/writeup" element={<WriteupPage />} />
                 <Route path="/writeup/nifty-50" element={<WriteupPage name="writeup-nifty" />} />
+                <Route path="/writeup/paper" element={<WriteupPage name="writeup-paper" />} />
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/strategies" element={<StrategyPage />} />
                 {PAIRS.map((p) => (

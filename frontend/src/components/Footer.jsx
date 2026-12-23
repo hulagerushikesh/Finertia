@@ -10,6 +10,7 @@ const LINKS = [
   ["/stocks", "Stocks"],
   ["/writeup", "The write-up"],
   ["/writeup/nifty-50", "The Nifty 50 study"],
+  ["/writeup/paper", "The paper"],
   ["/limits", "Limits"],
   ["/support", "Support"],
   ["/privacy", "Privacy"],
