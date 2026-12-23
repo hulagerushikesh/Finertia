@@ -101,6 +101,17 @@ export const PAGE_META = {
     imageAlt:
       "Nifty 50 as of 2011, three strategies on 43 stocks: 129 tested, 50 beat holding on the tuning years, 7 still ahead on unseen years, 4 passed the luck checks.",
   },
+  "writeup-paper": {
+    name: "The paper",
+    path: "/writeup/paper",
+    type: "article",
+    published: "2026-12-23",
+    title: "Today's index list made Indian stocks look 11 points a year better · Finertia",
+    ogTitle: "Testing on today's Nifty 500 list adds about 11 points a year.",
+    description:
+      "A working paper in plain words: survivorship and look-ahead bias in Indian and US stock backtests, measured with point-in-time index lists and NSE's own price files.",
+    ...CARD,
+  },
   strategies: {
     name: "Strategies",
     path: "/strategies",

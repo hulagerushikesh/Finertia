@@ -7,16 +7,20 @@ import { Block, inline, parse, slug } from "../lib/markdown";
 import writeup from "../../../planning/write-up.md?raw";
 import nifty from "../../../planning/research/nifty-write-up.md?raw";
 import niftyGrid from "../../../planning/research/nifty-grid.svg?url";
+import paper from "../../../planning/research/paper-summary.md?raw";
+// Bundled with the build, so the PDF served is the one this commit compiled.
+import paperPdf from "../../../planning/research/paper/main.pdf?url";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 // Keyed as in PAGE_META. `images` maps the file names the Markdown uses.
 const ESSAYS = {
   writeup: { source: writeup, images: {} },
   "writeup-nifty": { source: nifty, images: { "nifty-grid.svg": niftyGrid } },
+  "writeup-paper": { source: paper, images: {}, pdf: paperPdf, eyebrow: "Working paper, in plain words" },
 };
 
 export default function WriteupPage({ name = "writeup" }) {
-  const { source, images } = ESSAYS[name];
+  const { source, images, pdf, eyebrow = "Research write-up" } = ESSAYS[name];
   const blocks = useMemo(() => parse(source), [source]);
 
   usePageTitle(name);
@@ -32,15 +36,26 @@ export default function WriteupPage({ name = "writeup" }) {
     <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <Rise>
         <header className="mb-10">
-          <p className="eyebrow mb-4">Research write-up{dated ? ` · ${dated}` : ""}</p>
+          <p className="eyebrow mb-4">{eyebrow}{dated ? ` · ${dated}` : ""}</p>
           <h1 className="font-display text-display-md font-semibold tracking-tight text-foreground text-balance">
             {inline(title.text, "t")}
           </h1>
-          <p className="text-sm text-faint leading-relaxed mt-5 max-w-prose">
-            Every number on this page is re-run and checked by a script in the repository. Try the
-            same set-up yourself on the <Link to="/demo" className="text-pencil underline underline-offset-2">demo</Link> or
-            the dashboard.
-          </p>
+          {pdf ? (
+            <p className="text-sm text-faint leading-relaxed mt-5 max-w-prose">
+              Every number on this page is the paper's own, checked against it by a test in the
+              repository.{" "}
+              <a href={pdf} target="_blank" rel="noreferrer" className="text-pencil underline underline-offset-2">
+                Read the full paper (PDF)
+              </a>
+              . Not investment advice.
+            </p>
+          ) : (
+            <p className="text-sm text-faint leading-relaxed mt-5 max-w-prose">
+              Every number on this page is re-run and checked by a script in the repository. Try the
+              same set-up yourself on the <Link to="/demo" className="text-pencil underline underline-offset-2">demo</Link> or
+              the dashboard.
+            </p>
+          )}
         </header>
       </Rise>
 
