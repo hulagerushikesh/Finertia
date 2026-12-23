@@ -114,3 +114,63 @@ def test_a_mixed_basket_validates_with_per_leg_costs(api):  # noqa: F811
     body = {**PORTFOLIO, "tickers": ["AAPL", "RELIANCE.NS"], "cost_model": "auto"}
     r = client.post("/api/portfolio/validate", json=body, headers=AUTH)
     assert r.status_code == 200, r.text
+
+
+# ── DP charge: flat rupees per sale, a fraction only once the amount is known ──
+
+def test_dp_charge_is_a_sell_side_share_of_the_money_in_the_stock():
+    without = fees.breakdown("india", slippage_bps=2)
+    small = fees.breakdown("india", slippage_bps=2, trade_size_inr=10_000)
+    dp = next(c for c in small["charges"] if c["id"] == "dp")
+    assert (dp["buy"], dp["sell"]) == (0.0, pytest.approx(15.34 / 10_000))
+    assert small["sell"] - without["sell"] == pytest.approx(15.34 / 10_000)
+    assert small["buy"] == without["buy"]
+    # Per side is the round-trip average: half the DP charge, 7.67 bps here.
+    assert small["per_side"] - without["per_side"] == pytest.approx(15.34 / 20_000)
+    assert "dp" not in [c["id"] for c in without["charges"]]
+    # Ten lakh in the stock makes it a hundredth of that.
+    big = fees.breakdown("india", slippage_bps=2, trade_size_inr=1_000_000)
+    assert big["per_side"] - without["per_side"] == pytest.approx(15.34 / 2_000_000)
+
+
+def test_the_us_model_never_pays_a_dp_charge():
+    assert fees.per_side("us", 2, trade_size_inr=10_000) == fees.per_side("us", 2)
+
+
+def test_a_request_charges_dp_only_on_indian_listings():
+    india = BacktestRequest(**{**BASE, "ticker": "RELIANCE.NS"}, cost_model="india", trade_size_inr=10_000)
+    assert india.transaction_cost == pytest.approx(fees.per_side("india", 2, 10_000))
+    assert india.cost_params() == {"cost_model": "india", "slippage_bps": 2.0, "trade_size_inr": 10_000}
+    auto_in = BacktestRequest(**{**BASE, "ticker": "TCS.NS"}, cost_model="auto", trade_size_inr=10_000)
+    auto_us = BacktestRequest(**BASE, cost_model="auto", trade_size_inr=10_000)
+    assert auto_in.transaction_cost == pytest.approx(fees.per_side("india", 2, 10_000))
+    assert auto_us.transaction_cost == pytest.approx(fees.per_side("us", 2))
+    # Flat and US drop the amount, so it cannot split the result cache.
+    assert BacktestRequest(**BASE, trade_size_inr=10_000).trade_size_inr is None
+    assert BacktestRequest(**BASE, cost_model="us", trade_size_inr=10_000).trade_size_inr is None
+    with pytest.raises(ValueError, match="at least ₹1,000"):
+        BacktestRequest(**BASE, cost_model="india", trade_size_inr=500)
+    # A leftover small amount does not block a run where it does not apply.
+    assert BacktestRequest(**BASE, cost_model="us", trade_size_inr=500).trade_size_inr is None
+
+
+def test_a_mixed_basket_charges_dp_on_its_indian_leg_only(api):  # noqa: F811
+    from schemas import PortfolioRequest
+    req = PortfolioRequest(
+        tickers=["AAPL", "RELIANCE.NS"], start="2020-01-01", end="2022-06-01",
+        cost_model="auto", trade_size_inr=10_000,
+    )
+    legs = req.leg_costs()
+    assert legs["RELIANCE.NS"] == pytest.approx(fees.per_side("india", 2, 10_000))
+    assert legs["AAPL"] == pytest.approx(fees.per_side("us", 2))
+
+
+def test_a_run_with_dp_costs_more_and_saves_the_amount(api):  # noqa: F811
+    client, state = api
+    body = {**BASE, "cost_model": "india"}
+    plain = client.post("/api/backtest", json=body, headers=AUTH).json()
+    dp = client.post("/api/backtest", json={**body, "trade_size_inr": 10_000}, headers=AUTH).json()
+    assert dp["metrics"]["total_return"] < plain["metrics"]["total_return"]
+    saved = state["db"].store[f"runs/{dp['runId']}"]["params"]
+    assert saved["trade_size_inr"] == 10_000
+    assert saved["transaction_cost"] == pytest.approx(fees.per_side("india", 2, 10_000))

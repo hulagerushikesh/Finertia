@@ -31,8 +31,15 @@ India, equity delivery with a zero-brokerage discount broker:
   give after NSE's 27 Feb 2026 circular; 0.00297% before it);
 - SEBI turnover fee: ₹10 per crore, 0.0001%, both sides;
 - GST: 18% on brokerage, the exchange charge and the SEBI fee.
-- Left out: depository (DP) charges, a flat ~₹15 per stock per sell day,
-  which is a fraction only once a trade size is known.
+- Depository (DP) charge: a flat ₹15.34 per stock per day on which it is
+  sold, whatever the quantity (Zerodha's ₹9.50 plus CDSL's ₹3.50, plus 18%
+  GST; other brokers charge similar flat amounts). Being flat, it is a
+  fraction of the sale only once the money in the stock is known, so it is
+  charged only when the user gives that amount (`trade_size_inr`): ₹15.34
+  on a ₹10,000 position is 15.3 bps of the sale, on ₹10 lakh 0.15 bps.
+  The engine charges turnover, so a partial sale (volatility sizing) pays a
+  matching share of the fee where a broker would charge all of it; with
+  fixed sizing every sale is a full exit and the figure is exact.
 
 Both markets add slippage: the gap between the price a backtest assumes and
 the price an order gets — half the bid-ask spread plus any move while the
@@ -51,6 +58,13 @@ from __future__ import annotations
 
 AS_OF = "2026-11-28"
 DEFAULT_SLIPPAGE_BPS = 2.0
+
+# Rupees per stock per sell day, GST included (Zerodha charges page, checked
+# 23 Dec 2026: ₹9.50 broker + ₹3.50 CDSL = ₹13, plus 18% GST).
+DP_CHARGE_INR = 15.34
+DP_AS_OF = "2026-12-23"
+# Below this the DP charge alone passes 1.5% of the sale; schemas.py rejects it.
+MIN_TRADE_SIZE_INR = 1000.0
 
 # fraction of value traded: (buy side, sell side)
 _US = {
@@ -83,6 +97,7 @@ LABELS = {
     "exchange": "Exchange charge",
     "sebi_fee": "SEBI turnover fee",
     "gst": "GST on charges",
+    "dp": "Depository charge (sales)",
     "slippage": "Slippage (your estimate)",
 }
 
@@ -97,13 +112,17 @@ def market_for(ticker: str) -> str:
     return "india" if ticker.upper().endswith(INDIAN_SUFFIXES) else "us"
 
 
-def breakdown(model: str, slippage_bps: float = DEFAULT_SLIPPAGE_BPS) -> dict:
+def breakdown(model: str, slippage_bps: float = DEFAULT_SLIPPAGE_BPS, trade_size_inr: float | None = None) -> dict:
     """Each charge's buy and sell rate, the totals, and the per-side figure
-    the engine uses. Rates are fractions of the value traded."""
+    the engine uses. Rates are fractions of the value traded. The DP charge
+    joins India's charges only when `trade_size_inr` is given."""
     if model not in MODELS:
         raise ValueError(f"Unknown cost model '{model}'. Choose one of: flat, auto, {', '.join(MODELS)}.")
     slip = slippage_bps / 10_000
-    charges = {**MODELS[model]["charges"], "slippage": (slip, slip)}
+    charges = dict(MODELS[model]["charges"])
+    if model == "india" and trade_size_inr:
+        charges["dp"] = (0.0, DP_CHARGE_INR / trade_size_inr)
+    charges["slippage"] = (slip, slip)
     buy = sum(b for b, _ in charges.values())
     sell = sum(s for _, s in charges.values())
     return {
@@ -111,6 +130,7 @@ def breakdown(model: str, slippage_bps: float = DEFAULT_SLIPPAGE_BPS) -> dict:
         "label": MODELS[model]["label"],
         "as_of": AS_OF,
         "slippage_bps": slippage_bps,
+        "trade_size_inr": trade_size_inr,
         "charges": [
             {"id": k, "label": LABELS[k], "buy": round(b, 9), "sell": round(s, 9)}
             for k, (b, s) in charges.items()
@@ -122,8 +142,8 @@ def breakdown(model: str, slippage_bps: float = DEFAULT_SLIPPAGE_BPS) -> dict:
     }
 
 
-def per_side(model: str, slippage_bps: float = DEFAULT_SLIPPAGE_BPS) -> float:
-    return breakdown(model, slippage_bps)["per_side"]
+def per_side(model: str, slippage_bps: float = DEFAULT_SLIPPAGE_BPS, trade_size_inr: float | None = None) -> float:
+    return breakdown(model, slippage_bps, trade_size_inr)["per_side"]
 
 
 def describe() -> dict:
@@ -132,5 +152,8 @@ def describe() -> dict:
     return {
         "as_of": AS_OF,
         "default_slippage_bps": DEFAULT_SLIPPAGE_BPS,
+        "dp_charge_inr": DP_CHARGE_INR,
+        "dp_as_of": DP_AS_OF,
+        "min_trade_size_inr": MIN_TRADE_SIZE_INR,
         "models": {m: breakdown(m, DEFAULT_SLIPPAGE_BPS) for m in MODELS},
     }

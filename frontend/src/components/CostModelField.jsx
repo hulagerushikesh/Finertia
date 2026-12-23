@@ -11,11 +11,21 @@ import { Input } from "@/components/ui/input";
 
 const bps = (fraction) => (fraction * 10000).toFixed(2);
 
-/** Per-side cost and its parts for a market model at a given slippage. */
-export function marketCost(model, slippageBps) {
+/** The DP charge (a flat fee per sale) as a fraction of the sale, Indian only. */
+export function dpRate(model, tradeSizeInr) {
+  return model === "india" && tradeSizeInr >= table.min_trade_size_inr ? table.dp_charge_inr / tradeSizeInr : 0;
+}
+
+/** Per-side cost and its parts for a market model at a given slippage and,
+ * for India, the money in each stock (adds the DP charge on sales). */
+export function marketCost(model, slippageBps, tradeSizeInr = null) {
   const m = table.models[model];
   if (!m) return null;
-  const fixed = m.charges.filter((c) => c.id !== "slippage");
+  const dp = dpRate(model, tradeSizeInr);
+  const fixed = [
+    ...m.charges.filter((c) => c.id !== "slippage"),
+    ...(dp ? [{ id: "dp", label: "Depository charge (sales)", buy: 0, sell: dp }] : []),
+  ];
   const slip = slippageBps / 10000;
   const buy = fixed.reduce((s, c) => s + c.buy, 0) + slip;
   const sell = fixed.reduce((s, c) => s + c.sell, 0) + slip;
@@ -25,9 +35,12 @@ export function marketCost(model, slippageBps) {
   return { label: m.label, buy, sell, perSide: (buy + sell) / 2, parts, asOf: table.as_of };
 }
 
-export default function CostModelField({ model, slippageBps, onSlippage, inputClass }) {
+const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
+
+export default function CostModelField({ model, slippageBps, onSlippage, tradeSizeInr = null, onTradeSize, inputClass }) {
   const auto = model === "auto";
-  const cost = marketCost(auto ? "india" : model, slippageBps);
+  const indian = auto || model === "india";
+  const cost = marketCost(auto ? "india" : model, slippageBps, tradeSizeInr);
   const us = auto ? marketCost("us", slippageBps) : null;
   if (!cost) return null;
   return (
@@ -45,6 +58,21 @@ export default function CostModelField({ model, slippageBps, onSlippage, inputCl
           onChange={(e) => onSlippage(Number(e.target.value))}
         />
       </label>
+      {indian && onTradeSize ? (
+        <label className="flex items-center justify-between gap-3 text-sm text-graphite" htmlFor="trade-size-inr">
+          Money in each stock (₹, optional)
+          <Input
+            id="trade-size-inr"
+            type="number"
+            className={`${inputClass || ""} w-28`}
+            value={tradeSizeInr ?? ""}
+            placeholder="e.g. 10000"
+            step={1000}
+            min={table.min_trade_size_inr}
+            onChange={(e) => onTradeSize(e.target.value === "" ? null : Number(e.target.value))}
+          />
+        </label>
+      ) : null}
       {auto ? (
         <p className="text-xs text-graphite leading-relaxed">
           Each ticker pays its own market&rsquo;s charges: NSE and BSE listings (.NS, .BO){" "}
@@ -59,11 +87,20 @@ export default function CostModelField({ model, slippageBps, onSlippage, inputCl
         {cost.parts.map((p) => `${p.label.toLowerCase()} ${bps(p.perSide)}`).join(", ")}, plus your slippage.
       </p>
       )}
+      {indian && onTradeSize ? (
+        <p className="text-xs text-graphite leading-relaxed" data-testid="dp-charge">
+          {dpRate("india", tradeSizeInr)
+            ? `Depository charge: ${inr(table.dp_charge_inr)} on every sale of ${inr(tradeSizeInr)}, ${bps(dpRate("india", tradeSizeInr))} bps of the sale${auto ? " on Indian listings" : ""}, included above.`
+            : tradeSizeInr
+            ? `Enter at least ${inr(table.min_trade_size_inr)} to include the depository charge.`
+            : `Indian brokers charge about ${inr(table.dp_charge_inr)} on every sale, whatever its size. Enter the money in each stock to include it; on small amounts it is a large share of the cost.`}
+        </p>
+      ) : null}
       <p className="text-2xs text-faint leading-relaxed">
         {auto
-          ? "Indian costs assume equity delivery with a zero-brokerage broker; US costs a commission-free broker. Depository charges and FINRA's per-share fee are left out."
+          ? "Indian costs assume equity delivery with a zero-brokerage broker; US costs a commission-free broker. FINRA's per-share fee is left out."
           : model === "india"
-          ? "Equity delivery with a zero-brokerage broker. Depository charges (a flat fee per sale) are left out; an Indian account cannot hold a short position overnight."
+          ? "Equity delivery with a zero-brokerage broker. An Indian account cannot hold a short position overnight."
           : "A commission-free broker. FINRA's per-share fee is under 0.1 bp on stocks above $20 and is left out."}{" "}
         Today&rsquo;s rates (as of {cost.asOf}), applied to the whole history.
       </p>

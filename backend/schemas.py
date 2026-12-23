@@ -9,7 +9,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from fees import DEFAULT_SLIPPAGE_BPS, MODELS as _MARKETS, market_for, per_side as market_per_side
+from fees import DEFAULT_SLIPPAGE_BPS, MIN_TRADE_SIZE_INR, MODELS as _MARKETS, market_for, per_side as market_per_side
 from rules import validate as validate_rule
 from strategies import RULE_STRATEGY, STRATEGY_NAMES, longest_window
 
@@ -37,7 +37,7 @@ TICKER_PUNCTUATION = ".-^=&"
 RISK_KEYS = ("stop_loss", "take_profit", "sizing", "target_vol", "vol_window", "max_leverage")
 # How the cost was chosen (fees.py); stored beside transaction_cost, which is
 # the per-side figure it resolved to.
-COST_KEYS = ("cost_model", "slippage_bps")
+COST_KEYS = ("cost_model", "slippage_bps", "trade_size_inr")
 COST_MODELS = ("flat", "auto", *_MARKETS)
 # Which sides a built-in strategy may take. "both" is long and short, as the
 # strategies were written; "long" holds cash where they would go short; "auto"
@@ -94,6 +94,11 @@ class BacktestRequest(BaseModel):
     # downstream path — backtest, validation, scan, compare — sees one number.
     cost_model: str = "flat"
     slippage_bps: float = Field(DEFAULT_SLIPPAGE_BPS, ge=0, le=100)
+    # Money in each stock, in rupees. Optional: given, Indian listings also pay
+    # the flat depository charge on every sale as a share of this amount.
+    # Range checked after flat and US runs drop it, so a leftover small value
+    # from an earlier India set-up cannot block a US run.
+    trade_size_inr: Optional[float] = Field(None, le=1e9)
 
     # Sides (SIDES above). "both" by default, so every published figure and
     # every existing link keeps its meaning; the workspace sends "auto".
@@ -101,7 +106,10 @@ class BacktestRequest(BaseModel):
 
     def cost_params(self) -> dict:
         """How the cost was set, saved beside the per-side figure it became."""
-        return {"cost_model": self.cost_model, "slippage_bps": self.slippage_bps}
+        out = {"cost_model": self.cost_model, "slippage_bps": self.slippage_bps}
+        if self.trade_size_inr is not None:
+            out["trade_size_inr"] = self.trade_size_inr
+        return out
 
     def long_only_for(self, symbol: str) -> bool:
         """Whether this symbol's built-in strategy positions are held long-only."""
@@ -115,7 +123,7 @@ class BacktestRequest(BaseModel):
         """Per-side cost for one symbol. Only "auto" differs by symbol: an NSE
         or BSE listing pays India's charges, anything else the US ones."""
         if self.cost_model == "auto":
-            return market_per_side(market_for(symbol), self.slippage_bps)
+            return market_per_side(market_for(symbol), self.slippage_bps, self.trade_size_inr)
         return self.transaction_cost
 
     def risk_params(self) -> dict:
@@ -201,10 +209,18 @@ class BacktestRequest(BaseModel):
             # Slippage only means something inside a market model; pinned so
             # it cannot split the result cache's key for the same flat run.
             self.slippage_bps = DEFAULT_SLIPPAGE_BPS
-        elif self.cost_model == "auto":
+        if self.cost_model in ("flat", "us"):
+            # The DP charge is Indian; dropped for the same reason.
+            self.trade_size_inr = None
+        if self.trade_size_inr is not None and self.trade_size_inr < MIN_TRADE_SIZE_INR:
+            raise ValueError(
+                f"Money in each stock must be at least ₹{MIN_TRADE_SIZE_INR:,.0f}; below that the "
+                "depository charge alone is over 1.5% of every sale."
+            )
+        if self.cost_model == "auto":
             self.transaction_cost = self.cost_for(self.ticker)
-        else:
-            self.transaction_cost = market_per_side(self.cost_model, self.slippage_bps)
+        elif self.cost_model != "flat":
+            self.transaction_cost = market_per_side(self.cost_model, self.slippage_bps, self.trade_size_inr)
 
         if self.sides not in SIDES:
             raise ValueError(f"sides must be one of: {', '.join(SIDES)}")

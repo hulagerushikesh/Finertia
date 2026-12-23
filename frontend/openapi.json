@@ -2238,6 +2238,18 @@
             "title": "Slippage Bps",
             "default": 2.0
           },
+          "trade_size_inr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Size Inr"
+          },
           "sides": {
             "type": "string",
             "title": "Sides",
@@ -2458,6 +2470,18 @@
             "title": "Slippage Bps",
             "default": 2.0
           },
+          "trade_size_inr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Size Inr"
+          },
           "sides": {
             "type": "string",
             "title": "Sides",
@@ -2659,6 +2683,18 @@
             "minimum": 0.0,
             "title": "Slippage Bps",
             "default": 2.0
+          },
+          "trade_size_inr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Size Inr"
           },
           "sides": {
             "type": "string",
@@ -2928,6 +2964,18 @@
             "title": "Slippage Bps",
             "default": 2.0
           },
+          "trade_size_inr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Size Inr"
+          },
           "sides": {
             "type": "string",
             "title": "Sides",
@@ -3158,6 +3206,18 @@
             "minimum": 0.0,
             "title": "Slippage Bps",
             "default": 2.0
+          },
+          "trade_size_inr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Size Inr"
           },
           "sides": {
             "type": "string",
