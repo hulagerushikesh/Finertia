@@ -1,11 +1,13 @@
 """Download NSE's daily equity price files and corporate actions, politely.
 
-    cd backend && .venv/bin/python scripts/nse_prices.py          # resumable; skips days already cached
+    cd backend && .venv/bin/python scripts/nse_prices.py                  # resumable; skips days already cached
+    cd backend && .venv/bin/python scripts/nse_prices.py --traded-value   # the same daily files again, keeping traded value
 
 Writes to backend/research_data/nse_cache/ (git-ignored; NSE's files are not
 redistributed):
     bhav/YYYYMMDD.csv.gz   that day's EQ, BE and BZ lines: symbol, series, isin, close
     bhav/missing.txt       weekdays with no file (holidays), one per line
+    tv/YYYYMMDD.csv.gz     that day's EQ, BE and BZ lines: symbol, series, isin, value (rupees traded)
     ca/YYYY-MM.json        NSE's corporate-actions list for that month
 
 One request at a time with a pause between them. Study 9's rules are in
@@ -48,14 +50,16 @@ def bhav_url(d: date) -> str:
     )
 
 
-def parse(raw: bytes, d: date) -> pd.DataFrame:
+def parse(raw: bytes, d: date, field: str = "close") -> pd.DataFrame:
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         df = pd.read_csv(z.open(z.namelist()[0]))
     if d >= NEW_FORMAT_FROM:
-        df = df.rename(columns={"TckrSymb": "symbol", "SctySrs": "series", "ISIN": "isin", "ClsPric": "close"})
+        df = df.rename(columns={"TckrSymb": "symbol", "SctySrs": "series", "ISIN": "isin", "ClsPric": "close",
+                                "TtlTrfVal": "value"})
     else:
-        df = df.rename(columns={"SYMBOL": "symbol", "SERIES": "series", "ISIN": "isin", "CLOSE": "close"})
-    df = df[df["series"].isin(SERIES)][["symbol", "series", "isin", "close"]]
+        df = df.rename(columns={"SYMBOL": "symbol", "SERIES": "series", "ISIN": "isin", "CLOSE": "close",
+                                "TOTTRDVAL": "value"})
+    df = df[df["series"].isin(SERIES)][["symbol", "series", "isin", field]]
     return df
 
 
@@ -74,8 +78,8 @@ def get(session: requests.Session, url: str) -> requests.Response | None:
     return None
 
 
-def download_bhav(session: requests.Session) -> None:
-    out = CACHE / "bhav"
+def download_bhav(session: requests.Session, folder: str = "bhav", field: str = "close") -> None:
+    out = CACHE / folder
     out.mkdir(parents=True, exist_ok=True)
     missing_file = out / "missing.txt"
     missing = set(missing_file.read_text().split()) if missing_file.exists() else set()
@@ -86,7 +90,7 @@ def download_bhav(session: requests.Session) -> None:
         if d.weekday() < 5 and not target.exists() and key not in missing:
             r = get(session, bhav_url(d))
             if r is not None and r.status_code == 200 and r.content[:2] == b"PK":
-                df = parse(r.content, d)
+                df = parse(r.content, d, field)
                 with gzip.open(target, "wt") as f:
                     df.to_csv(f, index=False)
             elif r is not None and r.status_code in (403, 404):
@@ -96,7 +100,7 @@ def download_bhav(session: requests.Session) -> None:
                 print(f"  {key}: no answer, will retry on the next run", flush=True)
             done += 1
             if done % 100 == 0:
-                print(f"  bhav {key} ({done} fetched this run)", flush=True)
+                print(f"  {folder} {key} ({done} fetched this run)", flush=True)
             time.sleep(PAUSE)
         d += timedelta(days=1)
 
@@ -131,6 +135,10 @@ def main() -> int:
         "Accept-Language": "en-US,en;q=0.9",
         "Referer": "https://www.nseindia.com/companies-listing/corporate-filings-actions",
     })
+    if "--traded-value" in sys.argv:
+        download_bhav(s, "tv", "value")
+        print(f"traded-value files cached: {len(list((CACHE / 'tv').glob('*.csv.gz')))}", flush=True)
+        return 0
     download_actions(s)
     print("corporate actions done", flush=True)
     download_bhav(s)

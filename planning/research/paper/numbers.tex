@@ -1,4 +1,4 @@
-% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json and indices.json; do not edit.
+% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json, indices.json and tvweight.json; do not edit.
 \newcommand{\retPzero}{13.45}
 \newcommand{\retPS}{19.22}
 \newcommand{\retPU}{17.67}
@@ -200,6 +200,37 @@ Nifty 500 & 869 & 15.8 & 26.4 & 10.6 [8.2, 13.4] & 6.1 & 4.5 & 8.0 (9.90) & 99.8
 \newcommand{\ixRanseStyle}{7.5}
 \newcommand{\ixRanseStyleCi}{[4.9, 10.3]}
 \newcommand{\ixMinLeavers}{99.7}
+\newcommand{\tvGapFifty}{4.9}
+\newcommand{\tvGapCiFifty}{[2.3, 8.1]}
+\newcommand{\tvLookFifty}{1.4}
+\newcommand{\tvSurvFifty}{3.5}
+\newcommand{\tvTopFifty}{46}
+\newcommand{\tvGapMid}{0.4}
+\newcommand{\tvGapCiMid}{[-4.6, 5.5]}
+\newcommand{\tvLookMid}{-3.0}
+\newcommand{\tvSurvMid}{3.5}
+\newcommand{\tvTopMid}{31}
+\newcommand{\tvGapSmall}{-0.1}
+\newcommand{\tvGapCiSmall}{[-5.8, 5.3]}
+\newcommand{\tvLookSmall}{-5.3}
+\newcommand{\tvSurvSmall}{5.3}
+\newcommand{\tvTopSmall}{28}
+\newcommand{\tvGapFive}{3.7}
+\newcommand{\tvGapCiFive}{[2.1, 5.3]}
+\newcommand{\tvLookFive}{1.0}
+\newcommand{\tvSurvFive}{2.6}
+\newcommand{\tvTopFive}{22}
+\newcommand{\tvrows}{%
+Nifty 50 & 7.1 & 13.5 & 18.4 & 4.9 [2.3, 8.1] & 3.5 & 1.4 & -2.2 [-4.3, -0.3] & survives \\
+Midcap 150 & 7.1 & 13.2 & 13.7 & 0.4 [-4.6, 5.5] & 3.5 & -3.0 & -6.7 [-12.4, -0.9] & not shown \\
+Smallcap 250 & 12.9 & 8.8 & 8.8 & -0.1 [-5.8, 5.3] & 5.3 & -5.3 & -13.0 [-20.6, -6.4] & not shown \\
+Nifty 500 & 10.6 & 12.9 & 16.6 & 3.7 [2.1, 5.3] & 2.6 & 1.0 & -6.9 [-9.8, -4.5] & survives \\}
+\newcommand{\tvFullGap}{3.5}
+\newcommand{\tvFullGapCi}{[2.1, 5.0]}
+\newcommand{\tvFullPzero}{10.4}
+\newcommand{\tvFullT}{13.8}
+\newcommand{\tvRanse}{2.9}
+\newcommand{\tvRanseCi}{[-1.6, 7.7]}
 \newcommand{\robustrows}{%
 Primary (monthly rebalance) & 13.5 & 24.2 & 10.8 [8.7, 13.2] & 6.2 [4.9, 7.6] & 4.6 [2.9, 6.7] \\
 Quarterly rebalance & 14.0 & 24.9 & 10.9 [8.6, 13.6] & 6.0 [4.6, 7.4] & 4.9 [3.0, 7.2] \\

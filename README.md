@@ -108,11 +108,14 @@ They do not: they explain only 10% of the Indian gap and 5% of a 4.4-point gap
 in an equal-weight S&P 500, so the shortcut's extra return shows up as alpha.
 A fourth plan repeats the measurement on three more indices over 2016–2025: the
 shortcut overstates the Nifty 50 by 7.1 points a year, the Midcap 150 by 7.1 and
-the Smallcap 250 by 12.9.
+the Smallcap 250 by 12.9. A fifth plan weights stocks by rupees traded, the
+closest free stand-in for company size: the Nifty 500 gap shrinks to 3.5 points
+and the mid- and small-cap gaps disappear.
 **[Read the paper (PDF) →](planning/research/paper/main.pdf)** ·
 [strategies write-up](planning/research/strategies-write-up.md) ·
 [factors write-up](planning/research/factors-write-up.md) ·
-[indices write-up](planning/research/indices-write-up.md)
+[indices write-up](planning/research/indices-write-up.md) ·
+[weighting write-up](planning/research/tvweight-write-up.md)
 
 ## Check the figures yourself
 
@@ -134,6 +137,7 @@ cd backend && .venv/bin/python scripts/strategies_study.py --check      # Four s
 cd backend && .venv/bin/python scripts/factors_study.py --check         # Factor attribution: downloads the IIMA and French factors again, fails if an alpha moved
 cd backend && .venv/bin/python scripts/indices_check.py                 # Nifty 50, Midcap 150, Smallcap 250 histories against eight archived official lists
 cd backend && .venv/bin/python scripts/indices_study.py --check         # The shortcut on those three indices, from the same NSE files
+cd backend && .venv/bin/python scripts/nse_prices.py --traded-value && .venv/bin/python scripts/tvweight_study.py --check   # Traded-value weights: download once (about 40 minutes), then re-run
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and
