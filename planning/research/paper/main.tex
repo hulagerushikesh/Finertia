@@ -27,39 +27,24 @@ analysis plans were committed to the repository before any result in Sections
 
 \begin{abstract}
 \noindent
-Backtests of Indian equity strategies are routinely run on the current
-constituents of an index, held back through history. Using a point-in-time
-membership history of the Nifty 500 rebuilt from NSE Indices' official change
-notices and checked against six archived official lists, and total returns built from every NSE daily price file since
-November 2014 adjusted with NSE's own corporate actions, I measure what this
-shortcut costs. Over 2015--2025, an equal-weight portfolio of the index's actual
-members returned \retPzero\% a year; the same portfolio built from the 31 December
-2025 list returned \retTlist\%, an overstatement of \valGap{} percentage points a
-year (95\% block-bootstrap interval \ciGap). The overstatement mixes two errors. An
-order-independent (Shapley) decomposition attributes \valSurv{} points
-(\shareSurv\%) to survivorship, i.e.\ dropping companies that later left the index,
-and \valLook{} points (\shareLook\%) to look-ahead, i.e.\ holding today's members
-before they joined. Most of the survivorship part comes from companies that were
-demoted but kept trading (\valStill{} points), not from companies that stopped
-trading (\valStopped{} points). The mechanism is visible in event time: in the 12
-months before joining, future members beat the index portfolio by a median of
-\medJB\%; in the 12 months before leaving, leavers had a median excess
-return of \medXB\%. The gap is between \hzShort{} and \hzMax{} points a year for every
-backtest length from two to eleven years, and survives changes to rebalancing,
-delisting returns, extreme months, costs and bootstrap block length; the ranking of
-the two parts, however, flips under yearly rebalancing. Testing four textbook
-stock-selection signals on both lists in India and the US, the shortcut changes the
-verdict on the same one in both markets: low volatility, which shows no significant
-spread on the real lists but appears to fail significantly on today's lists,
-because the current list keeps the volatile companies that went on to succeed.
-Standard factor models do not absorb the bias: a four-factor model explains only
-\faGapShareIn\% of the gap in India and \faGapShareUs\% of a \faGapRawUs-point gap
-in an equal-weight S\&P 500; the rest is significant alpha. The bias is not
-specific to one index: over 2016--2025 it is \ixGapFifty{} points a year for the
-Nifty 50, \ixGapMid{} for the Midcap 150 and \ixGapSmall{} for the Smallcap 250.
-Weighting by traded value, the closest size weight free data allow, shrinks the
-Nifty 500 gap to \tvFullGap{} points and removes it in mid and small caps, where
-look-ahead turns negative.
+Backtests are often run on the current members of an index, held back through
+history. Using point-in-time Nifty 500 membership checked against archived
+official lists, and total returns built from every NSE daily price file since
+November 2014, I measure what this shortcut costs. Over 2015--2025 it overstates
+an equal-weight portfolio by \valGap{} percentage points a year
+(\retTlist\% against \retPzero\%; 95\% interval \ciGap). A Shapley decomposition
+attributes \valSurv{} points to survivorship, mostly from companies demoted out
+of the index rather than ones that stopped trading, and \valLook{} points to
+look-ahead: future members beat the index portfolio by a median of \medJB\% in
+the year before joining. The bias appears in every Nifty index tested, from
+\ixGapFifty{} points a year for the Nifty 50 to \ixGapSmall{} for the Smallcap
+250. A four-factor model explains only \faGapShareIn\% of the Nifty 500 gap, so
+it shows up as alpha; the same holds for a \faGapRawUs-point gap in an equal-weight S\&P 500.
+The shortcut also changes strategy verdicts: in both India and the US it turns a
+null low-volatility spread into a significant failure. Under traded-value
+weights, the closest size weighting free Indian data allow, the Nifty 500 gap
+shrinks to \tvFullGap{} points and the mid- and small-cap gaps vanish, so the
+headline magnitude applies to equal-weight designs.
 \end{abstract}
 
 \section{Introduction}
@@ -70,8 +55,7 @@ performed in the past, which is not something an investor could have known. The
 problem is old and well documented for US mutual funds and stocks
 \citep{brown1992,elton1996,carhart2002,shumway1997}, but evidence for India is
 thin, largely because free historical index membership and delisted-company prices
-have not been available together. Practitioner guidance in India warns against the
-shortcut without measuring it.
+have not been available together.
 
 This paper measures it for the Nifty 500, a broad and widely used Indian equity
 index, made up of the 500 largest eligible companies listed on NSE. It
@@ -426,8 +410,8 @@ magnitude, not as a replication.
 
 \subsection{Weighting by traded value}\label{sec:tvweight}
 
-Every figure so far is equal weight. Index funds and most institutional
-backtests weight by size, and \citet{ranse2026} finds that value weighting can
+Every figure so far is equal weight. Index funds and many institutional
+portfolios weight by size, and \citet{ranse2026} finds that value weighting can
 reverse the sign of the bias in small caps. NSE publishes no free history of
 share counts, but its daily files record the rupees traded in every stock, which
 rise with company size. A fifth plan, committed before any traded value was
@@ -441,7 +425,8 @@ the equal-weight gap from Table~\ref{tab:indices}. CAGR in percent a year; gap,
 Shapley parts and change from equal weight in points a year, 95\%
 block-bootstrap intervals in brackets. Reading as fixed in the plan.}
 \label{tab:tvweight}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrlrrll}
 \toprule
 Index & EW gap & $P_0$ & $T$ & Gap & Surv. & Look. & Change & Reading\\
@@ -672,7 +657,8 @@ size but also attention; a market-value result could differ.
 adjusted, and corporate-action text is parsed by rules. Agreement with Yahoo where
 both exist (\agree\% within one point) limits but does not rule out errors.
 \item \textbf{Membership.} The history is an independent reconstruction, not
-exchange data; it matched six archived lists but cannot be checked against every
+exchange data; it matched all fourteen archived lists tried (six for the Nifty
+500, eight for the other indices) but cannot be checked against every
 change.
 \item \textbf{US prices.} Free sources price only \usLeavers\% of US leavers'
 member-months, so the US strategy results are labelled incomplete; a bound changes
@@ -696,7 +682,9 @@ weights), more than doubling the eleven-year
 growth of an equal-weight portfolio and inflating its Sharpe ratio by about 60\%.
 Roughly half of the error is survivorship and half is look-ahead, and most of the
 survivorship part comes from companies that shrank out of the index rather than
-failed. Because index membership follows past returns, any universe defined at
+failed. The same error appears in the Nifty 50, Midcap 150 and Smallcap 250 under
+equal weights, and persists, smaller, for the large-company lists when bigger and
+busier stocks weigh more. Because index membership follows past returns, any universe defined at
 the end of a sample selects on the outcome being tested, and in both India and
 the US that selection is enough to make low-volatility investing look like a
 significant failure when on the real lists it was neither good nor bad. Nor does a
@@ -711,6 +699,16 @@ code to do so accompanies this paper.
 Agarwalla, S.~K., Jacob, J., and Varma, J.~R. (2014).
 \newblock Four factor model in {I}ndian equities market.
 \newblock Working Paper 2013-09-05, Indian Institute of Management Ahmedabad.
+
+\bibitem[Ang et~al.(2006)]{ang2006}
+Ang, A., Hodrick, R.~J., Xing, Y., and Zhang, X. (2006).
+\newblock The cross-section of volatility and expected returns.
+\newblock {\em Journal of Finance}, 61(1):259--299.
+
+\bibitem[Aultman(2026)]{fja2026}
+Aultman, F.~J. (2026).
+\newblock sp500: current and historical lists of {S\&P} 500 components since 1996.
+\newblock \url{https://github.com/fja05680/sp500}, commit f4ded53, MIT licence.
 
 \bibitem[Banz and Breen(1986)]{banz1986}
 Banz, R.~W. and Breen, W.~J. (1986).
@@ -742,21 +740,6 @@ Elton, E.~J., Gruber, M.~J., and Blake, C.~R. (1996).
 \newblock Survivor bias and mutual fund performance.
 \newblock {\em Review of Financial Studies}, 9(4):1097--1120.
 
-\bibitem[Ang et~al.(2006)]{ang2006}
-Ang, A., Hodrick, R.~J., Xing, Y., and Zhang, X. (2006).
-\newblock The cross-section of volatility and expected returns.
-\newblock {\em Journal of Finance}, 61(1):259--299.
-
-\bibitem[Aultman(2026)]{fja2026}
-Aultman, F.~J. (2026).
-\newblock sp500: current and historical lists of {S\&P} 500 components since 1996.
-\newblock \url{https://github.com/fja05680/sp500}, commit f4ded53, MIT licence.
-
-\bibitem[George and Hwang(2004)]{george2004}
-George, T.~J. and Hwang, C.-Y. (2004).
-\newblock The 52-week high and momentum investing.
-\newblock {\em Journal of Finance}, 59(5):2145--2176.
-
 \bibitem[Fama and French(1993)]{famafrench1993}
 Fama, E.~F. and French, K.~R. (1993).
 \newblock Common risk factors in the returns on stocks and bonds.
@@ -766,6 +749,11 @@ Fama, E.~F. and French, K.~R. (1993).
 French, K.~R. (2026).
 \newblock Data library: U.S. research returns (factors and momentum, monthly; files built from the 202610 CRSP database).
 \newblock \url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}.
+
+\bibitem[George and Hwang(2004)]{george2004}
+George, T.~J. and Hwang, C.-Y. (2004).
+\newblock The 52-week high and momentum investing.
+\newblock {\em Journal of Finance}, 59(5):2145--2176.
 
 \bibitem[Harris and Gurel(1986)]{harris1986}
 Harris, L. and Gurel, E. (1986).

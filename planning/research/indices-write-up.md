@@ -45,7 +45,7 @@ checks the recent lists more than the old ones. NSE's own price files cover
 
 Ranse (2026) reports 4.94 points a year for the Smallcap 250 over 2016–2025, by
 comparing today's members with every company that was ever a member. Built
-that way here, the figure is **7.6 points** (95% range 4.9 to 10.3). The member
+that way here, the figure is **7.5 points** (95% range 4.9 to 10.3). The member
 lists, price adjustments and months differ, so this is the same direction and
 size range, not a replication.
 
