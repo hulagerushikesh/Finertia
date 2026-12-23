@@ -1,0 +1,564 @@
+{
+  "plan": "planning/research/indices-plan.md",
+  "settings": {
+    "common_window": [
+      "2016-05",
+      "2025-12"
+    ],
+    "nifty50_full_window": [
+      "2015-01",
+      "2025-12"
+    ],
+    "today": "2025-12-31",
+    "bootstrap": {
+      "block_months": 6,
+      "draws": 5000,
+      "seed": 2026
+    }
+  },
+  "common_window": {
+    "NIFTY50": {
+      "companies": 80,
+      "today_members": 51,
+      "average_names": {
+        "P0": 50.2,
+        "PS": 39.7,
+        "PU": 61.5,
+        "T": 51.0
+      },
+      "gap": {
+        "value": 0.0711,
+        "ci95": [
+          0.0452,
+          0.1019
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.032,
+        "ci95": [
+          0.0163,
+          0.0481
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0391,
+        "ci95": [
+          0.0185,
+          0.0624
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.036,
+        "ci95": [
+          0.0199,
+          0.0545
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0352,
+        "ci95": [
+          0.0208,
+          0.0508
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0336,
+        "ci95": [
+          0.019,
+          0.0492
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0376,
+        "ci95": [
+          0.0193,
+          0.0585
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1524,
+        "PS": 0.1844,
+        "PU": 0.1884,
+        "T": 0.2235
+      },
+      "main_source": "lookahead",
+      "coverage": {
+        "member_months": 5852,
+        "covered": 0.9988,
+        "leavers": 0.9967,
+        "leaver_companies": 29,
+        "complete": true
+      },
+      "factor_alpha": {
+        "raw_yearly": 0.0599,
+        "raw_t": 5.31,
+        "four": {
+          "alpha_yearly": 0.0487,
+          "alpha_t": 4.61,
+          "r2": 0.267,
+          "months": 116,
+          "loadings": {
+            "MKT": {
+              "beta": 0.008,
+              "t": 0.4
+            },
+            "SMB": {
+              "beta": 0.071,
+              "t": 2.68
+            },
+            "HML": {
+              "beta": -0.029,
+              "t": -1.19
+            },
+            "MOM": {
+              "beta": 0.108,
+              "t": 4.41
+            }
+          }
+        }
+      }
+    },
+    "NIFTYMIDCAP150": {
+      "companies": 352,
+      "today_members": 150,
+      "average_names": {
+        "P0": 150.0,
+        "PS": 79.9,
+        "PU": 220.1,
+        "T": 150.0
+      },
+      "gap": {
+        "value": 0.0713,
+        "ci95": [
+          0.0368,
+          0.1096
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0527,
+        "ci95": [
+          0.0311,
+          0.0755
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0186,
+        "ci95": [
+          -0.0079,
+          0.0485
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0272,
+        "ci95": [
+          0.0101,
+          0.0466
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0441,
+        "ci95": [
+          0.0253,
+          0.0646
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0484,
+        "ci95": [
+          0.0289,
+          0.0692
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0229,
+        "ci95": [
+          0.0015,
+          0.0472
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1784,
+        "PS": 0.2312,
+        "PU": 0.2056,
+        "T": 0.2497
+      },
+      "main_source": "survivorship",
+      "coverage": {
+        "member_months": 17691,
+        "covered": 0.9998,
+        "leavers": 0.9996,
+        "leaver_companies": 202,
+        "complete": true
+      },
+      "factor_alpha": {
+        "raw_yearly": 0.0582,
+        "raw_t": 3.93,
+        "four": {
+          "alpha_yearly": 0.0448,
+          "alpha_t": 3.7,
+          "r2": 0.087,
+          "months": 116,
+          "loadings": {
+            "MKT": {
+              "beta": -0.005,
+              "t": -0.28
+            },
+            "SMB": {
+              "beta": -0.043,
+              "t": -1.59
+            },
+            "HML": {
+              "beta": 0.047,
+              "t": 1.75
+            },
+            "MOM": {
+              "beta": 0.062,
+              "t": 2.56
+            }
+          }
+        }
+      }
+    },
+    "NIFTYSMALLCAP250": {
+      "companies": 658,
+      "today_members": 250,
+      "average_names": {
+        "P0": 250.1,
+        "PS": 111.5,
+        "PU": 388.6,
+        "T": 250.0
+      },
+      "gap": {
+        "value": 0.1289,
+        "ci95": [
+          0.0912,
+          0.1741
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0992,
+        "ci95": [
+          0.0714,
+          0.1344
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0297,
+        "ci95": [
+          0.0024,
+          0.0593
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0428,
+        "ci95": [
+          0.0274,
+          0.0608
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0861,
+        "ci95": [
+          0.062,
+          0.1155
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0926,
+        "ci95": [
+          0.0678,
+          0.1234
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0362,
+        "ci95": [
+          0.0157,
+          0.0596
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1452,
+        "PS": 0.2443,
+        "PU": 0.1879,
+        "T": 0.274
+      },
+      "main_source": "survivorship",
+      "coverage": {
+        "member_months": 29632,
+        "covered": 0.9991,
+        "leavers": 0.9983,
+        "leaver_companies": 408,
+        "complete": true
+      },
+      "factor_alpha": {
+        "raw_yearly": 0.1087,
+        "raw_t": 8.8,
+        "four": {
+          "alpha_yearly": 0.1024,
+          "alpha_t": 7.85,
+          "r2": 0.039,
+          "months": 116,
+          "loadings": {
+            "MKT": {
+              "beta": 0.011,
+              "t": 0.55
+            },
+            "SMB": {
+              "beta": -0.025,
+              "t": -1.08
+            },
+            "HML": {
+              "beta": 0.04,
+              "t": 1.31
+            },
+            "MOM": {
+              "beta": 0.004,
+              "t": 0.15
+            }
+          }
+        }
+      }
+    },
+    "NIFTY500": {
+      "companies": 869,
+      "today_members": 501,
+      "average_names": {
+        "P0": 501.0,
+        "PS": 361.3,
+        "PU": 640.7,
+        "T": 501.0
+      },
+      "gap": {
+        "value": 0.1058,
+        "ci95": [
+          0.0822,
+          0.1343
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.057,
+        "ci95": [
+          0.0416,
+          0.0732
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0488,
+        "ci95": [
+          0.027,
+          0.0755
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0405,
+        "ci95": [
+          0.0251,
+          0.0598
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0653,
+        "ci95": [
+          0.0515,
+          0.0802
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0611,
+        "ci95": [
+          0.0469,
+          0.0763
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0447,
+        "ci95": [
+          0.0262,
+          0.0677
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1579,
+        "PS": 0.2149,
+        "PU": 0.1984,
+        "T": 0.2637
+      },
+      "main_source": "survivorship",
+      "coverage": {
+        "member_months": 58670,
+        "covered": 0.9993,
+        "leavers": 0.9981,
+        "leaver_companies": 368,
+        "complete": true
+      },
+      "factor_alpha": {
+        "raw_yearly": 0.0883,
+        "raw_t": 10.64,
+        "four": {
+          "alpha_yearly": 0.0803,
+          "alpha_t": 9.9,
+          "r2": 0.107,
+          "months": 116,
+          "loadings": {
+            "MKT": {
+              "beta": 0.006,
+              "t": 0.51
+            },
+            "SMB": {
+              "beta": -0.033,
+              "t": -2.72
+            },
+            "HML": {
+              "beta": 0.029,
+              "t": 2.01
+            },
+            "MOM": {
+              "beta": 0.028,
+              "t": 2.04
+            }
+          }
+        }
+      }
+    }
+  },
+  "nifty50_full_window": {
+    "companies": 86,
+    "today_members": 51,
+    "average_names": {
+      "P0": 49.8,
+      "PS": 38.5,
+      "PU": 62.3,
+      "T": 51.0
+    },
+    "gap": {
+      "value": 0.0772,
+      "ci95": [
+        0.0524,
+        0.1047
+      ]
+    },
+    "survivorship_path_a": {
+      "value": 0.0303,
+      "ci95": [
+        0.0158,
+        0.0448
+      ]
+    },
+    "lookahead_path_a": {
+      "value": 0.0469,
+      "ci95": [
+        0.0255,
+        0.0703
+      ]
+    },
+    "lookahead_path_b": {
+      "value": 0.0429,
+      "ci95": [
+        0.0252,
+        0.0626
+      ]
+    },
+    "survivorship_path_b": {
+      "value": 0.0343,
+      "ci95": [
+        0.0212,
+        0.0481
+      ]
+    },
+    "survivorship_shapley": {
+      "value": 0.0323,
+      "ci95": [
+        0.0186,
+        0.0462
+      ],
+      "material": true
+    },
+    "lookahead_shapley": {
+      "value": 0.0449,
+      "ci95": [
+        0.0253,
+        0.0662
+      ],
+      "material": true
+    },
+    "yearly_return": {
+      "P0": 0.1219,
+      "PS": 0.1522,
+      "PU": 0.1648,
+      "T": 0.1992
+    },
+    "main_source": "lookahead",
+    "coverage": {
+      "member_months": 6657,
+      "covered": 0.9989,
+      "leavers": 0.9974,
+      "leaver_companies": 35,
+      "complete": true
+    },
+    "factor_alpha": {
+      "raw_yearly": 0.0665,
+      "raw_t": 5.61,
+      "four": {
+        "alpha_yearly": 0.0545,
+        "alpha_t": 5.38,
+        "r2": 0.196,
+        "months": 132,
+        "loadings": {
+          "MKT": {
+            "beta": 0.012,
+            "t": 0.5
+          },
+          "SMB": {
+            "beta": 0.056,
+            "t": 2.23
+          },
+          "HML": {
+            "beta": -0.026,
+            "t": -1.17
+          },
+          "MOM": {
+            "beta": 0.106,
+            "t": 4.29
+          }
+        }
+      }
+    }
+  },
+  "size_pattern": {
+    "gaps": {
+      "NIFTY50": 0.0711,
+      "NIFTYMIDCAP150": 0.0713,
+      "NIFTYSMALLCAP250": 0.1289
+    },
+    "holds": true,
+    "smallcap_minus_nifty50": {
+      "value": 0.0578,
+      "ci95": [
+        0.0173,
+        0.0993
+      ]
+    },
+    "clear": true
+  },
+  "ranse_style_smallcap250": {
+    "todays_list": 0.274,
+    "ever_members": 0.1985,
+    "difference": {
+      "value": 0.0755,
+      "ci95": [
+        0.0492,
+        0.1026
+      ]
+    },
+    "ranse_2026_reported": 0.0494
+  }
+}

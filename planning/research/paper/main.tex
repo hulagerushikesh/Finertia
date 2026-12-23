@@ -17,7 +17,7 @@
 Survivorship and Look-Ahead Bias in Indian and US Equity Backtests}
 \author{Rushikesh Hulage\thanks{Independent researcher. All code, the membership
 data, and a script that re-computes every number in this paper from NSE's public
-daily price files are at \url{https://github.com/hulagerushikesh/Finertia}. Three
+daily price files are at \url{https://github.com/hulagerushikesh/Finertia}. Four
 analysis plans were committed to the repository before any result in Sections
 5--8 was computed. Not investment advice.}}
 \date{Working paper, December 2026}
@@ -54,7 +54,9 @@ spread on the real lists but appears to fail significantly on today's lists,
 because the current list keeps the volatile companies that went on to succeed.
 Standard factor models do not absorb the bias: a four-factor model explains only
 \faGapShareIn\% of the gap in India and \faGapShareUs\% of a \faGapRawUs-point gap
-in an equal-weight S\&P 500; the rest is significant alpha.
+in an equal-weight S\&P 500; the rest is significant alpha. The bias is not
+specific to one index: over 2016--2025 it is \ixGapFifty{} points a year for the
+Nifty 50, \ixGapMid{} for the Midcap 150 and \ixGapSmall{} for the Smallcap 250.
 \end{abstract}
 
 \section{Introduction}
@@ -70,7 +72,8 @@ shortcut without measuring it.
 
 This paper measures it for the Nifty 500, a broad and widely used Indian equity
 index, made up of the 500 largest eligible companies listed on NSE. It
-makes five contributions.
+makes five contributions, and repeats the measurement on the Nifty 50, Midcap
+150 and Smallcap 250.
 
 \paragraph{Data.} I combine an independent, openly licensed reconstruction of the
 Nifty 500's membership from NSE Indices press releases \citep{marketcalls2026},
@@ -115,9 +118,11 @@ ranks (estimated 85--90\% historical accuracy), compares today's members with th
 all companies that were ever members, and does not describe adjusting prices for
 splits or bonuses. The design here differs on each point: membership comes
 from official change notices, the honest benchmark holds each company only while
-it is a member, and returns are adjusted for corporate actions. The two estimates
-are therefore not directly comparable, and I do not claim either supersedes the
-other.
+it is a member, and returns are adjusted for corporate actions. The headline
+estimates are therefore not directly comparable, and I do not claim either
+supersedes the other. Section~\ref{sec:indices} measures the Smallcap 250 here as
+well, both with this paper's design (\ixGapSmall{} points) and with Ranse's
+comparison of today's members against all ever-members (\ixRanseStyle{} points).
 
 \section{Related literature}
 
@@ -142,7 +147,8 @@ a change, the horizon that matters for a backtest.
 \paragraph{India.} \citet{agarwalla2014} build Indian Fama--French and momentum
 factors from CMIE Prowess and adjust for vanishing companies, finding the
 adjustment matters mainly before 2000. \citet{ranse2026} is, to my knowledge, the
-only study that measures index-list survivorship bias for an NSE index directly.
+only study that measures index-list survivorship bias for an NSE index directly;
+Section~\ref{sec:indices} gives a like-for-like figure for its index.
 
 \section{Data}
 
@@ -368,6 +374,52 @@ gap per year is already \hzShort{} points for a two-year backtest and lies betwe
 grow much with length; the cumulative error does, because it compounds. A short
 backtest on a current list is not a safe shortcut.
 
+\subsection{Other indices: Nifty 50, Midcap 150 and Smallcap 250}\label{sec:indices}
+
+A fourth plan, committed before any return was computed, repeats the measurement
+on three more indices from the same reconstruction \citep{marketcalls2026}. I
+checked their histories against eight archived official lists that the upstream
+validation did not use; all eight match exactly, though six date from 2025--26.
+The Midcap 150 and Smallcap 250 histories start in April 2016, so all four indices
+are compared over May 2016--December 2025. NSE's files price at least
+\ixMinLeavers\% of leavers' member-months in every index.
+
+\begin{table}[t]
+\centering
+\caption{The shortcut by index, May 2016--December 2025. Equal weight, monthly.
+CAGR in percent a year; gap and Shapley parts in points a year, 95\%
+block-bootstrap interval in brackets; four-factor alpha of the monthly gap with
+Newey--West $t$; coverage of leavers' member-months.}
+\label{tab:indices}
+\small
+\begin{tabular}{lrrrlrrrr}
+\toprule
+Index & Firms & $P_0$ & $T$ & Gap & Surv. & Look. & Alpha ($t$) & Leavers\\
+\midrule
+\indexrows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:indices} shows that the bias is not a feature of one index. Even
+the Nifty 50, the 50 largest companies with only a few changes a year,
+is overstated by \ixGapFifty{} points a year (\ixFiftyFull{} over the paper's full
+2015--2025 window). The Smallcap 250 is overstated most, by \ixGapSmall{} points,
+and mostly through survivorship (\ixSurvSmall{} points), consistent with the
+Nifty 500 finding that companies fall sharply in the year before they leave. The plan expected the gap to grow as company
+size falls. It does, but only between the large-and-mid group and small caps: the
+Nifty 50 and Midcap 150 gaps are almost identical (\ixGapFifty{} and \ixGapMid{}),
+while the Smallcap 250 gap exceeds the Nifty 50's by \ixSmallMinusFifty{} points
+\ixSmallMinusFiftyCi. In every index the gap survives a four-factor adjustment as
+significant alpha.
+
+\paragraph{Comparison with \citet{ranse2026}.} Built the way that study builds it,
+today's Smallcap 250 members against every company that was a member at any time,
+held whenever it traded, the figure here is \ixRanseStyle{} points a year
+\ixRanseStyleCi, against Ranse's 4.94 over 2016--2025. Membership, price
+adjustment and window all differ, so I read the two as the same sign and order of
+magnitude, not as a replication.
+
 \section{Does the shortcut change which strategies work? India and the US}\label{sec:strategies}
 
 Researchers rarely care about an index return for its own sake. The question that
@@ -580,7 +632,7 @@ understated, since missing leaver-months drop out of the point-in-time portfolio
 companies, not from the Nifty 500, and the four-factor model is the richest
 available for India; profitability and investment factors are tested for the US
 only.
-\item \textbf{Scope.} The decomposition uses one index, one decade, one market, a strongly rising market
+\item \textbf{Scope.} The decomposition covers four Indian indices and one decade, a strongly rising market
 for mid and small caps. The magnitude should not be carried to other periods
 without re-measurement.
 \end{itemize}
