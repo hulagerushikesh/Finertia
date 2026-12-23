@@ -177,7 +177,36 @@ def main() -> None:
         m[f"faLvDistMktT{tag}"] = f"{lv['t']:.2f}"
     m["faGapAlphaUsFive"] = pct(fa["us"]["gap"]["gap"]["ff5_mom"]["alpha_yearly"])
 
-    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json and factors.json; do not edit."]
+    # Other indices (indices.json).
+    ix = json.loads((RES / "indices.json").read_text())
+    labels = {"NIFTY50": "Nifty 50", "NIFTYMIDCAP150": "Midcap 150", "NIFTYSMALLCAP250": "Smallcap 250",
+              "NIFTY500": "Nifty 500"}
+    tags = {"NIFTY50": "Fifty", "NIFTYMIDCAP150": "Mid", "NIFTYSMALLCAP250": "Small", "NIFTY500": "Five"}
+    irows = []
+    for k, nm in labels.items():
+        r = ix["common_window"][k]
+        fa4 = r["factor_alpha"]["four"]
+        irows.append(f"{nm} & {r['companies']} & {pct(r['yearly_return']['P0'])} & {pct(r['yearly_return']['T'])} & "
+                     f"{pct(r['gap']['value'])} {ci(r['gap'])} & {pct(r['survivorship_shapley']['value'])} & "
+                     f"{pct(r['lookahead_shapley']['value'])} & {pct(fa4['alpha_yearly'])} ({fa4['alpha_t']:.2f}) & "
+                     f"{pct(r['coverage']['leavers'])} \\\\")
+        m[f"ixGap{tags[k]}"] = pct(r["gap"]["value"])
+        m[f"ixGapCi{tags[k]}"] = ci(r["gap"])
+        m[f"ixSurv{tags[k]}"] = pct(r["survivorship_shapley"]["value"])
+        m[f"ixLook{tags[k]}"] = pct(r["lookahead_shapley"]["value"])
+    m["indexrows"] = "%\n" + "\n".join(irows)
+    sp = ix["size_pattern"]["smallcap_minus_nifty50"]
+    m["ixSmallMinusFifty"] = pct(sp["value"])
+    m["ixSmallMinusFiftyCi"] = ci(sp)
+    m["ixFiftyFull"] = pct(ix["nifty50_full_window"]["gap"]["value"])
+    m["ixFiftyFullCi"] = ci(ix["nifty50_full_window"]["gap"])
+    rs = ix["ranse_style_smallcap250"]
+    m["ixRanseStyle"] = pct(rs["difference"]["value"])
+    m["ixRanseStyleCi"] = ci(rs["difference"])
+    m["ixMinLeavers"] = pct(min(ix["common_window"][k]["coverage"]["leavers"] for k in labels))
+
+    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json "
+             "and indices.json; do not edit."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     DIR.mkdir(parents=True, exist_ok=True)
     (DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
