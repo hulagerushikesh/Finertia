@@ -19,7 +19,9 @@ import universes
 router = APIRouter()
 
 # The indexes a scan may cover — every tracked list.
-SCANNABLE = ("nifty50", "niftynext50", "nasdaq100", "sp500")
+SCANNABLE = ("nifty50", "niftynext50", "nasdaq100", "sp500", "nifty50_history")
+
+UNPRICED = "no longer priced by Yahoo (merged or delisted), so it is missing from this scan"
 
 # Closes only, keyed (ticker, start, end): ten years of one stock is ~20 kB,
 # so three S&P 500 scans' worth fits in ~30 MB. Separate from data.py's L1 so
@@ -60,6 +62,22 @@ def _scan(req: ScanRequest, uid: str, profile: dict) -> dict:
     else:
         universe = universes.load(req.universe)
     tickers = universe["tickers"]
+    # One task per row: (ticker, member_from, member_to). A today's-list scan
+    # tests each stock over the whole range; a point-in-time scan tests each
+    # company only while it was a member, one row per membership spell.
+    tasks, unpriced = [(t, None, None) for t in tickers], []
+    if "companies" in universe:
+        tasks = []
+        for c in universe["companies"]:
+            for a, b in c["spells"]:
+                lo, hi = max(a, req.start), min(b or req.end, req.end)
+                if lo >= hi:
+                    continue
+                if not c["priced"]:
+                    unpriced.append({"ticker": c["ticker"], "name": c["name"], "member_from": lo, "member_to": hi})
+                    continue
+                tasks.append((c["ticker"], lo, hi))
+        tickers = sorted({t for t, _, _ in tasks})
 
     # Closes already in this instance's scan cache; the rest in one batched
     # read from the store.
@@ -79,15 +97,16 @@ def _scan(req: ScanRequest, uid: str, profile: dict) -> dict:
             closes.attrs = dict(df.attrs)
             _closes.put((t, req.start, req.end), closes)
             frames[t] = closes
-    frames = [frames[t] for t in tickers]
 
     rows = []
     with step("scan_compute"):
-        for t, df in zip(tickers, frames):
+        for t, lo, hi in tasks:
+            df = frames[t]
             if isinstance(df, NotCachedError):
                 rows.append({"ticker": t, "status": "skipped", "reason": str(df)})
             else:
-                rows.append(scan_one(req, t, df))
+                rows.append(scan_one(req, t, df, lo, hi))
+        rows += [{**u, "status": "skipped", "reason": UNPRICED} for u in unpriced]
     summary = summarise(rows)
     if summary["ran"] == 0:
         raise HTTPException(status_code=503, detail="No stored prices for this index and range yet.")
@@ -101,6 +120,11 @@ def _scan(req: ScanRequest, uid: str, profile: dict) -> dict:
         "universe": req.universe,
         "universe_title": universe["title"],
         "universe_as_of": universe["as_of"],
+        # How the stocks were chosen: today's list (the survivorship shortcut
+        # the research paper measures), members at the time, or the user's own.
+        "membership": ("watchlist" if req.universe == WATCHLIST
+                       else "point_in_time" if "companies" in universe else "todays_list"),
+        "unpriced": unpriced,
         "strategy": req.strategy,
         "start": req.start,
         "end": req.end,

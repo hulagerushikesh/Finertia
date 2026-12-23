@@ -30,29 +30,59 @@ ALPHA = 0.05
 KEEP = ("total_return", "annualized_return", "sharpe_ratio", "max_drawdown", "num_trades")
 
 
-def scan_one(req, ticker: str, df: pd.DataFrame) -> dict:
+MIN_MEMBER_BARS = 20
+
+
+def scan_one(req, ticker: str, df: pd.DataFrame, member_from: str | None = None,
+             member_to: str | None = None) -> dict:
     """One stock's row. Never raises: a stock that cannot be run is a row
-    saying why, so one short listing does not sink the whole scan."""
+    saying why, so one short listing does not sink the whole scan.
+
+    member_from / member_to (a point-in-time scan) limit the result to the
+    days the company was in the index, end exclusive. Prices before
+    member_from still warm the indicators up, as an investor watching the
+    stock would have had them; only the member days are scored.
+    """
     # Under "auto" each stock pays its own market's cost; model_copy skips
     # the validators that would otherwise have set it.
     one = req.model_copy(update={"ticker": ticker, "transaction_cost": req.cost_for(ticker)})
+    base = {"ticker": ticker}
+    if member_from:
+        base.update(member_from=member_from, member_to=member_to)
+    if member_to:
+        df = df[df.index < pd.Timestamp(member_to)]
     try:
         close, _, engine_out, benchmark, _ = simulate(one, df)
     except HTTPException as exc:
-        return {"ticker": ticker, "status": "skipped", "reason": str(exc.detail)}
+        return {**base, "status": "skipped", "reason": str(exc.detail)}
     except ValueError as exc:
-        return {"ticker": ticker, "status": "skipped", "reason": str(exc)}
+        return {**base, "status": "skipped", "reason": str(exc)}
 
     net = engine_out["net_return"].fillna(0)
-    m = compute_metrics(net, engine_out["equity_curve"].fillna(1), engine_out["drawdown"].fillna(0),
-                        engine_out["position"])
+    equity = engine_out["equity_curve"].fillna(1)
+    drawdown = engine_out["drawdown"].fillna(0)
+    position = engine_out["position"]
     hold_daily = benchmark.pct_change().fillna(0)
     hold_total = float(benchmark.iloc[-1] / benchmark.iloc[0] - 1)
+    if member_from:
+        keep = close.index >= pd.Timestamp(member_from)
+        if keep.sum() < MIN_MEMBER_BARS:
+            return {**base, "status": "skipped",
+                    "reason": f"a member for under {MIN_MEMBER_BARS} trading days in this range"}
+        first = int(keep.argmax())
+        # Holding starts from the close before the first member day, the same
+        # point the strategy's first member-day return is measured from.
+        start_level = float(benchmark.iloc[first - 1]) if first > 0 else float(benchmark.iloc[0])
+        hold_total = float(benchmark.iloc[-1] / start_level - 1)
+        close, net, position, hold_daily = close[keep], net[keep], position[keep], hold_daily[keep]
+        equity = (1 + net).cumprod()
+        drawdown = equity / equity.cummax() - 1
+    m = compute_metrics(net, equity, drawdown, position)
     # bootstrap=False: no resample is drawn at all. A single throwaway path
     # (the old resamples=1) was still three quarters of each stock's time.
     test = sharpe_difference_test(net, hold_daily, bootstrap=False)
 
-    row = {"ticker": ticker, "status": "ok", "bars": int(len(close))}
+    row = {**base, "status": "ok", "bars": int(len(close))}
     row.update({k: m[k] for k in KEEP})
     row["hold_total_return"] = round(hold_total, 6)
     row["excess_return"] = round(m["total_return"] - hold_total, 6)
