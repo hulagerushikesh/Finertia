@@ -6,6 +6,11 @@ Index membership changes a few times a year; the lists are refreshed by hand
 never depends on a page that can move.
 
 Symbols are Yahoo's: "BRK-B" not "BRK.B", and ".NS" on every NSE listing.
+
+nifty50_history is different: every company in the Nifty 50 since 2015 with
+its membership dates ("companies"), for scans that test each company only
+while it was a member. Its "tickers" are the companies Yahoo can still price;
+the nightly load keeps those fresh like any other list.
 """
 
 from __future__ import annotations
@@ -15,7 +20,7 @@ from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NAMES = ("sp500", "nasdaq100", "nifty50", "niftynext50")
+NAMES = ("sp500", "nasdaq100", "nifty50", "niftynext50", "nifty50_history")
 
 
 @lru_cache(maxsize=None)

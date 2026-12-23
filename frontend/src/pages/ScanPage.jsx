@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 export const UNIVERSES = [
   { id: "nifty50", label: "Nifty 50" },
+  { id: "nifty50_history", label: "Nifty 50, members at the time" },
   { id: "niftynext50", label: "Nifty Next 50" },
   { id: "nasdaq100", label: "Nasdaq-100" },
   { id: "sp500", label: "S&P 500", slow: true },
@@ -36,6 +37,52 @@ const COLUMNS = [
   ["num_trades", "Trades", "int"],
   ["p_value", "p", "p"],
 ];
+
+// The working paper that measured the today's-list shortcut (planning/research/paper).
+export const PAPER_URL = "https://github.com/hulagerushikesh/Finertia/blob/main/planning/research/paper/main.pdf";
+
+const year = (d) => String(d || "").slice(0, 4);
+
+/** What the way the stocks were chosen does to the result, in one note. */
+export function MembershipNote({ result, onPick }) {
+  if (result.membership === "todays_list") {
+    const isNifty50 = result.universe === "nifty50";
+    return (
+      <p className="text-xs text-graphite mt-4 leading-relaxed max-w-prose border-l-2 border-warn pl-3" data-testid="membership-note">
+        These are today&rsquo;s members ({result.universe_title}, list of {result.universe_as_of}), tested over
+        past years. Companies that left the index are missing, and companies that joined later are counted
+        before they earned their place, so past results look better than an investor at the time could have
+        had. Our research measured this at about 7 points a year for an equal-weight Nifty 50 over
+        2016&ndash;2025.{" "}
+        {isNifty50 && (
+          <button type="button" className="text-pencil hover:underline" onClick={onPick}>
+            Scan the members at the time instead.
+          </button>
+        )}{" "}
+        <a href={PAPER_URL} target="_blank" rel="noreferrer" className="text-pencil hover:underline">
+          Read the paper
+        </a>
+      </p>
+    );
+  }
+  if (result.membership === "point_in_time") {
+    const gone = result.unpriced || [];
+    return (
+      <p className="text-xs text-graphite mt-4 leading-relaxed max-w-prose border-l-2 border-gain pl-3" data-testid="membership-note">
+        Each company is tested only while it was in the Nifty 50, so companies that later left are included
+        and companies that joined later are not counted early.
+        {gone.length > 0 &&
+          ` ${gone.length} ${gone.length === 1 ? "member" : "members"} from this period can no longer be priced (merged or delisted): ${gone
+            .map((u) => u.name)
+            .join(", ")}. Their absence still flatters the result slightly.`}{" "}
+        <a href={PAPER_URL} target="_blank" rel="noreferrer" className="text-pencil hover:underline">
+          Why this matters
+        </a>
+      </p>
+    );
+  }
+  return null;
+}
 
 const fmt = (kind, v) => {
   if (v === null || v === undefined) return "—";
@@ -267,6 +314,14 @@ export default function ScanPage() {
               {result.universe === "watchlist" &&
                 " You chose these stocks, so the count describes them only, not the market they come from."}
             </p>
+            <MembershipNote
+              result={result}
+              onPick={() => {
+                setUniverse("nifty50_history");
+                setListId(null);
+                setResult(null);
+              }}
+            />
           </div>
 
           <div className="mt-5 overflow-x-auto -mx-4 sm:mx-0">
@@ -291,13 +346,20 @@ export default function ScanPage() {
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <TableRow key={r.ticker} data-testid="scan-row" className="cursor-pointer" onClick={() => open(r.ticker)}>
+                  <TableRow key={`${r.ticker}-${r.member_from || ""}`} data-testid="scan-row" className="cursor-pointer" onClick={() => open(r.ticker)}>
                     {COLUMNS.map(([key, , kind]) => (
                       <TableCell key={key} className={cn(kind !== "text" ? "text-right" : "text-foreground", tone(kind, r[key]))}>
                         {key === "ticker" ? (
-                          <button type="button" className="hover:underline" onClick={(e) => { e.stopPropagation(); open(r.ticker); }}>
-                            {r.ticker}
-                          </button>
+                          <>
+                            <button type="button" className="hover:underline" onClick={(e) => { e.stopPropagation(); open(r.ticker); }}>
+                              {r.ticker}
+                            </button>
+                            {r.member_from && (
+                              <span className="block text-2xs text-faint">
+                                member {year(r.member_from)}&ndash;{r.member_to >= result.end ? "end" : year(r.member_to)}
+                              </span>
+                            )}
+                          </>
                         ) : (
                           fmt(kind, r[key])
                         )}

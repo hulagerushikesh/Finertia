@@ -237,3 +237,74 @@ def test_when_the_queue_is_down_the_scan_says_so(scanning, monkeypatch):
     monkeypatch.setattr(jobs, "_cloud_task", lambda job_id: (_ for _ in ()).throw(RuntimeError("down")))
     r = client.post("/api/jobs/scan", json=BODY, headers=AUTH)
     assert r.status_code == 503
+
+
+# ── members at the time (nifty50_history) ───────────────────────────────────
+
+HISTORY = {
+    "name": "nifty50_history", "title": "Nifty 50, members at the time", "source": "test", "as_of": "2026-12-23",
+    "count": 3, "tickers": ["AAA.NS", "BBB.NS", "CCC.NS"],
+    "companies": [
+        {"ticker": "AAA.NS", "name": "Left in 2022", "priced": True, "spells": [["2015-01-01", "2022-06-30"]]},
+        {"ticker": "BBB.NS", "name": "Joined in 2021", "priced": True, "spells": [["2021-01-01", None]]},
+        {"ticker": "CCC.NS", "name": "Left and came back", "priced": True,
+         "spells": [["2015-01-01", "2021-03-31"], ["2023-09-29", None]]},
+        {"ticker": "EEE.NS", "name": "Merged away", "priced": False, "spells": [["2015-01-01", "2023-07-13"]]},
+        {"ticker": "FFF.NS", "name": "Before the range", "priced": True, "spells": [["2015-01-01", "2018-01-01"]]},
+    ],
+}
+
+
+@pytest.fixture
+def history(scanning, monkeypatch):
+    real = universes.load
+    monkeypatch.setattr(universes, "load", lambda name: HISTORY if name == "nifty50_history" else real(name))
+    return scanning
+
+
+def test_a_point_in_time_scan_tests_each_company_only_while_it_was_a_member(history):
+    client, _ = history
+    body = client.post("/api/scan", json={**BODY, "universe": "nifty50_history"}, headers=AUTH).json()
+    assert body["membership"] == "point_in_time"
+    ok = sorted((r["ticker"], r["member_from"], r["member_to"]) for r in body["rows"] if r["status"] == "ok")
+    assert ok == [
+        ("AAA.NS", "2020-01-01", "2022-06-30"),
+        ("BBB.NS", "2021-01-01", "2026-01-01"),
+        ("CCC.NS", "2020-01-01", "2021-03-31"),
+        ("CCC.NS", "2023-09-29", "2026-01-01"),
+    ]
+    # A company that cannot be priced is named, not silently dropped; one
+    # whose membership ended before the range is not part of the scan at all.
+    assert body["unpriced"] == [{"ticker": "EEE.NS", "name": "Merged away",
+                                 "member_from": "2020-01-01", "member_to": "2023-07-13"}]
+    eee = next(r for r in body["rows"] if r["ticker"] == "EEE.NS")
+    assert eee["status"] == "skipped" and "no longer priced" in eee["reason"]
+    assert not any(r["ticker"] == "FFF.NS" for r in body["rows"])
+
+
+def test_a_member_row_scores_only_the_member_days(history):
+    """Holding the stock is measured from the close before it joined to its
+    last close as a member; the strategy's days outside are not scored."""
+    client, _ = history
+    body = client.post("/api/scan", json={**BODY, "universe": "nifty50_history"}, headers=AUTH).json()
+    row = next(r for r in body["rows"] if r["ticker"] == "BBB.NS")
+    close = data.cached_ohlcv("BBB.NS", "2020-01-01", "2026-01-01", remember=False)["Close"]
+    before = close[close.index < "2021-01-01"].iloc[-1]
+    assert row["hold_total_return"] == pytest.approx(close.iloc[-1] / before - 1, abs=1e-6)
+    assert row["bars"] == int((close.index >= "2021-01-01").sum())
+
+
+def test_todays_list_scans_say_so(scanning):
+    client, _ = scanning
+    body = client.post("/api/scan", json=BODY, headers=AUTH).json()
+    assert body["membership"] == "todays_list" and body["unpriced"] == []
+
+
+def test_the_history_list_is_the_papers_membership():
+    u = universes.load("nifty50_history")
+    assert len(u["companies"]) == 87 and u["count"] == len(u["tickers"])
+    assert set(u["tickers"]) == {c["ticker"] for c in u["companies"] if c["priced"]}
+    hdfc = next(c for c in u["companies"] if c["ticker"] == "HDFC.NS")
+    assert hdfc["priced"] is False and hdfc["spells"] == [["2015-01-01", "2023-07-13"]]
+    today = {c["ticker"] for c in u["companies"] if any(b is None for _, b in c["spells"])}
+    assert len(today) == 50

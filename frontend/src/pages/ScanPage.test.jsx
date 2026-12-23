@@ -301,3 +301,53 @@ describe("scanSentence", () => {
     );
   });
 });
+
+describe("ScanPage — how the stocks were chosen", () => {
+  const TODAY = { ...RESULT, universe: "nifty50", universe_title: "Nifty 50", universe_as_of: "2026-11-27",
+    membership: "todays_list", unpriced: [], end: "2026-01-01" };
+  const PIT = {
+    ...RESULT, universe: "nifty50_history", universe_title: "Nifty 50, members at the time",
+    membership: "point_in_time", end: "2026-01-01",
+    unpriced: [{ ticker: "HDFC.NS", name: "Housing Development Finance Corporation Ltd.", member_from: "2020-01-01", member_to: "2023-07-13" }],
+    rows: [
+      row("CCC.NS", 0.4, { member_from: "2020-01-01", member_to: "2021-03-31" }),
+      row("CCC.NS", 0.6, { member_from: "2023-09-29", member_to: "2026-01-01" }),
+    ],
+  };
+
+  it("warns that today's list flatters the past and offers the members at the time", async () => {
+    api.runScan.mockResolvedValueOnce(TODAY).mockResolvedValueOnce(PIT);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Run scan" }));
+    const note = await screen.findByTestId("membership-note");
+    expect(note).toHaveTextContent("today’s members");
+    expect(note).toHaveTextContent("about 7 points a year");
+    expect(within(note).getByRole("link", { name: "Read the paper" })).toHaveAttribute("href", expect.stringContaining("paper/main.pdf"));
+    await userEvent.click(within(note).getByRole("button", { name: "Scan the members at the time instead." }));
+    expect(screen.getByRole("button", { name: "Nifty 50, members at the time" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
+    expect(api.runScan).toHaveBeenLastCalledWith(expect.anything(), "nifty50_history", null, expect.any(Function));
+  });
+
+  it("shows each membership spell as its own row and names the members it cannot price", async () => {
+    api.runScan.mockResolvedValue(PIT);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Run scan" }));
+    const rows = await screen.findAllByTestId("scan-row");
+    expect(rows).toHaveLength(2);
+    expect(screen.getByText("member 2020–2021")).toBeInTheDocument();
+    expect(screen.getByText("member 2023–end")).toBeInTheDocument();
+    const note = screen.getByTestId("membership-note");
+    expect(note).toHaveTextContent("tested only while it was in the Nifty 50");
+    expect(note).toHaveTextContent("1 member from this period can no longer be priced");
+    expect(note).toHaveTextContent("Housing Development Finance");
+  });
+
+  it("adds no note to a watchlist scan", async () => {
+    api.runScan.mockResolvedValue({ ...RESULT, membership: "watchlist", unpriced: [] });
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Run scan" }));
+    await screen.findAllByTestId("scan-row");
+    expect(screen.queryByTestId("membership-note")).toBeNull();
+  });
+});
