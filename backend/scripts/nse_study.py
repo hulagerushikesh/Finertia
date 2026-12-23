@@ -110,9 +110,14 @@ def company_isins() -> dict[str, set[str]]:
     return out
 
 
-def daily_returns(bhav: pd.DataFrame, ca: pd.DataFrame, companies: list[str]) -> tuple[dict, dict]:
-    """Adjusted daily total returns per company, and counts for the write-up."""
-    isins = company_isins()
+def daily_returns(bhav: pd.DataFrame, ca: pd.DataFrame, companies: list[str],
+                  isins: dict[str, set[str]] | None = None, drop_all_big: bool = False) -> tuple[dict, dict]:
+    """Adjusted daily total returns per company, and counts for the write-up.
+
+    `isins` maps each company to its ISINs (default: the index companies'
+    map). `drop_all_big` removes every move outside the big-move band, not
+    only those on days with an action the code cannot adjust."""
+    isins = company_isins() if isins is None else isins
     by_isin = {k: g for k, g in bhav.groupby("isin")}
     ca_by_isin = {k: g for k, g in ca.groupby("isin")}
     ca_by_symbol = {k: g for k, g in ca.groupby("symbol")}
@@ -163,7 +168,7 @@ def daily_returns(bhav: pd.DataFrame, ca: pd.DataFrame, companies: list[str]) ->
                 counts["actions_used"][a.kind] = counts["actions_used"].get(a.kind, 0) + 1
         prev = close.shift(1)
         r = (close + div) / (prev * fac) - 1
-        big = ((r < BIG_DOWN) | (r > BIG_UP)) & unadj
+        big = ((r < BIG_DOWN) | (r > BIG_UP)) & (True if drop_all_big else unadj)
         counts["dropped_big_moves"] += int(big.sum())
         r[big] = np.nan
         out[c] = r.iloc[1:]

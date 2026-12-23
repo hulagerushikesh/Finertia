@@ -457,6 +457,57 @@ caps a size-weighted backtest on today's list may show no bias at all. Traded
 value is not market value: heavily traded stocks are also recent winners, so
 these weights tilt towards attention as well as size.
 
+\subsection{A plain size rule gives the same gap}\label{sec:rulebased}
+
+Is the gap a product of NSE's committee and free-float rules, or of keeping the
+biggest companies at all? A sixth plan, committed before any ranking or return
+was computed, ignores the real membership. Every May and November it ranks all
+\rbCompanies{} companies in NSE's daily files by average daily traded value over
+the previous six months (days without a trade count as zero) and keeps the top
+500. ``Today's list'' is the same rule applied to July--December 2025. The
+portfolios, decomposition and bootstrap are the paper's, on May 2015--December
+2025, and the real Nifty 500 is run through the same code on the same months.
+
+\begin{table}[t]
+\centering
+\caption{A rule-based top 500 against the real Nifty 500, May 2015--December
+2025. CAGR in percent a year; gap and Shapley parts in points a year, 95\%
+block-bootstrap intervals in brackets. Joins: companies entering at an average
+six-monthly review (for the real index, joins per half-year).}
+\label{tab:rulebased}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrlrrr}
+\toprule
+Portfolio & $P_0$ & $T$ & Gap & Surv. & Look. & Joins\\
+\midrule
+\rbrows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rule reproduces the bias (Table~\ref{tab:rulebased}). The rule-based gap is
+\rbGap{} points a year \rbGapCi{}, against \rbRealGap{} \rbRealGapCi{} for the real
+index on the same months; the difference, \rbDiff{} \rbDiffCi{}, is not
+distinguishable from zero. The split is similar too: \rbSurv{} points of
+survivorship and \rbLook{} of look-ahead. The two lists share \rbOverlap\% of
+their members in an average month, but the rule changes them faster (\rbJoins{}
+joins a review against \rbRealJoins{}). A 600-rank buffer brings turnover close to
+the real index (\rbBufJoins{} joins) and leaves the gap at \rbBufGap{}
+\rbBufGapCi. Removing every daily move beyond $-50\%$ or $+100\%$, in case NSE's
+action notices missed a split, gives \rbPriceErr.
+
+The size pattern is weaker than for the real indices. On the common window the
+rule's top 50 shows \rbTopFifty{} points \rbTopFiftyCi{}, about twice the real
+Nifty 50's \ixGapFifty, and its ranks 251--500 show \rbSmall{} \rbSmallCi{}
+against \ixGapSmall{} for the Smallcap 250. Ranked by traded value, the top 50
+churns through recently popular stocks in a way the Nifty 50 does not.
+
+The implication is practical. The bias needs no committee: it follows from
+choosing the largest companies at the end of the window. A researcher can
+therefore estimate it in any market where daily prices and traded value are
+public, even where no one has rebuilt the real index's history.
+
 \section{Does the shortcut change which strategies work? India and the US}\label{sec:strategies}
 
 Researchers rarely care about an index return for its own sake. The question that

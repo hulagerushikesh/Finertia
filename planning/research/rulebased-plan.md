@@ -119,3 +119,11 @@ exits 1 if the primary gap S or the real gap on the same months moves by more
 than 0.3 points a year.
 
 Output: `planning/research/rulebased.json`.
+
+## Two details settled while writing the code, before the first run
+
+- A review "taking effect at the start of May" means the list chosen from data
+  up to April is held from May. This keeps the window at May 2015 – December
+  2025 as written above.
+- With the buffer, if more than 500 members rank in the top 600, the 500 best
+  ranked stay.
