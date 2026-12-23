@@ -17,7 +17,7 @@
 Survivorship and Look-Ahead Bias in Indian and US Equity Backtests}
 \author{Rushikesh Hulage\thanks{Independent researcher. All code, the membership
 data, and a script that re-computes every number in this paper from NSE's public
-daily price files are at \url{https://github.com/hulagerushikesh/Finertia}. Four
+daily price files are at \url{https://github.com/hulagerushikesh/Finertia}. Five
 analysis plans were committed to the repository before any result in Sections
 5--8 was computed. Not investment advice.}}
 \date{Working paper, December 2026}
@@ -57,6 +57,9 @@ Standard factor models do not absorb the bias: a four-factor model explains only
 in an equal-weight S\&P 500; the rest is significant alpha. The bias is not
 specific to one index: over 2016--2025 it is \ixGapFifty{} points a year for the
 Nifty 50, \ixGapMid{} for the Midcap 150 and \ixGapSmall{} for the Smallcap 250.
+Weighting by traded value, the closest size weight free data allow, shrinks the
+Nifty 500 gap to \tvFullGap{} points and removes it in mid and small caps, where
+look-ahead turns negative.
 \end{abstract}
 
 \section{Introduction}
@@ -88,7 +91,8 @@ Finance, a widely used free source.
 \paragraph{Magnitude.} The current-list shortcut overstates equal-weight returns
 by \valGap{} points a year (\retTlist\% against \retPzero\%), inflates the Sharpe
 ratio from \shzPzero{} to \shzTlist{}, and understates the worst drawdown
-(\ddTlist\% against \ddPzero\%).
+(\ddTlist\% against \ddPzero\%). Weighting by traded value instead shrinks the gap
+to \tvFullGap{} points (Section~\ref{sec:tvweight}).
 
 \paragraph{Decomposition and mechanism.} The shortcut makes two different errors,
 which the literature often treats as one. I separate them with a four-portfolio
@@ -420,6 +424,54 @@ held whenever it traded, the figure here is \ixRanseStyle{} points a year
 adjustment and window all differ, so I read the two as the same sign and order of
 magnitude, not as a replication.
 
+\subsection{Weighting by traded value}\label{sec:tvweight}
+
+Every figure so far is equal weight. Index funds and most institutional
+backtests weight by size, and \citet{ranse2026} finds that value weighting can
+reverse the sign of the bias in small caps. NSE publishes no free history of
+share counts, but its daily files record the rupees traded in every stock, which
+rise with company size. A fifth plan, committed before any traded value was
+opened, weights each portfolio by the company's average daily traded value over
+the three months before the holding month, reset monthly.
+
+\begin{table}[t]
+\centering
+\caption{The shortcut under traded-value weights, May 2016--December 2025. EW gap:
+the equal-weight gap from Table~\ref{tab:indices}. CAGR in percent a year; gap,
+Shapley parts and change from equal weight in points a year, 95\%
+block-bootstrap intervals in brackets. Reading as fixed in the plan.}
+\label{tab:tvweight}
+\small
+\begin{tabular}{lrrrlrrll}
+\toprule
+Index & EW gap & $P_0$ & $T$ & Gap & Surv. & Look. & Change & Reading\\
+\midrule
+\tvrows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:tvweight} changes the picture. The bias \emph{survives} for the
+large-company lists: \tvGapFive{} points a year for the Nifty 500 (\tvFullGap{}
+\tvFullGapCi{} over February 2015--December 2025, against \valGap{} equal weight)
+and \tvGapFifty{} for the Nifty 50. For the Midcap 150 and Smallcap 250 it
+disappears: \tvGapMid{} and \tvGapSmall{} points, neither distinguishable from
+zero. Survivorship stays positive in every index; what changes is look-ahead,
+which turns negative in the mid- and small-cap lists (\tvLookMid{} and
+\tvLookSmall{}). A likely reason, not tested here: today's small-cap list includes
+companies that were larger and heavily traded before they were demoted into it,
+and traded-value weights give those companies, and their falls, a large weight in
+the years before they joined.
+Built Ranse's way, the traded-value Smallcap 250 figure is \tvRanse{} points
+\tvRanseCi, not distinguishable from zero, against his value-weighted $-2.01$.
+
+The equal-weight figures are therefore the size of the problem for a researcher
+who treats every stock alike, which is the usual design for cross-sectional
+signals; they overstate it for a size-weighted portfolio, and in mid and small
+caps a size-weighted backtest on today's list may show no bias at all. Traded
+value is not market value: heavily traded stocks are also recent winners, so
+these weights tilt towards attention as well as size.
+
 \section{Does the shortcut change which strategies work? India and the US}\label{sec:strategies}
 
 Researchers rarely care about an index return for its own sake. The question that
@@ -612,11 +664,10 @@ change the intervals only slightly.
 \section{Limitations}
 
 \begin{itemize}\itemsep0pt
-\item \textbf{Equal weight only.} No free source of historical share counts or
-free-float factors exists for NSE, so a value-weighted version cannot be built
-honestly. \citet{ranse2026} finds the sign of the bias can reverse under value
-weighting in small caps, because successful companies that graduate out of the
-index carry large weights. That cannot be tested here.
+\item \textbf{No market-value weights.} No free source of historical share counts or
+free-float factors exists for NSE, so a market-value-weighted version cannot be
+built honestly. Section~\ref{sec:tvweight} uses traded value instead, which tracks
+size but also attention; a market-value result could differ.
 \item \textbf{Corporate actions.} Rights issues, demergers and buybacks are not
 adjusted, and corporate-action text is parsed by rules. Agreement with Yahoo where
 both exist (\agree\% within one point) limits but does not rule out errors.
@@ -639,8 +690,9 @@ without re-measurement.
 
 \section{Conclusion}
 
-Testing Indian equity strategies on today's Nifty 500 list overstated returns by
-about 11 points a year over 2015--2025, more than doubling the eleven-year
+Testing Indian equity strategies on today's Nifty 500 list overstated equal-weight
+returns by about 11 points a year over 2015--2025 (\tvFullGap{} under traded-value
+weights), more than doubling the eleven-year
 growth of an equal-weight portfolio and inflating its Sharpe ratio by about 60\%.
 Roughly half of the error is survivorship and half is look-ahead, and most of the
 survivorship part comes from companies that shrank out of the index rather than

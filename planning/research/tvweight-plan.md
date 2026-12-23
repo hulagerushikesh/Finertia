@@ -84,3 +84,12 @@ and exits 1 if any index's traded-value gap moves by more than 0.3 points a
 year.
 
 Output: `planning/research/tvweight.json`.
+
+## Added after the results
+
+The first run left the Nifty 500 full-window portfolios empty in February and
+March 2015: the code dropped the November and December 2014 files before
+computing three-month averages, so weights started two months later than this
+plan says. Fixed to follow the plan; the Nifty 500 full-window gap moved from
+3.4 to 3.5 points a year and no reading changed. The common-window figures did
+not change.

@@ -1,0 +1,433 @@
+{
+  "plan": "planning/research/tvweight-plan.md",
+  "settings": {
+    "nifty500_window": [
+      "2015-02",
+      "2025-12"
+    ],
+    "common_window": [
+      "2016-05",
+      "2025-12"
+    ],
+    "weight": "average daily traded value over the 3 months before, at least 20 days",
+    "bootstrap": {
+      "block_months": 6,
+      "draws": 5000,
+      "seed": 2026
+    }
+  },
+  "nifty500_full": {
+    "gap": {
+      "value": 0.0345,
+      "ci95": [
+        0.0211,
+        0.0496
+      ]
+    },
+    "survivorship_path_a": {
+      "value": 0.0255,
+      "ci95": [
+        0.0131,
+        0.0397
+      ]
+    },
+    "lookahead_path_a": {
+      "value": 0.0089,
+      "ci95": [
+        0.0027,
+        0.0162
+      ]
+    },
+    "lookahead_path_b": {
+      "value": 0.0087,
+      "ci95": [
+        0.0031,
+        0.0152
+      ]
+    },
+    "survivorship_path_b": {
+      "value": 0.0258,
+      "ci95": [
+        0.0137,
+        0.0398
+      ]
+    },
+    "survivorship_shapley": {
+      "value": 0.0257,
+      "ci95": [
+        0.0135,
+        0.0397
+      ],
+      "material": true
+    },
+    "lookahead_shapley": {
+      "value": 0.0088,
+      "ci95": [
+        0.0029,
+        0.0157
+      ],
+      "material": false
+    },
+    "yearly_return": {
+      "P0": 0.1036,
+      "PS": 0.1292,
+      "PU": 0.1123,
+      "T": 0.1381
+    },
+    "main_source": "survivorship",
+    "reading": "survives",
+    "coverage": {
+      "covered": 0.9993,
+      "leavers": 0.9983
+    },
+    "top10_weight_share_P0": 0.22,
+    "months_without_weights": {
+      "P0": 0,
+      "PS": 0,
+      "PU": 0,
+      "T": 0
+    },
+    "equal_weight_gap": 0.1035,
+    "change_from_equal_weight": {
+      "value": -0.069,
+      "ci95": [
+        -0.0938,
+        -0.0471
+      ]
+    }
+  },
+  "common_window": {
+    "NIFTY50": {
+      "gap": {
+        "value": 0.049,
+        "ci95": [
+          0.0228,
+          0.0811
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0347,
+        "ci95": [
+          0.0087,
+          0.0659
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0143,
+        "ci95": [
+          0.0033,
+          0.0266
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.0141,
+        "ci95": [
+          0.005,
+          0.0244
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0349,
+        "ci95": [
+          0.0105,
+          0.0646
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0348,
+        "ci95": [
+          0.0095,
+          0.0652
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0142,
+        "ci95": [
+          0.0043,
+          0.0255
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1353,
+        "PS": 0.17,
+        "PU": 0.1493,
+        "T": 0.1843
+      },
+      "main_source": "survivorship",
+      "reading": "survives",
+      "coverage": {
+        "covered": 0.9985,
+        "leavers": 0.9959
+      },
+      "top10_weight_share_P0": 0.457,
+      "months_without_weights": {
+        "P0": 0,
+        "PS": 0,
+        "PU": 0,
+        "T": 0
+      },
+      "equal_weight_gap": 0.0711,
+      "change_from_equal_weight": {
+        "value": -0.0221,
+        "ci95": [
+          -0.0435,
+          -0.0029
+        ]
+      }
+    },
+    "NIFTYMIDCAP150": {
+      "gap": {
+        "value": 0.0045,
+        "ci95": [
+          -0.0463,
+          0.0553
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0569,
+        "ci95": [
+          0.0031,
+          0.1087
+        ]
+      },
+      "lookahead_path_a": {
+        "value": -0.0524,
+        "ci95": [
+          -0.1055,
+          -0.0008
+        ]
+      },
+      "lookahead_path_b": {
+        "value": -0.0085,
+        "ci95": [
+          -0.0373,
+          0.0207
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0129,
+        "ci95": [
+          -0.0143,
+          0.0399
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0349,
+        "ci95": [
+          -0.004,
+          0.0728
+        ],
+        "material": false
+      },
+      "lookahead_shapley": {
+        "value": -0.0304,
+        "ci95": [
+          -0.0685,
+          0.0077
+        ],
+        "material": false
+      },
+      "yearly_return": {
+        "P0": 0.132,
+        "PS": 0.1889,
+        "PU": 0.1236,
+        "T": 0.1365
+      },
+      "main_source": "survivorship",
+      "reading": "not shown",
+      "coverage": {
+        "covered": 0.9998,
+        "leavers": 0.9996
+      },
+      "top10_weight_share_P0": 0.308,
+      "months_without_weights": {
+        "P0": 0,
+        "PS": 0,
+        "PU": 0,
+        "T": 0
+      },
+      "equal_weight_gap": 0.0713,
+      "change_from_equal_weight": {
+        "value": -0.0668,
+        "ci95": [
+          -0.1241,
+          -0.0093
+        ]
+      }
+    },
+    "NIFTYSMALLCAP250": {
+      "gap": {
+        "value": -0.0006,
+        "ci95": [
+          -0.0577,
+          0.0529
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0855,
+        "ci95": [
+          0.0223,
+          0.1546
+        ]
+      },
+      "lookahead_path_a": {
+        "value": -0.0861,
+        "ci95": [
+          -0.1692,
+          -0.0111
+        ]
+      },
+      "lookahead_path_b": {
+        "value": -0.021,
+        "ci95": [
+          -0.059,
+          0.0113
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0204,
+        "ci95": [
+          -0.0062,
+          0.0482
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.053,
+        "ci95": [
+          0.0125,
+          0.0965
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": -0.0535,
+        "ci95": [
+          -0.1112,
+          -0.0018
+        ],
+        "material": false
+      },
+      "yearly_return": {
+        "P0": 0.0884,
+        "PS": 0.1739,
+        "PU": 0.0674,
+        "T": 0.0878
+      },
+      "main_source": "survivorship",
+      "reading": "not shown",
+      "coverage": {
+        "covered": 0.999,
+        "leavers": 0.9981
+      },
+      "top10_weight_share_P0": 0.282,
+      "months_without_weights": {
+        "P0": 0,
+        "PS": 0,
+        "PU": 0,
+        "T": 0
+      },
+      "equal_weight_gap": 0.1289,
+      "change_from_equal_weight": {
+        "value": -0.1295,
+        "ci95": [
+          -0.2063,
+          -0.0642
+        ]
+      }
+    },
+    "NIFTY500": {
+      "gap": {
+        "value": 0.0367,
+        "ci95": [
+          0.0213,
+          0.0533
+        ]
+      },
+      "survivorship_path_a": {
+        "value": 0.0263,
+        "ci95": [
+          0.0123,
+          0.0422
+        ]
+      },
+      "lookahead_path_a": {
+        "value": 0.0104,
+        "ci95": [
+          0.0036,
+          0.0185
+        ]
+      },
+      "lookahead_path_b": {
+        "value": 0.01,
+        "ci95": [
+          0.0039,
+          0.0174
+        ]
+      },
+      "survivorship_path_b": {
+        "value": 0.0268,
+        "ci95": [
+          0.0131,
+          0.0421
+        ]
+      },
+      "survivorship_shapley": {
+        "value": 0.0265,
+        "ci95": [
+          0.0127,
+          0.0421
+        ],
+        "material": true
+      },
+      "lookahead_shapley": {
+        "value": 0.0102,
+        "ci95": [
+          0.0038,
+          0.018
+        ],
+        "material": true
+      },
+      "yearly_return": {
+        "P0": 0.1293,
+        "PS": 0.1557,
+        "PU": 0.1393,
+        "T": 0.1661
+      },
+      "main_source": "survivorship",
+      "reading": "survives",
+      "coverage": {
+        "covered": 0.9992,
+        "leavers": 0.9979
+      },
+      "top10_weight_share_P0": 0.218,
+      "months_without_weights": {
+        "P0": 0,
+        "PS": 0,
+        "PU": 0,
+        "T": 0
+      },
+      "equal_weight_gap": 0.1058,
+      "change_from_equal_weight": {
+        "value": -0.0691,
+        "ci95": [
+          -0.0983,
+          -0.0449
+        ]
+      }
+    }
+  },
+  "ranse_style_smallcap250": {
+    "todays_list": 0.0878,
+    "ever_members": 0.0588,
+    "difference": {
+      "value": 0.029,
+      "ci95": [
+        -0.0161,
+        0.0771
+      ]
+    },
+    "ranse_2026_value_weighted": -0.0201
+  }
+}

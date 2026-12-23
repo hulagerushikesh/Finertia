@@ -205,8 +205,33 @@ def main() -> None:
     m["ixRanseStyleCi"] = ci(rs["difference"])
     m["ixMinLeavers"] = pct(min(ix["common_window"][k]["coverage"]["leavers"] for k in labels))
 
-    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json "
-             "and indices.json; do not edit."]
+    # Traded-value weighting (tvweight.json).
+    tw = json.loads((RES / "tvweight.json").read_text())
+    trows = []
+    for k, nm in labels.items():
+        r = tw["common_window"][k]
+        ch = r["change_from_equal_weight"]
+        trows.append(f"{nm} & {pct(r['equal_weight_gap'])} & {pct(r['yearly_return']['P0'])} & "
+                     f"{pct(r['yearly_return']['T'])} & {pct(r['gap']['value'])} {ci(r['gap'])} & "
+                     f"{pct(r['survivorship_shapley']['value'])} & {pct(r['lookahead_shapley']['value'])} & "
+                     f"{pct(ch['value'])} {ci(ch)} & {r['reading']} \\\\")
+        m[f"tvGap{tags[k]}"] = pct(r["gap"]["value"])
+        m[f"tvGapCi{tags[k]}"] = ci(r["gap"])
+        m[f"tvLook{tags[k]}"] = pct(r["lookahead_shapley"]["value"])
+        m[f"tvSurv{tags[k]}"] = pct(r["survivorship_shapley"]["value"])
+        m[f"tvTop{tags[k]}"] = f"{r['top10_weight_share_P0'] * 100:.0f}"
+    m["tvrows"] = "%\n" + "\n".join(trows)
+    nf = tw["nifty500_full"]
+    m["tvFullGap"] = pct(nf["gap"]["value"])
+    m["tvFullGapCi"] = ci(nf["gap"])
+    m["tvFullPzero"] = pct(nf["yearly_return"]["P0"])
+    m["tvFullT"] = pct(nf["yearly_return"]["T"])
+    rt = tw["ranse_style_smallcap250"]
+    m["tvRanse"] = pct(rt["difference"]["value"])
+    m["tvRanseCi"] = ci(rt["difference"])
+
+    lines = ["% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json, "
+             "indices.json and tvweight.json; do not edit."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     DIR.mkdir(parents=True, exist_ok=True)
     (DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
