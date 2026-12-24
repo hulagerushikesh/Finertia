@@ -1,4 +1,4 @@
-% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json, indices.json and tvweight.json; do not edit.
+% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json, indices.json, tvweight.json and rulebased.json; do not edit.
 \newcommand{\retPzero}{13.45}
 \newcommand{\retPS}{19.22}
 \newcommand{\retPU}{17.67}
@@ -231,6 +231,31 @@ Nifty 500 & 10.6 & 12.9 & 16.6 & 3.7 [2.1, 5.3] & 2.6 & 1.0 & -6.9 [-9.8, -4.5] 
 \newcommand{\tvFullT}{13.8}
 \newcommand{\tvRanse}{2.9}
 \newcommand{\tvRanseCi}{[-1.6, 7.7]}
+\newcommand{\rbrows}{%
+Rule: top 500 by traded value & 14.6 & 26.3 & 11.7 [9.6, 14.0] & 6.6 & 5.1 & 74 \\
+Rule with a 600 buffer & 14.7 & 25.9 & 11.2 [9.1, 13.7] & 6.5 & 4.7 & 36 \\
+Real Nifty 500, same months & 14.3 & 24.7 & 10.4 [8.2, 13.0] & 6.2 & 4.1 & 31 \\}
+\newcommand{\rbGap}{11.7}
+\newcommand{\rbGapCi}{[9.6, 14.0]}
+\newcommand{\rbRealGap}{10.4}
+\newcommand{\rbRealGapCi}{[8.2, 13.0]}
+\newcommand{\rbDiff}{-1.3}
+\newcommand{\rbDiffCi}{[-3.2, 0.4]}
+\newcommand{\rbReading}{the rule reproduces it}
+\newcommand{\rbSurv}{6.6}
+\newcommand{\rbLook}{5.1}
+\newcommand{\rbOverlap}{80}
+\newcommand{\rbCompanies}{2{,}688}
+\newcommand{\rbJoins}{74}
+\newcommand{\rbRealJoins}{31}
+\newcommand{\rbBufGap}{11.2}
+\newcommand{\rbBufGapCi}{[9.1, 13.7]}
+\newcommand{\rbBufJoins}{36}
+\newcommand{\rbTopFifty}{15.6}
+\newcommand{\rbTopFiftyCi}{[10.2, 21.5]}
+\newcommand{\rbSmall}{11.4}
+\newcommand{\rbSmallCi}{[8.6, 14.3]}
+\newcommand{\rbPriceErr}{11.6}
 \newcommand{\robustrows}{%
 Primary (monthly rebalance) & 13.5 & 24.2 & 10.8 [8.7, 13.2] & 6.2 [4.9, 7.6] & 4.6 [2.9, 6.7] \\
 Quarterly rebalance & 14.0 & 24.9 & 10.9 [8.6, 13.6] & 6.0 [4.6, 7.4] & 4.9 [3.0, 7.2] \\

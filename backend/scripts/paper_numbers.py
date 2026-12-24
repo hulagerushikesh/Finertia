@@ -230,8 +230,42 @@ def main() -> None:
     m["tvRanse"] = pct(rt["difference"]["value"])
     m["tvRanseCi"] = ci(rt["difference"])
 
+    # Rule-based rebuild (rulebased.json).
+    rb = json.loads((RES / "rulebased.json").read_text())
+    pr_rb = rb["primary"]
+    rrows = []
+    for nm, r, joins in (("Rule: top 500 by traded value", pr_rb["rule_based"], rb["joins_per_review"]["rule_based"]),
+                         ("Rule with a 600 buffer", rb["buffer_600"], rb["buffer_600"]["joins_per_review"]),
+                         ("Real Nifty 500, same months", pr_rb["real_same_months"], rb["joins_per_review"]["real"])):
+        rrows.append(f"{nm} & {pct(r['yearly_return']['P0'])} & {pct(r['yearly_return']['T'])} & "
+                     f"{pct(r['gap']['value'])} {ci(r['gap'])} & {pct(r['survivorship_shapley']['value'])} & "
+                     f"{pct(r['lookahead_shapley']['value'])} & {joins:.0f} \\\\")
+    m["rbrows"] = "%\n" + "\n".join(rrows)
+    m["rbGap"] = pct(pr_rb["rule_based"]["gap"]["value"])
+    m["rbGapCi"] = ci(pr_rb["rule_based"]["gap"])
+    m["rbRealGap"] = pct(pr_rb["real_same_months"]["gap"]["value"])
+    m["rbRealGapCi"] = ci(pr_rb["real_same_months"]["gap"])
+    m["rbDiff"] = pct(pr_rb["real_minus_rule"]["value"])
+    m["rbDiffCi"] = ci(pr_rb["real_minus_rule"])
+    m["rbReading"] = pr_rb["reading"]
+    m["rbSurv"] = pct(pr_rb["rule_based"]["survivorship_shapley"]["value"])
+    m["rbLook"] = pct(pr_rb["rule_based"]["lookahead_shapley"]["value"])
+    m["rbOverlap"] = f"{rb['overlap_with_real_share'] * 100:.0f}"
+    m["rbCompanies"] = f"{rb['universe']['companies']:,}".replace(",", "{,}")
+    m["rbJoins"] = f"{rb['joins_per_review']['rule_based']:.0f}"
+    m["rbRealJoins"] = f"{rb['joins_per_review']['real']:.0f}"
+    m["rbBufGap"] = pct(rb["buffer_600"]["gap"]["value"])
+    m["rbBufGapCi"] = ci(rb["buffer_600"]["gap"])
+    m["rbBufJoins"] = f"{rb['buffer_600']['joins_per_review']:.0f}"
+    sz = rb["size_common_window"]
+    m["rbTopFifty"] = pct(sz["rule_top50"]["gap"]["value"])
+    m["rbTopFiftyCi"] = ci(sz["rule_top50"]["gap"])
+    m["rbSmall"] = pct(sz["rule_ranks_251_500"]["gap"]["value"])
+    m["rbSmallCi"] = ci(sz["rule_ranks_251_500"]["gap"])
+    m["rbPriceErr"] = pct(rb["price_errors_all_big_moves_dropped"]["gap"]["value"])
+
     lines = ["% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json, "
-             "indices.json and tvweight.json; do not edit."]
+             "indices.json, tvweight.json and rulebased.json; do not edit."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     DIR.mkdir(parents=True, exist_ok=True)
     (DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
