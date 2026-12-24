@@ -122,3 +122,21 @@ more credible.
 
 The headline result, its plan and its checks stay as they are. New studies add
 sections; they do not re-tune old ones.
+
+## Status (24 Dec 2026): all five done, paper frozen
+
+All five studies ran ahead of schedule:
+
+| Study | Result | PR |
+|---|---|---|
+| 1. Rule-based rebuild | A plain top-500-by-traded-value rule shows 11.7 points against 10.4 for the real index on the same months: "the rule reproduces it". | 281 |
+| 2. Who joins | New listings 2.0 and promotions 3.0 points of look-ahead: "both". Dropping recent listings leaves 10.5 points. | 282 |
+| 3. Next 50 and Nifty 100 | 14.0 and 10.5 points. The Next 50 is the most overstated list measured. | 283 |
+| 4. Replication package | A clean run reproduced all 244 India figures exactly. 30 of 40 US figures moved slightly, with no verdict changed. | 284 |
+| 5. Read-through and freeze | Abstract, introduction (now six contributions), limitations and conclusion updated. Date line is January 2027. Paper page updated. | this PR |
+
+**Frozen:** `planning/research/paper/main.pdf`, 14 pages, sha256
+`1c5eb6dd53bf22309ea206cf31bc08aa9fb3e00d7414048e42a070cb28c00218` as built on
+24 Dec 2026. Until it is posted on SSRN in the week of 11 Jan 2027 (D-0019),
+only typo fixes are allowed. No new analysis and no changed numbers. Any change
+gets a line here.

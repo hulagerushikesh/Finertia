@@ -1,6 +1,6 @@
 # Testing on today's index list made Indian stocks look about 11 points a year better than they were
 
-_Plain-language summary, 23 Dec 2026, of the working paper "When Today's Index
+_Plain-language summary, updated 24 Dec 2026, of the working paper (January 2027 version) "When Today's Index
 List Writes History: Survivorship and Look-Ahead Bias in Indian and US Equity
 Backtests". Every figure below is one of the paper's own numbers, and
 `frontend/src/lib/paperFigures.test.js` fails the build if this page and
@@ -48,6 +48,23 @@ top and among the smallest companies.
 In the US, the same check on an equal-weight S&P 500 finds a smaller gap of
 4.4 points a year.
 
+## A plain size rule gives the same error
+
+The paper also ignores NSE's lists entirely. Every six months it keeps the 500
+companies with the most rupees traded a day. Testing on that rule's final list
+overstates returns by 11.7 points a year, against 10.4 for the real Nifty 500
+over the same months. So the error does not come from NSE's committee. It comes
+from choosing the biggest companies at the end of the test, which means it can
+be estimated in any stock market with public daily prices.
+
+## Skipping new listings does not fix it
+
+Companies that joined the index soon after listing, and long-listed companies
+that grew into it, both carry the look-ahead part, roughly in proportion to how
+often each joins. A test on today's list that leaves out every company listed
+in the previous two years still overstates returns by 10.5 points a year. The
+only fix is the list as it stood at the time.
+
 ## A factor model does not catch it
 
 A standard check is to ask whether extra return is just exposure to well-known
@@ -81,13 +98,17 @@ simple backtests are built.
 - Proper market-value weights were not available for free, so traded value
   stands in for them.
 - No one outside this project has reviewed the paper yet.
+- The US figures rest on free price sources that change over time. A fresh
+  re-run moved some of them slightly, though none of the conclusions.
 
 ## Checking it yourself
 
-The membership data, the code, and a script that re-computes every number from
-NSE's public daily price files are in the project's public repository. Five
-analysis plans were written down and committed before any result in the later
-sections was computed.
+The membership data and the code are in the project's public repository. So is
+one command that downloads every public input and reproduces the paper's
+numbers from empty folders. On a fresh run it matched every India figure
+exactly. Eight analysis plans were written down and committed before any result
+in the later sections was computed.
 
-Finertia's Scan now offers the Nifty 50 as its members were at the time, next to
-today's list, so you can see the difference on your own strategy.
+Finertia's Scan offers the Nifty 50 and the Nifty Next 50 as their members were
+at the time, next to today's lists, so you can see the difference on your own
+strategy.
