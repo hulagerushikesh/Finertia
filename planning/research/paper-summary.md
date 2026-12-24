@@ -41,7 +41,9 @@ between them.
 
 The same shortcut, measured over a common window, overstates the equal-weight
 Nifty 50 by 7.1 points a year, the Midcap 150 by 7.1 and the Smallcap 250 by
-12.9. The error is largest among the smallest companies.
+12.9. The Nifty Next 50, the 50 companies just below the Nifty 50, is
+overstated most of all, by 14.0 points. The error is largest just below the
+top and among the smallest companies.
 
 In the US, the same check on an equal-weight S&P 500 finds a smaller gap of
 4.4 points a year.

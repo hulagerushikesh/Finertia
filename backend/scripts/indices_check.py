@@ -1,4 +1,4 @@
-"""Compare the Nifty 50, Next 50, Midcap 150 and Smallcap 250 histories with archived official lists.
+"""Compare the Nifty 50, Next 50, Nifty 100, Midcap 150 and Smallcap 250 histories with archived official lists.
 
     cd backend && .venv/bin/python scripts/indices_check.py
 
@@ -34,6 +34,10 @@ CAPTURES = (
     ("NIFTYNEXT50", "20230424220213", NSE + "ind_niftynext50list.csv"),
     ("NIFTYNEXT50", "20260827161548", NI + "ind_niftynext50list.csv"),
     ("NIFTYNEXT50", "20260930150752", NI + "ind_niftynext50list.csv"),
+    # Nifty 100 captures listed the same way on 24 Dec 2026 (for the paper's indices table).
+    ("NIFTY100", "20260827161608", NI + "ind_nifty100list.csv"),
+    ("NIFTY100", "20260913153453", NI + "ind_nifty100list.csv"),
+    ("NIFTY100", "20260930150812", NI + "ind_nifty100list.csv"),
     ("NIFTYMIDCAP150", "20260908164207", NI + "ind_niftymidcap150list.csv"),
     ("NIFTYMIDCAP150", "20261012151757", NI + "ind_niftymidcap150list.csv"),
     ("NIFTYSMALLCAP250", "20260904183253", NI + "ind_niftysmallcap250list.csv"),

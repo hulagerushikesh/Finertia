@@ -335,8 +335,7 @@ describe("ScanPage — how the stocks were chosen", () => {
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "Run scan" }));
     let note = await screen.findByTestId("membership-note");
-    expect(note).toHaveTextContent("between 7 and 13 points a year");
-    expect(note).toHaveTextContent("the Next 50 itself was not measured");
+    expect(note).toHaveTextContent("about 14 points a year for an equal-weight Nifty Next 50");
     await userEvent.click(within(note).getByRole("button", { name: "Scan the members at the time instead." }));
     expect(screen.getByRole("button", { name: "Nifty Next 50, members at the time" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: "Run scan" }));

@@ -52,7 +52,7 @@ export const HISTORY_OF = { nifty50: "nifty50_history", niftynext50: "niftynext5
 const MEASURED = {
   nifty50: "about 7 points a year for an equal-weight Nifty 50 over 2016\u20132025",
   niftynext50:
-    "between 7 and 13 points a year for equal-weight Nifty indices over 2016\u20132025 (the Nifty 50, Midcap 150 and Smallcap 250; the Next 50 itself was not measured)",
+    "about 14 points a year for an equal-weight Nifty Next 50 over 2016\u20132025",
   sp500: "about 4 points a year for an equal-weight S&P 500",
   nasdaq100: "about 4 points a year for an equal-weight S&P 500 (the Nasdaq-100 itself was not measured)",
 };
