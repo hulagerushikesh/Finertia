@@ -14,7 +14,9 @@ What it does, in order:
      (planning/research/replication/inputs.sha256) and every number in the
      rewritten numbers.tex with the committed one, and prints what differs.
 
-Exit 0 if every paper number is the same as committed, 1 otherwise. Run it in
+Exit 0 if every India figure (all built from NSE's own files) is the same as
+committed, 1 otherwise. US figures depend on Yahoo and Tiingo, which change
+what they serve over time; they are listed, not required to match. Run it in
 a fresh clone: it rewrites the results files, so `git diff` afterwards shows
 exactly what changed. Nothing downloaded is redistributed; the caches are
 git-ignored. US figures need a free Tiingo key in ~/.config/finertia/tiingo_key
@@ -149,14 +151,35 @@ def main() -> int:
     for line in compare_inputs():
         print(line)
 
-    old, new = macros(before), macros(NUMBERS.read_text())
+    old, new = units(macros(before)), units(macros(NUMBERS.read_text()))
     diff = [k for k in old if new.get(k) != old[k]]
+    us = [k for k in diff if is_us(k, old[k])]
+    india = [k for k in diff if k not in us]
+    n_us = sum(1 for k in old if is_us(k, old[k]))
     print(f"paper numbers: {len(old) - len(diff)} of {len(old)} identical to the committed numbers.tex")
-    for k in diff:
-        a, b = old[k].replace("\n", " "), str(new.get(k)).replace("\n", " ")
-        print(f"  \\{k}: {a[:70]} -> {b[:70]}")
-    return 0 if not diff else 1
+    print(f"  India (NSE's files): {len(old) - n_us - len(india)} of {len(old) - n_us} identical")
+    print(f"  US (Yahoo and Tiingo): {n_us - len(us)} of {n_us} identical")
+    for k in india + us:
+        print(f"  {'US   ' if k in us else 'INDIA'} {k}: {old[k][:70]} -> {str(new.get(k))[:70]}")
+    return 0 if not india else 1
 
+
+def units(m: dict[str, str]) -> dict[str, str]:
+    """One entry per number: table macros are split into their rows."""
+    out = {}
+    for k, v in m.items():
+        rows = [r.strip() for r in v.split("\n") if r.strip() and r.strip() != "%"]
+        if len(rows) > 1 or v.startswith("%"):
+            for i, r in enumerate(rows):
+                out[f"\\{k}[{i}]"] = r
+        else:
+            out[f"\\{k}"] = v
+    return out
+
+
+def is_us(key: str, value: str) -> bool:
+    name = key.split("[")[0].lstrip("\\")
+    return value.startswith("US ") or name.endswith(("Us", "UsFive")) or name.startswith("us")
 
 if __name__ == "__main__":
     sys.exit(main())
