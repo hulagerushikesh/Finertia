@@ -21,7 +21,7 @@ of this paper's numbers from empty folders (\texttt{backend/scripts/replicate.py
 are at \url{https://github.com/hulagerushikesh/Finertia}. Eight analysis plans
 were committed to the repository before any result in Sections 5--8 was
 computed. Not investment advice.}}
-\date{Working paper, December 2026}
+\date{Working paper, January 2027}
 
 \begin{document}
 \maketitle
@@ -37,9 +37,12 @@ an equal-weight portfolio by \valGap{} percentage points a year
 attributes \valSurv{} points to survivorship, mostly from companies demoted out
 of the index rather than ones that stopped trading, and \valLook{} points to
 look-ahead: future members beat the index portfolio by a median of \medJB\% in
-the year before joining. The bias appears in every Nifty index tested, from
-\ixGapFifty{} points a year for the Nifty 50 to \ixGapSmall{} for the Smallcap
-250. A four-factor model explains only \faGapShareIn\% of the Nifty 500 gap, so
+the year before joining. The bias appears in all six Nifty indices tested, from
+\ixGapFifty{} points a year for the Nifty 50 to \ixGapNext{} for the Nifty Next
+50. A plain rule that keeps the 500 most-traded companies, with no reference to
+NSE's lists, reproduces the gap (\rbGap{} against \rbRealGap{} points on the same
+months), so the bias can be measured in any market with public daily prices, and
+dropping recent listings from today's list does not remove it. A four-factor model explains only \faGapShareIn\% of the Nifty 500 gap, so
 it shows up as alpha; the same holds for a \faGapRawUs-point gap in an equal-weight S\&P 500.
 The shortcut also changes strategy verdicts: in both India and the US it turns a
 null low-volatility spread into a significant failure. Under traded-value
@@ -60,8 +63,8 @@ have not been available together.
 
 This paper measures it for the Nifty 500, a broad and widely used Indian equity
 index, made up of the 500 largest eligible companies listed on NSE. It
-makes five contributions, and repeats the measurement on the Nifty 50, Midcap
-150 and Smallcap 250.
+makes six contributions, and repeats the measurement on five more Nifty
+indices: the Nifty 50, Next 50, Nifty 100, Midcap 150 and Smallcap 250.
 
 \paragraph{Data.} I combine an independent, openly licensed reconstruction of the
 Nifty 500's membership from NSE Indices press releases \citep{marketcalls2026},
@@ -86,7 +89,9 @@ are removed. Survivorship accounts for \shareSurv\% of the gap and look-ahead fo
 \shareLook\%. Within survivorship, demoted companies matter more than failed ones.
 Event-time returns show why: companies rise sharply into the index and fall out of
 it, so both holding future members early and dropping past members late select on
-outcomes.
+outcomes. New listings and long-listed companies carry the look-ahead part in
+proportion to their joins, so leaving recent listings out of a backtest does not
+fix it.
 
 \paragraph{Strategy verdicts, two markets.} Testing momentum, short-term reversal,
 low volatility and 52-week-high signals on both lists, in the Nifty 500 and the
@@ -100,6 +105,14 @@ member portfolio has an alpha near zero, while the current-list portfolio shows 
 significant alpha in both markets; the factors explain only about \faGapShareIn\%
 of the Indian gap. Controlling for factors does not protect a researcher who uses
 today's list, because the bias arrives as alpha.
+
+\paragraph{A rule, not a committee.} Ranking every NSE company by traded value
+and keeping the top 500 every six months, with no reference to the real index,
+gives a gap of \rbGap{} points a year against \rbRealGap{} for the Nifty 500 over
+the same months (Section~\ref{sec:rulebased}). The bias follows from choosing the
+largest companies at the end of a window, so it can be estimated in markets where
+no one has rebuilt an index's history. Every number in the paper can be
+reproduced from empty folders with one command.
 
 The closest study is \citet{ranse2026}, who reports a 4.94-point bias in the Nifty
 Smallcap 250 over 2016--2025. That study reconstructs membership from traded-value
@@ -380,14 +393,14 @@ gap per year is already \hzShort{} points for a two-year backtest and lies betwe
 grow much with length; the cumulative error does, because it compounds. A short
 backtest on a current list is not a safe shortcut.
 
-\subsection{Other indices: Nifty 50, Midcap 150 and Smallcap 250}\label{sec:indices}
+\subsection{Other indices: from the Nifty 50 to the Smallcap 250}\label{sec:indices}
 
 A fourth plan, committed before any return was computed, repeats the measurement
 on three more indices from the same reconstruction \citep{marketcalls2026}. I
 checked their histories against eight archived official lists that the upstream
 validation did not use; all eight match exactly, though six date from 2025--26.
-The Midcap 150 and Smallcap 250 histories start in April 2016, so all four indices
-are compared over May 2016--December 2025. NSE's files price at least
+The Midcap 150 and Smallcap 250 histories start in April 2016, so every index in Table~\ref{tab:indices}
+is compared over May 2016--December 2025. NSE's files price at least
 \ixMinLeavers\% of leavers' member-months in every index.
 
 \begin{table}[t]
@@ -740,8 +753,8 @@ size but also attention; a market-value result could differ.
 adjusted, and corporate-action text is parsed by rules. Agreement with Yahoo where
 both exist (\agree\% within one point) limits but does not rule out errors.
 \item \textbf{Membership.} The history is an independent reconstruction, not
-exchange data; it matched all fourteen archived lists tried (six for the Nifty
-500, eight for the other indices) but cannot be checked against every
+exchange data; it matched all twenty archived lists tried (six for the Nifty
+500, fourteen for the other indices) but cannot be checked against every
 change.
 \item \textbf{US prices.} Free sources price only \usLeavers\% of US leavers'
 member-months, so the US strategy results are labelled incomplete; a bound changes
@@ -752,7 +765,11 @@ understated, since missing leaver-months drop out of the point-in-time portfolio
 companies, not from the Nifty 500, and the four-factor model is the richest
 available for India; profitability and investment factors are tested for the US
 only.
-\item \textbf{Scope.} The decomposition covers four Indian indices and one decade, a strongly rising market
+\item \textbf{US data drift.} Yahoo and Tiingo change what they serve. A clean
+re-run on 24 December 2026 reproduced every India figure exactly but moved 30 of
+the 40 US figures slightly, because 11 more US leavers had become unpriced; no
+US verdict changed.
+\item \textbf{Scope.} The decomposition covers six Indian indices and one decade, a strongly rising market
 for mid and small caps. The magnitude should not be carried to other periods
 without re-measurement.
 \end{itemize}
@@ -765,8 +782,9 @@ weights), more than doubling the eleven-year
 growth of an equal-weight portfolio and inflating its Sharpe ratio by about 60\%.
 Roughly half of the error is survivorship and half is look-ahead, and most of the
 survivorship part comes from companies that shrank out of the index rather than
-failed. The same error appears in the Nifty 50, Midcap 150 and Smallcap 250 under
-equal weights, and persists, smaller, for the large-company lists when bigger and
+failed. The same error appears in all six Nifty indices tested under equal
+weights, largest just below the top in the Nifty Next 50, and a plain size rule
+with no committee reproduces it. It persists, smaller, for the large-company lists when bigger and
 busier stocks weigh more. Because index membership follows past returns, any universe defined at
 the end of a sample selects on the outcome being tested, and in both India and
 the US that selection is enough to make low-volatility investing look like a
@@ -774,7 +792,8 @@ significant failure when on the real lists it was neither good nor bad. Nor does
 factor model clean the error up: the extra return survives as alpha, which is
 exactly where a researcher looks for skill. Point-in-time membership
 and prices for delisted companies are now buildable from public NSE data, and the
-code to do so accompanies this paper.
+code to do so, with one command that reproduces every number here, accompanies
+this paper.
 
 \begin{thebibliography}{}
 

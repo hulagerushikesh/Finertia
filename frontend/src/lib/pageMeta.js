@@ -106,6 +106,7 @@ export const PAGE_META = {
     path: "/writeup/paper",
     type: "article",
     published: "2026-12-23",
+    modified: "2026-12-24",
     title: "Today's index list made Indian stocks look 11 points a year better · Finertia",
     ogTitle: "Testing on today's Nifty 500 list adds about 11 points a year.",
     description:
