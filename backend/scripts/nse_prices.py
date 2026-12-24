@@ -1,7 +1,9 @@
 """Download NSE's daily equity price files and corporate actions, politely.
 
-    cd backend && .venv/bin/python scripts/nse_prices.py                  # resumable; skips days already cached
-    cd backend && .venv/bin/python scripts/nse_prices.py --traded-value   # the same daily files again, keeping traded value
+    cd backend && .venv/bin/python scripts/nse_prices.py   # resumable; skips days and months already cached
+
+One pass fetches each daily file once and keeps both the closing price and the
+traded value. (`--traded-value` is still accepted and does the same.)
 
 Writes to backend/research_data/nse_cache/ (git-ignored; NSE's files are not
 redistributed):
@@ -9,6 +11,7 @@ redistributed):
     bhav/missing.txt       weekdays with no file (holidays), one per line
     tv/YYYYMMDD.csv.gz     that day's EQ, BE and BZ lines: symbol, series, isin, value (rupees traded)
     ca/YYYY-MM.json        NSE's corporate-actions list for that month
+    listing/EQUITY_L.csv   NSE's current equity list with listing dates (the join-type study)
 
 One request at a time with a pause between them. Study 9's rules are in
 planning/research/nse-plan.md.
@@ -78,21 +81,23 @@ def get(session: requests.Session, url: str) -> requests.Response | None:
     return None
 
 
-def download_bhav(session: requests.Session, folder: str = "bhav", field: str = "close") -> None:
-    out = CACHE / folder
-    out.mkdir(parents=True, exist_ok=True)
-    missing_file = out / "missing.txt"
+def download_bhav(session: requests.Session) -> None:
+    """Each weekday's file once, written as bhav/ (close) and tv/ (traded value)."""
+    outs = {"close": CACHE / "bhav", "value": CACHE / "tv"}
+    for o in outs.values():
+        o.mkdir(parents=True, exist_ok=True)
+    missing_file = outs["close"] / "missing.txt"
     missing = set(missing_file.read_text().split()) if missing_file.exists() else set()
     d, done = FIRST, 0
     while d <= LAST:
         key = f"{d:%Y%m%d}"
-        target = out / f"{key}.csv.gz"
-        if d.weekday() < 5 and not target.exists() and key not in missing:
+        need = {f: o / f"{key}.csv.gz" for f, o in outs.items() if not (o / f"{key}.csv.gz").exists()}
+        if d.weekday() < 5 and need and key not in missing:
             r = get(session, bhav_url(d))
             if r is not None and r.status_code == 200 and r.content[:2] == b"PK":
-                df = parse(r.content, d, field)
-                with gzip.open(target, "wt") as f:
-                    df.to_csv(f, index=False)
+                for field, target in need.items():
+                    with gzip.open(target, "wt") as f:
+                        parse(r.content, d, field).to_csv(f, index=False)
             elif r is not None and r.status_code in (403, 404):
                 missing.add(key)
                 missing_file.write_text("\n".join(sorted(missing)) + "\n")
@@ -100,9 +105,20 @@ def download_bhav(session: requests.Session, folder: str = "bhav", field: str = 
                 print(f"  {key}: no answer, will retry on the next run", flush=True)
             done += 1
             if done % 100 == 0:
-                print(f"  {folder} {key} ({done} fetched this run)", flush=True)
+                print(f"  daily files {key} ({done} fetched this run)", flush=True)
             time.sleep(PAUSE)
         d += timedelta(days=1)
+
+
+def download_listing(session: requests.Session) -> None:
+    out = CACHE / "listing" / "EQUITY_L.csv"
+    if out.exists():
+        return
+    out.parent.mkdir(parents=True, exist_ok=True)
+    r = get(session, "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv")
+    if r is None or r.status_code != 200:
+        raise SystemExit("NSE's equity list did not download; run again later")
+    out.write_bytes(r.content)
 
 
 def download_actions(session: requests.Session) -> None:
@@ -135,15 +151,12 @@ def main() -> int:
         "Accept-Language": "en-US,en;q=0.9",
         "Referer": "https://www.nseindia.com/companies-listing/corporate-filings-actions",
     })
-    if "--traded-value" in sys.argv:
-        download_bhav(s, "tv", "value")
-        print(f"traded-value files cached: {len(list((CACHE / 'tv').glob('*.csv.gz')))}", flush=True)
-        return 0
     download_actions(s)
     print("corporate actions done", flush=True)
+    download_listing(s)
     download_bhav(s)
-    days = len(list((CACHE / "bhav").glob("*.csv.gz")))
-    print(f"daily files cached: {days}", flush=True)
+    print(f"daily files cached: {len(list((CACHE / 'bhav').glob('*.csv.gz')))} prices, "
+          f"{len(list((CACHE / 'tv').glob('*.csv.gz')))} traded value", flush=True)
     return 0
 
 
