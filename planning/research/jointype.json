@@ -1,0 +1,421 @@
+{
+  "plan": "planning/research/jointype-plan.md",
+  "settings": {
+    "cut_months": 24,
+    "other_cuts": [
+      12,
+      36
+    ],
+    "window": [
+      "2015-01",
+      "2025-12"
+    ],
+    "bootstrap": {
+      "block_months": 6,
+      "draws": 5000,
+      "seed": 2026
+    }
+  },
+  "listing_date_sources": {
+    "nse_list": 252,
+    "first_daily_file": 18,
+    "before_nov_2014": 668,
+    "none": 1
+  },
+  "joins_total": 668,
+  "joins_without_listing_date": 1,
+  "groups": {
+    "new_listings": {
+      "joins": 256,
+      "companies": 247,
+      "median_listing_age_months": 7.0,
+      "runup_12m": {
+        "events_with_full_window": 21,
+        "mean_cumulative_excess": 0.6423,
+        "median_cumulative_excess": 0.7164,
+        "t": 4.53
+      },
+      "after_12m": {
+        "events_with_full_window": 218,
+        "mean_cumulative_excess": 0.0036,
+        "median_cumulative_excess": -0.1465,
+        "t": 0.1
+      }
+    },
+    "promotions": {
+      "joins": 411,
+      "companies": 330,
+      "median_listing_age_months": 47.0,
+      "runup_12m": {
+        "events_with_full_window": 367,
+        "mean_cumulative_excess": 0.6973,
+        "median_cumulative_excess": 0.2698,
+        "t": 7.92
+      },
+      "after_12m": {
+        "events_with_full_window": 380,
+        "mean_cumulative_excess": 0.0274,
+        "median_cumulative_excess": -0.0698,
+        "t": 1.21
+      }
+    }
+  },
+  "primary": {
+    "new_listings": {
+      "value": 0.0199,
+      "ci95": [
+        0.0022,
+        0.054
+      ]
+    },
+    "promotions": {
+      "value": 0.0301,
+      "ci95": [
+        -0.0009,
+        0.0607
+      ]
+    },
+    "new_minus_promotions": {
+      "value": -0.0102,
+      "ci95": [
+        -0.0557,
+        0.0509
+      ]
+    },
+    "cells": {
+      "new_listings": 12983,
+      "promotions": 6781,
+      "unassigned": 462
+    },
+    "total_path_a": 0.0499,
+    "reading": "both",
+    "new_listings_share_of_lookahead": 0.398
+  },
+  "share_of_joins_new_listings": 0.384,
+  "other_cuts": {
+    "12": {
+      "new_listings": {
+        "value": 0.0028,
+        "ci95": [
+          0.0001,
+          0.0054
+        ]
+      },
+      "promotions": {
+        "value": 0.0472,
+        "ci95": [
+          0.0269,
+          0.0711
+        ]
+      },
+      "new_minus_promotions": {
+        "value": -0.0444,
+        "ci95": [
+          -0.0688,
+          -0.0238
+        ]
+      },
+      "cells": {
+        "new_listings": 12151,
+        "promotions": 7613,
+        "unassigned": 462
+      },
+      "total_path_a": 0.0499
+    },
+    "36": {
+      "new_listings": {
+        "value": 0.0204,
+        "ci95": [
+          0.0027,
+          0.0547
+        ]
+      },
+      "promotions": {
+        "value": 0.0295,
+        "ci95": [
+          -0.0013,
+          0.06
+        ]
+      },
+      "new_minus_promotions": {
+        "value": -0.0091,
+        "ci95": [
+          -0.0541,
+          0.052
+        ]
+      },
+      "cells": {
+        "new_listings": 13199,
+        "promotions": 6565,
+        "unassigned": 462
+      },
+      "total_path_a": 0.0499
+    }
+  },
+  "skip_recent_listings": {
+    "yearly_return": 0.2393,
+    "gap_vs_point_in_time": {
+      "value": 0.1048,
+      "ci95": [
+        0.0828,
+        0.1305
+      ]
+    },
+    "full_gap": {
+      "value": 0.1077,
+      "ci95": [
+        0.0866,
+        0.1324
+      ]
+    }
+  },
+  "new_listing_companies": [
+    "360ONE",
+    "AADHARHFC",
+    "AAVAS",
+    "ABCAPITAL",
+    "ABLBL",
+    "ABSLAMC",
+    "ACI",
+    "ACMESOLAR",
+    "ADANIENSOL",
+    "ADANIGREEN",
+    "ADVENTHTL",
+    "ADVENZYMES",
+    "AEGISVOPAK",
+    "AETHER",
+    "AFCONS",
+    "AFFLE",
+    "AGARWALEYE",
+    "AIIL",
+    "AKUMS",
+    "ALIVUS",
+    "ALKEM",
+    "AMBER",
+    "ANGELONE",
+    "ANURAS",
+    "APTUS",
+    "ARVINDFASN",
+    "ASTERDM",
+    "ATGL",
+    "ATHERENERG",
+    "AUBANK",
+    "AWL",
+    "BAJAJHFL",
+    "BANDHANBNK",
+    "BDL",
+    "BHARTIHEXA",
+    "BIKAJI",
+    "BLUEJET",
+    "BSE",
+    "CAMLINFINE",
+    "CAMPUS",
+    "CAMS",
+    "CCAVENUE",
+    "CDSL",
+    "CELLO",
+    "CHALET",
+    "CHEMPLASTS",
+    "CLEAN",
+    "COCHINSHIP",
+    "COFFEEDAY",
+    "COHANCE",
+    "CONCORDBIO",
+    "CREDITACC",
+    "CROMPTON",
+    "CSBBANK",
+    "DALBHARAT",
+    "DATAPATTNS",
+    "DBL",
+    "DCAL",
+    "DELHIVERY",
+    "DEVYANI",
+    "DIXON",
+    "DMART",
+    "DOMS",
+    "EASEMYTRIP",
+    "EMCURE",
+    "ENDURANCE",
+    "ENRIN",
+    "EPIGRAL",
+    "EQUITAS",
+    "EQUITASBNK",
+    "ERIS",
+    "ETERNAL",
+    "FINEORG",
+    "FIRSTCRY",
+    "FIVESTAR",
+    "FLUOROCHEM",
+    "FRETAIL",
+    "GALAXYSURF",
+    "GICRE",
+    "GLAND",
+    "GOCOLORS",
+    "GODIGIT",
+    "GODREJAGRO",
+    "GRINFRA",
+    "GRSE",
+    "GUJENERGY",
+    "HAL",
+    "HAPPSTMNDS",
+    "HAPPYFORGE",
+    "HDFCAMC",
+    "HDFCLIFE",
+    "HEMIPROP",
+    "HLEGLAS",
+    "HOMEFIRST",
+    "HONASA",
+    "HUDCO",
+    "HYUNDAI",
+    "ICICIGI",
+    "ICICILIFE",
+    "IDFCFIRSTB",
+    "IEX",
+    "IGIL",
+    "IKS",
+    "IMAGICAA",
+    "INDGN",
+    "INDIAMART",
+    "INDIGO",
+    "INDIGOPNTS",
+    "INDOSTAR",
+    "INOXINDIA",
+    "INOXWIND",
+    "INTELLECT",
+    "IRCON",
+    "IRCTC",
+    "IREDA",
+    "IRFC",
+    "ISEC",
+    "ITCHOTELS",
+    "ITDC",
+    "JIOFIN",
+    "JSLHISAR",
+    "JSWINFRA",
+    "JUBLINGREA",
+    "JYOTICNC",
+    "KALYANKJIL",
+    "KAYNES",
+    "KENNAMET",
+    "KFINTECH",
+    "KIMS",
+    "KIOCL",
+    "KPITTECH",
+    "LALPATHLAB",
+    "LATENTVIEW",
+    "LAURUSLABS",
+    "LEMONTREE",
+    "LICI",
+    "LLOYDSME",
+    "LODHA",
+    "LTM",
+    "LTTS",
+    "LXCHEM",
+    "MAHLOG",
+    "MANKIND",
+    "MANPASAND",
+    "MANYAVAR",
+    "MAPMYINDIA",
+    "MASFIN",
+    "MAXHEALTH",
+    "MAXINDIA",
+    "MAZDOCK",
+    "MEDANTA",
+    "MEDPLUS",
+    "METROBRAND",
+    "METROPOLIS",
+    "MGL",
+    "MIDHANI",
+    "MSUMI",
+    "MTARTECH",
+    "NAM-INDIA",
+    "NAVKARCORP",
+    "NAZARA",
+    "NETWEB",
+    "NH",
+    "NIACL",
+    "NIVABUPA",
+    "NSLNISP",
+    "NTPCGREEN",
+    "NUVAMA",
+    "NUVOCO",
+    "NYKAA",
+    "OLAELEC",
+    "ONESOURCE",
+    "ORIENTELEC",
+    "PARAGMILK",
+    "PAYTM",
+    "PNBHOUSING",
+    "PNCINFRA",
+    "POLICYBZR",
+    "POLYCAB",
+    "POWERINDIA",
+    "PPLPHARMA",
+    "PREMIERENE",
+    "PRINCEPIPE",
+    "PTCIL",
+    "QUESS",
+    "RAILTEL",
+    "RAINBOW",
+    "RAYMONDLSL",
+    "RAYMONDREL",
+    "RBA",
+    "RBLBANK",
+    "RHFL",
+    "RITES",
+    "ROSSARI",
+    "ROUTE",
+    "RRKABEL",
+    "RUSTOMJEE",
+    "RVNL",
+    "SADBHIN",
+    "SAGILITY",
+    "SAILIFE",
+    "SANOFICONR",
+    "SAPPHIRE",
+    "SBFC",
+    "SBICARD",
+    "SBILIFE",
+    "SFL",
+    "SHANKARA",
+    "SHK",
+    "SHYAMMETL",
+    "SIGNATURE",
+    "SIS",
+    "SKFINDUS",
+    "SONACOMS",
+    "SPANDANA",
+    "SPICEJET",
+    "SPTL",
+    "STARCEMENT",
+    "STARHEALTH",
+    "SUMICHEM",
+    "SWIGGY",
+    "SWSOLAR",
+    "SYNGENE",
+    "SYRMA",
+    "TATATECH",
+    "TBOTEK",
+    "TCNSBRANDS",
+    "TECHNOE",
+    "THELEELA",
+    "THYROCARE",
+    "TIINDIA",
+    "TMB",
+    "TMCV",
+    "TVSSCS",
+    "UJJIVAN",
+    "UJJIVANSFB",
+    "UTIAMC",
+    "VALIANTORG",
+    "VARROC",
+    "VBL",
+    "VENTIVE",
+    "VIJAYA",
+    "VIYASH",
+    "VMM",
+    "VRLLOG",
+    "WAAREEENER",
+    "WESTLIFE"
+  ]
+}

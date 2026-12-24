@@ -91,3 +91,34 @@ soon after listing has usually risen fast from its listing price.
 exits 1 if either group's look-ahead part moves by more than 0.3 points a year.
 
 Output: `planning/research/jointype.json`.
+
+## Details settled while writing the code, before the first run
+
+- A company "treated as listed before November 2014" counts as a promotion at
+  every join. Its listing age is unknown, so it is left out of the median
+  listing age.
+- The median listing age uses only companies with a known listing date.
+
+## Added after the results
+
+**Listing dates, corrected after the first run.** The first run's list of new
+listings included long-listed companies such as Nestlé India, Manappuram and
+Avanti Feeds. NSE's current equity list gives the listing date of a company's
+*current* ISIN. That ISIN changes with a face-value split or a move between
+series, so the date can be years after the company first traded. The rule now
+takes the earlier of that date and the company's first line in NSE's daily
+files, under any ISIN with the same issuer code or any of its tickers. A company
+seen in the first daily file counts as listed before November 2014.
+
+This moved 13 companies from new listings to promotions. The first run gave
+1.5 points of look-ahead for new listings and 3.5 for promotions, a difference
+of −1.9 [−5.4, 1.8], read as "both". The corrected run gives 2.0, 3.0 and −1.0
+[−5.6, 5.1], also "both". The primary reading did not change.
+
+"New listing" means new to NSE. A few companies had traded for years on BSE
+before listing on NSE (SpiceJet, for example). They count as new listings,
+because the rule uses NSE's own files.
+
+**Demergers not counted.** The plan said the number of demerger listings would
+be reported. No free source marks them, and they were not marked by hand, so
+the number is not reported. The write-up says so.

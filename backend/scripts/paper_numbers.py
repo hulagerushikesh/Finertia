@@ -264,8 +264,34 @@ def main() -> None:
     m["rbSmallCi"] = ci(sz["rule_ranks_251_500"]["gap"])
     m["rbPriceErr"] = pct(rb["price_errors_all_big_moves_dropped"]["gap"]["value"])
 
+    # Who joins (jointype.json).
+    jt = json.loads((RES / "jointype.json").read_text())
+    jp, jg = jt["primary"], jt["groups"]
+    m["jtJoinsNew"] = str(jg["new_listings"]["joins"])
+    m["jtJoinsPromo"] = str(jg["promotions"]["joins"])
+    m["jtAgeNew"] = f"{jg['new_listings']['median_listing_age_months']:.0f}"
+    m["jtAgePromo"] = f"{jg['promotions']['median_listing_age_months']:.0f}"
+    m["jtRunNew"] = pct(jg["new_listings"]["runup_12m"]["median_cumulative_excess"])
+    m["jtRunNewN"] = str(jg["new_listings"]["runup_12m"]["events_with_full_window"])
+    m["jtRunPromo"] = pct(jg["promotions"]["runup_12m"]["median_cumulative_excess"])
+    m["jtRunPromoN"] = str(jg["promotions"]["runup_12m"]["events_with_full_window"])
+    m["jtLookNew"] = pct(jp["new_listings"]["value"])
+    m["jtLookNewCi"] = ci(jp["new_listings"])
+    m["jtLookPromo"] = pct(jp["promotions"]["value"])
+    m["jtLookPromoCi"] = ci(jp["promotions"])
+    m["jtDiff"] = pct(jp["new_minus_promotions"]["value"])
+    m["jtDiffCi"] = ci(jp["new_minus_promotions"])
+    m["jtShareLook"] = f"{jp['new_listings_share_of_lookahead'] * 100:.0f}"
+    m["jtShareJoins"] = f"{jt['share_of_joins_new_listings'] * 100:.0f}"
+    m["jtLookNewTwelve"] = pct(jt["other_cuts"]["12"]["new_listings"]["value"])
+    m["jtLookNewThirtySix"] = pct(jt["other_cuts"]["36"]["new_listings"]["value"])
+    sk = jt["skip_recent_listings"]
+    m["jtSkipGap"] = pct(sk["gap_vs_point_in_time"]["value"])
+    m["jtSkipGapCi"] = ci(sk["gap_vs_point_in_time"])
+    m["jtFullGap"] = pct(sk["full_gap"]["value"])
+
     lines = ["% Written by backend/scripts/paper_numbers.py from paper.json, strategies.json, factors.json, "
-             "indices.json, tvweight.json and rulebased.json; do not edit."]
+             "indices.json, tvweight.json, rulebased.json and jointype.json; do not edit."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     DIR.mkdir(parents=True, exist_ok=True)
     (DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
