@@ -110,12 +110,60 @@ A fourth plan repeats the measurement on three more indices over 2016–2025: th
 shortcut overstates the Nifty 50 by 7.1 points a year, the Midcap 150 by 7.1 and
 the Smallcap 250 by 12.9. A fifth plan weights stocks by rupees traded, the
 closest free stand-in for company size: the Nifty 500 gap shrinks to 3.5 points
-and the mid- and small-cap gaps disappear.
+and the mid- and small-cap gaps disappear. A sixth ignores NSE's lists and keeps
+the 500 most-traded companies every six months: that plain rule shows the same
+gap (11.7 points against 10.4 for the real index on the same months), so the
+bias can be measured in any market with public daily prices. A seventh finds
+that new listings and long-listed companies both carry the look-ahead part, and
+that dropping recent listings does not fix the shortcut (10.5 points left). An
+eighth adds the Nifty Next 50, the most overstated list measured (14.0 points),
+and the Nifty 100 (10.5).
 **[Read the paper (PDF) →](planning/research/paper/main.pdf)** ·
 [strategies write-up](planning/research/strategies-write-up.md) ·
 [factors write-up](planning/research/factors-write-up.md) ·
 [indices write-up](planning/research/indices-write-up.md) ·
-[weighting write-up](planning/research/tvweight-write-up.md)
+[weighting write-up](planning/research/tvweight-write-up.md) ·
+[rule-based write-up](planning/research/rulebased-write-up.md) ·
+[who-joins write-up](planning/research/jointype-write-up.md) ·
+[Next 50 and Nifty 100 write-up](planning/research/indices2-write-up.md)
+
+### Reproduce the paper from nothing
+
+One command downloads every public input, re-runs every study behind the paper
+and compares all of the paper's numbers with the committed ones:
+
+```bash
+git clone https://github.com/hulagerushikesh/Finertia.git && cd Finertia/backend
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-research.txt
+.venv/bin/python scripts/replicate.py
+```
+
+- **Takes:** about 3 hours 20 minutes on a home connection. NSE's 2,756 daily
+  files, fetched one at a time, take about 55 minutes and resume if
+  interrupted. The US prices take about 2 hours, mostly waiting out Tiingo's
+  free-tier limits. Everything else takes about 20 minutes.
+- **Needs:** about 160 MB of disk, and a free Tiingo key in
+  `~/.config/finertia/tiingo_key` for the US figures. Without it the US runs
+  on Yahoo alone and those figures differ.
+- **Checks:** every downloaded file against
+  [its committed checksum](planning/research/replication/inputs.sha256), and
+  each of the paper's numbers (284, counting table rows singly) against the
+  committed `numbers.tex`. It exits 1 if any India figure differs. US figures
+  are listed but not required to match (see below).
+- **Data:** nothing from NSE, Yahoo, Tiingo or the factor libraries is stored
+  in this repository. The script downloads it into git-ignored folders.
+
+**Last clean run (24 Dec 2026, fresh clone, new environment, empty folders).**
+- All 244 India figures came out identical, including the headline 10.8.
+- Of the 40 US figures, 30 moved slightly. Yahoo and Tiingo no longer serve
+  prices for 11 former S&P 500 members, so US coverage fell from 97.8% to 96.5%
+  of member-months. The US gap stayed at 4.4 points a year. Every US verdict the
+  paper reports is unchanged; for example, low volatility's distortion moved
+  from −8.6 to −8.5 points.
+- NSE has since re-issued 17 of its 134 monthly corporate-action lists. The
+  India figures did not change.
+- The run also found that one script needed the site's Firebase key. That is
+  now fixed, so a fresh clone needs no credentials.
 
 ## Check the figures yourself
 
@@ -131,13 +179,15 @@ cd backend && .venv/bin/python scripts/vol_study.py --check             # Volati
 cd backend && .venv/bin/python scripts/sizing_study.py --check          # Sizing from those forecasts (same requirement): re-runs on fresh prices
 cd backend && .venv/bin/python scripts/universe_check.py                # Nifty 500 history against six archived official lists
 cd backend && .venv/bin/python scripts/nifty500_study.py --check        # Survivorship bias on the Nifty 500: re-runs on fresh prices
-cd backend && .venv/bin/python scripts/nse_prices.py && .venv/bin/python scripts/nse_study.py --check   # NSE prices: download once (about an hour), then re-run
+cd backend && .venv/bin/python scripts/nse_prices.py && .venv/bin/python scripts/nse_study.py --check   # NSE prices and traded value: download once (about an hour), then re-run
 cd backend && .venv/bin/python scripts/paper_study.py --check           # The paper's decomposition and robustness, from the same NSE files
 cd backend && .venv/bin/python scripts/strategies_study.py --check      # Four strategies on both lists, India and US (US needs a free Tiingo key; slow)
 cd backend && .venv/bin/python scripts/factors_study.py --check         # Factor attribution: downloads the IIMA and French factors again, fails if an alpha moved
-cd backend && .venv/bin/python scripts/indices_check.py                 # Nifty 50, Midcap 150, Smallcap 250 histories against eight archived official lists
+cd backend && .venv/bin/python scripts/indices_check.py                 # Nifty 50, Next 50, Nifty 100, Midcap 150, Smallcap 250 histories against 14 archived official lists
 cd backend && .venv/bin/python scripts/indices_study.py --check         # The shortcut on those three indices, from the same NSE files
-cd backend && .venv/bin/python scripts/nse_prices.py --traded-value && .venv/bin/python scripts/tvweight_study.py --check   # Traded-value weights: download once (about 40 minutes), then re-run
+cd backend && .venv/bin/python scripts/tvweight_study.py --check        # Traded-value weights, from the same NSE files
+cd backend && .venv/bin/python scripts/rulebased_study.py --check       # Rule-based top 500, from the same NSE files
+cd backend && .venv/bin/python scripts/jointype_study.py --check        # New listings or promotions, from the same NSE files
 ```
 
 Study texts: [planning/write-up.md](planning/write-up.md) and

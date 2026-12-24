@@ -1,6 +1,6 @@
 """The shortcut under traded-value weights: Nifty 500, Nifty 50, Midcap 150, Smallcap 250.
 
-    cd backend && .venv/bin/python scripts/nse_prices.py --traded-value   # once: NSE's daily files again, keeping traded value
+    cd backend && .venv/bin/python scripts/nse_prices.py                  # once: NSE's daily files, with traded value
     cd backend && .venv/bin/python scripts/tvweight_study.py              # the run; writes the results
     cd backend && .venv/bin/python scripts/tvweight_study.py --check      # rebuild from the cached files, exit 1 if a gap moved
 
