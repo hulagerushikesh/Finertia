@@ -334,6 +334,23 @@ company-months in which the shortcut holds a future member early, only
 yet adding just those months to $P_S$ raises its return by \valRunup{} points
 \ciRunup, against \valEarlier{} points \ciEarlier{} for all earlier months combined.
 
+\paragraph{New listings or promotions?} A separate plan, committed before any
+join was classified, splits the joins by how long the company had been listed on
+NSE when it joined. \jtJoinsNew{} joins came within 24 months of listing
+(median \jtAgeNew{} months) and \jtJoinsPromo{} came later. The listing date is
+the earlier of NSE's listing date and the company's first line in NSE's daily
+files; NSE's own date was found to follow ISIN changes and was corrected after
+the first run, without changing the reading. Both groups rise before joining: the
+median run-up over the prior year is \jtRunNew\% for new listings with a full year
+of history (\jtRunNewN{} joins) and \jtRunPromo\% for promotions (\jtRunPromoN{}).
+Both carry look-ahead: \jtLookNew{} points \jtLookNewCi{} from new listings and
+\jtLookPromo{} \jtLookPromoCi{} from promotions; the difference, \jtDiff{}
+\jtDiffCi, is not distinguishable from zero. New listings make up \jtShareJoins\%
+of the joins and \jtShareLook\% of the look-ahead. A common filter does not fix
+the shortcut: dropping every company listed in the previous 24 months from
+today's list leaves a gap of \jtSkipGap{} points \jtSkipGapCi, against \jtFullGap{}
+without the filter.
+
 \subsection{Backtest length}
 
 \begin{figure}[t]
