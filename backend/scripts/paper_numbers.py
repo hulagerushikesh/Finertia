@@ -194,6 +194,20 @@ def main() -> None:
         m[f"ixGapCi{tags[k]}"] = ci(r["gap"])
         m[f"ixSurv{tags[k]}"] = pct(r["survivorship_shapley"]["value"])
         m[f"ixLook{tags[k]}"] = pct(r["lookahead_shapley"]["value"])
+    mo = ix["more_indices"]
+    for pos, (k, nm, tg) in enumerate((("NIFTYNEXT50", "Nifty Next 50", "Next"), ("NIFTY100", "Nifty 100", "Hundred")), 1):
+        r = mo["common_window"][k]
+        fa4 = r["factor_alpha"]["four"]
+        irows.insert(pos, f"{nm} & {r['companies']} & {pct(r['yearly_return']['P0'])} & {pct(r['yearly_return']['T'])} & "
+                     f"{pct(r['gap']['value'])} {ci(r['gap'])} & {pct(r['survivorship_shapley']['value'])} & "
+                     f"{pct(r['lookahead_shapley']['value'])} & {pct(fa4['alpha_yearly'])} ({fa4['alpha_t']:.2f}) & "
+                     f"{pct(r['coverage']['leavers'])} \\\\")
+        m[f"ixGap{tg}"] = pct(r["gap"]["value"])
+        m[f"ixGapCi{tg}"] = ci(r["gap"])
+        m[f"ixGap{tg}Full"] = pct(mo["full_window"][k]["gap"]["value"])
+        pr_ = mo["paired"][f"{k}_minus_NIFTY50"]
+        m[f"ix{tg}MinusFifty"] = pct(pr_["value"])
+        m[f"ix{tg}MinusFiftyCi"] = ci(pr_)
     m["indexrows"] = "%\n" + "\n".join(irows)
     sp = ix["size_pattern"]["smallcap_minus_nifty50"]
     m["ixSmallMinusFifty"] = pct(sp["value"])
@@ -203,7 +217,8 @@ def main() -> None:
     rs = ix["ranse_style_smallcap250"]
     m["ixRanseStyle"] = pct(rs["difference"]["value"])
     m["ixRanseStyleCi"] = ci(rs["difference"])
-    m["ixMinLeavers"] = pct(min(ix["common_window"][k]["coverage"]["leavers"] for k in labels))
+    m["ixMinLeavers"] = pct(min([ix["common_window"][k]["coverage"]["leavers"] for k in labels]
+                                + [mo["common_window"][k]["coverage"]["leavers"] for k in mo["common_window"]]))
 
     # Traded-value weighting (tvweight.json).
     tw = json.loads((RES / "tvweight.json").read_text())

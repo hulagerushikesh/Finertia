@@ -32,6 +32,7 @@ ALL_MONTHS = pd.period_range("2015-01", "2025-12", freq="M")
 COMMON = pd.period_range("2016-05", "2025-12", freq="M")
 TODAY = pd.Timestamp("2025-12-31")
 INDICES = ("NIFTY50", "NIFTYMIDCAP150", "NIFTYSMALLCAP250", "NIFTY500")
+MORE = ("NIFTYNEXT50", "NIFTY100")  # added 24 Dec 2026, planning/research/indices2-plan.md
 TOL = 0.003
 OUT = Path(__file__).resolve().parents[2] / "planning" / "research" / "indices.json"
 
@@ -87,7 +88,10 @@ def main() -> int:
     check = "--check" in sys.argv
     t0 = time.time()
     idx = {n: Index(n) for n in INDICES}
-    comps = sorted(set().union(*(companies_for(ix, ALL_MONTHS if n == "NIFTY50" else COMMON) for n, ix in idx.items())))
+    more = {n: Index(n) for n in MORE}
+    full = {"NIFTY50", *MORE}
+    comps = sorted(set().union(*(companies_for(ix, ALL_MONTHS if n in full else COMMON)
+                                 for n, ix in {**idx, **more}.items())))
     R = load_returns(comps)
     print(f"returns for {len(comps)} companies, {time.time() - t0:.0f}s", flush=True)
     raw, hashes = fs.fetch(False)
@@ -128,6 +132,28 @@ def main() -> int:
         "ranse_2026_reported": 0.0494,
     }
 
+    # The Next 50 and Nifty 100 (indices2-plan.md).
+    mo: dict = {"plan": "planning/research/indices2-plan.md", "common_window": {}, "full_window": {}, "paired": {}}
+    for n, ix in more.items():
+        r, P[n] = one_index(ix, R, COMMON, F)
+        g = r["gap"]
+        r["reading"] = "shown" if g["value"] >= 0.01 and g["ci95"][0] > 0 else "not shown"
+        mo["common_window"][n] = r
+        mo["full_window"][n] = one_index(ix, R, ALL_MONTHS, F)[0]
+    for n in MORE:
+        bm = ps.boot_cagrs({k: P[x][y] for x in (n, "NIFTY50") for y in ("T", "P0") for k in [f"{x}_{y}"]})
+        dd = (bm[f"{n}_T"] - bm[f"{n}_P0"]) - (bm["NIFTY50_T"] - bm["NIFTY50_P0"])
+        mo["paired"][f"{n}_minus_NIFTY50"] = ps.summary(
+            mo["common_window"][n]["gap"]["value"] - out["common_window"]["NIFTY50"]["gap"]["value"], dd)
+    out["more_indices"] = mo
+
+    for n in MORE:
+        r, f = mo["common_window"][n], mo["full_window"][n]
+        print(f"{n:17s} P0 {r['yearly_return']['P0']:+.3f} T {r['yearly_return']['T']:+.3f} gap {r['gap']['value']:+.3f} "
+              f"{r['gap']['ci95']} -> {r['reading']} surv {r['survivorship_shapley']['value']:+.3f} "
+              f"look {r['lookahead_shapley']['value']:+.3f} alpha {r['factor_alpha']['four']['alpha_yearly']:+.3f} "
+              f"t {r['factor_alpha']['four']['alpha_t']:+.2f} cov {r['coverage']} | full {f['gap']['value']:+.3f} {f['gap']['ci95']}")
+    print("paired", mo["paired"])
     for n in INDICES:
         r = out["common_window"][n]
         print(f"{n:17s} P0 {r['yearly_return']['P0']:+.3f} T {r['yearly_return']['T']:+.3f} gap {r['gap']['value']:+.3f} "
@@ -149,6 +175,11 @@ def main() -> int:
         a, c = saved["nifty50_full_window"]["gap"]["value"], out["nifty50_full_window"]["gap"]["value"]
         if abs(a - c) > TOL:
             moved.append(f"NIFTY50 full {a} -> {c}")
+        for w in ("common_window", "full_window"):
+            for n in MORE:
+                a, c = saved["more_indices"][w][n]["gap"]["value"], out["more_indices"][w][n]["gap"]["value"]
+                if abs(a - c) > TOL:
+                    moved.append(f"{n} {w} {a} -> {c}")
         if moved:
             print("MOVED:\n  " + "\n  ".join(moved))
             return 1
