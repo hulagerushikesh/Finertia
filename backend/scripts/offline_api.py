@@ -16,6 +16,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 os.environ["PRICE_CACHE"] = "off"
+# No real credentials: auth and Firestore are faked below, and a placeholder set
+# before `main` loads backend/.env keeps a developer's real key out of this process.
+# It also lets a fresh clone with no .env run the research scripts (replicate.py).
+os.environ.setdefault("FIREBASE_SERVICE_ACCOUNT_JSON", "{}")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi.testclient import TestClient  # noqa: E402
