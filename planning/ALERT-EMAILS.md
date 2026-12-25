@@ -112,8 +112,11 @@ results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
     alert; a made-up job name does.
   - "Finertia nightly load incomplete": the nightly summary line reports 10 or
     more failed tickers. Over the last 60 days the worst night had 1, so it has
-    never fired on real data. Tested end to end with one marked test log line
-    (`date: "TEST"`, `failed: 99`), so one test email was expected on 25 Dec.
+    never fired on real data. Tested end to end with a marked test log line
+    (`date: "TEST"`, `failed: 99`). The first, written one minute after the
+    policy was made, did not fire (a new policy takes a few minutes to start);
+    the second opened the alert at 13:42 UTC on 25 Dec, which emails the
+    channel. It closes itself after 24 hours.
   - "Finertia nightly trigger failed": Cloud Scheduler logs an error for
     `finertia-prices-nightly` (none in the last 30 days).
   Remaining gap: one missed weekday with no scheduler error is caught only
