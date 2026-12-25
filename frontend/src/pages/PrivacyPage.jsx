@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "../lib/contact";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 /** Last changed. Update it with any change to what is collected or why. */
-const UPDATED = "30 November 2026";
+const UPDATED = "25 December 2026";
 
 /**
  * The privacy notice (India's DPDP Act 2023 asks for one; it is also simply
@@ -47,11 +47,13 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong className="text-foreground font-medium">Your alerts:</strong> which saved rule each alert
-            checks on which list, and what the last evening&rsquo;s check found. When emails are on, the
-            result goes to your account&rsquo;s email address once it is verified; the address is read from
-            your account at sending time, not copied into the alert. Alert emails are sent through Zoho
-            ZeptoMail (an Indian email service, using its India data centre), which sees the address and
-            the email&rsquo;s text in order to deliver it. Every email has a link that stops it.
+            checks on which list, and what the last evening&rsquo;s check found. Alert emails are switched
+            off since 25 December 2026, so no address goes to an email service; each evening&rsquo;s result
+            shows on the Scan page. If they are switched back on, the result goes to your account&rsquo;s
+            email address once it is verified; the address is read from your account at sending time, not
+            copied into the alert. Alert emails are then sent through Zoho ZeptoMail (an Indian email
+            service, using its India data centre), which sees the address and the email&rsquo;s text in
+            order to deliver it. Every email has a link that stops it.
           </p>
           <p>
             <strong className="text-foreground font-medium">Usage counters:</strong> how many runs and
