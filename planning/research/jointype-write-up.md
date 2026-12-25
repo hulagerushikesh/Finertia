@@ -52,9 +52,14 @@ reading stayed "both", and the numbers before and after are in the plan.
   years before listing on NSE, such as SpiceJet.
 - **The new-listing run-up rests on 21 joins.** Only those had a full year of
   prices before joining, so 71.6% is a rough figure.
-- **Demergers are not separated.** The plan promised a count. No free source
-  marks a listing as a demerger, and the study did not mark them by hand. Names
-  such as Jio Financial and the Raymond spin-offs are in the new-listing group.
-  This is a gap against the plan.
+- **Demergers are counted but not split out** (count added after results, 25 Dec
+  2026). Marked by hand from NSE's corporate-actions files: **38 of the 247
+  new-listing companies (44 of 256 joins, 17%) are demerger spin-offs**, such as
+  Jio Financial, ITC Hotels and the Raymond spin-offs. Seven more (7 joins) came
+  to NSE through a merger scheme of an already-listed business, such as Max
+  Healthcare and Gujarat Gas. The list is in jointype-demergers.csv. Many of
+  these joins are mechanical: NSE's indices add a spin-off on the parent's
+  ex-date, sometimes before it trades. The study was not re-run with demergers
+  as their own group, so the headline split does not change.
 - **The intervals are wide.** The study cannot rule out that one group carries
   most of the look-ahead. It only shows that neither clearly does.

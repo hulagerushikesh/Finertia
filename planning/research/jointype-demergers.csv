@@ -1,0 +1,46 @@
+symbol,kind,parent,parent_symbol,parent_ex_date,ex_date_source,joins
+360ONE,demerger,IIFL Finance,IIFL,2019-05-30,NSE corporate actions,1
+ABCAPITAL,demerger,Grasim Industries,GRASIM,2017-07-19,NSE corporate actions,1
+ABLBL,demerger,Aditya Birla Fashion and Retail,ABFRL,2025-05-22,NSE corporate actions,2
+ADANIENSOL,demerger,Adani Enterprises,ADANIENT,2015-06-03,NSE corporate actions,1
+ADANIGREEN,demerger,Adani Enterprises,ADANIENT,2018-04-05,NSE corporate actions,1
+ADVENTHTL,demerger,Valor Estate,DBREALTY,2025-07-18,NSE corporate actions,1
+ARVINDFASN,demerger,Arvind,ARVIND,2018-11-28,NSE corporate actions,1
+ATGL,demerger,Adani Enterprises,ADANIENT,2018-09-06,NSE corporate actions,1
+COHANCE,demerger,Suven Life Sciences,SUVEN,2020-01-21,NSE corporate actions,1
+CROMPTON,demerger,CG Power and Industrial Solutions,CGPOWER,2016-03-15,NSE corporate actions,1
+ENRIN,demerger,Siemens,SIEMENS,2025-04-07,NSE corporate actions,2
+EPIGRAL,demerger,Meghmani Organics,MEGH,2021-05-18,NSE corporate actions,1
+FLUOROCHEM,demerger,GFL,GFLLIMITED,2019-08-06,NSE corporate actions,1
+FRETAIL,demerger,Future Enterprises,FEL,2016-05-11,NSE corporate actions,2
+HEMIPROP,demerger,Tata Communications,TATACOMM,2019-09-17,NSE corporate actions,1
+IDFCFIRSTB,demerger,IDFC,IDFC,2015-09-29,NSE corporate actions,1
+INTELLECT,demerger,Polaris Financial Technology,POLARIS,,public record (before the corporate-actions cache),1
+ITCHOTELS,demerger,ITC,ITC,2025-01-06,NSE corporate actions,2
+JIOFIN,demerger,Reliance Industries,RELIANCE,2023-07-20,NSE corporate actions,2
+JSLHISAR,demerger,Jindal Stainless,JSL,2015-11-19,NSE corporate actions,1
+JUBLINGREA,demerger,Jubilant Pharmova,JUBLPHARMA,2021-02-04,NSE corporate actions,1
+KPITTECH,demerger,Birlasoft,BSOFT,2019-01-24,NSE corporate actions,1
+MAXINDIA,demerger,Max Financial Services,MFSL,2016-01-27,NSE corporate actions,1
+MSUMI,demerger,Samvardhana Motherson International,MOTHERSON,2022-01-14,NSE corporate actions,1
+NSLNISP,demerger,NMDC,NMDC,2022-10-27,NSE corporate actions,1
+NUVAMA,demerger,Edelweiss Financial Services,EDELWEISS,2023-06-02,NSE corporate actions,1
+ONESOURCE,demerger,Strides Pharma Science,STAR,2024-12-06,NSE corporate actions,1
+ORIENTELEC,demerger,Orient Paper and Industries,ORIENTPPR,2018-01-11,NSE corporate actions,1
+POWERINDIA,demerger,ABB India,ABB,2019-12-20,NSE corporate actions,1
+PPLPHARMA,demerger,Piramal Enterprises,PEL,2022-08-30,NSE corporate actions,1
+RAYMONDLSL,demerger,Raymond,RAYMOND,2024-07-11,NSE corporate actions,2
+RAYMONDREL,demerger,Raymond,RAYMOND,2025-05-14,NSE corporate actions,1
+RHFL,demerger,Reliance Capital,RELCAPITAL,2017-09-05,NSE corporate actions,1
+SANOFICONR,demerger,Sanofi India,SANOFI,2024-06-13,NSE corporate actions,1
+SKFINDUS,demerger,SKF India,SKFINDIA,2025-10-15,NSE corporate actions,1
+SPTL,demerger,Sintex Industries,SINTEX,2017-05-25,NSE corporate actions,1
+TIINDIA,demerger,TI Financial Holdings (now Cholamandalam Financial Holdings),CHOLAHLDNG,,public record (not in the corporate-actions cache),1
+TMCV,demerger,Tata Motors (now Tata Motors Passenger Vehicles),TMPV,2025-10-14,NSE corporate actions,1
+DALBHARAT,merger scheme,Dalmia Bharat (old) into Odisha Cement,DALMIABHA,,public record,1
+DCAL,merger scheme,Dishman Pharmaceuticals into Carbogen Amcis (India),DISHMAN,,public record,1
+GUJENERGY,merger scheme,Gujarat Gas Company into GSPC Gas (then Gujarat Gas),GUJGAS,,public record,1
+MAXHEALTH,merger scheme,Max India (old) into Radiant Life Care,MAXINDIA,,public record,1
+STARCEMENT,merger scheme,Star Cement Meghalaya into Cement Manufacturing Company,,,public record,1
+SUMICHEM,merger scheme,Excel Crop Care into Sumitomo Chemical India,EXCELCROP,,public record,1
+TECHNOE,merger scheme,Techno Electric and Engineering into Simran Wind Project,TECHNO,,public record,1

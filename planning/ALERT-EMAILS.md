@@ -105,3 +105,19 @@ results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
   tickers fail). The `finertia-alert-smtp` secret, the DNS records and the
   Zoho account are kept, so switching back on is the "Then Claude" steps
   above after buying a credit.
+- **25 Dec, later: the two gaps closed.** Three more free Cloud Monitoring
+  policies email the same channel:
+  - "Finertia nightly job missing": no successful `finertia-prices` run in
+    76 hours (covers the weekend). Tested on live data: the real job gives no
+    alert; a made-up job name does.
+  - "Finertia nightly load incomplete": the nightly summary line reports 10 or
+    more failed tickers. Over the last 60 days the worst night had 1, so it has
+    never fired on real data. Tested end to end with a marked test log line
+    (`date: "TEST"`, `failed: 99`). The first, written one minute after the
+    policy was made, did not fire (a new policy takes a few minutes to start);
+    the second opened the alert at 13:42 UTC on 25 Dec, which emails the
+    channel. It closes itself after 24 hours.
+  - "Finertia nightly trigger failed": Cloud Scheduler logs an error for
+    `finertia-prices-nightly` (none in the last 30 days).
+  Remaining gap: one missed weekday with no scheduler error is caught only
+  after 76 hours, not the next morning.

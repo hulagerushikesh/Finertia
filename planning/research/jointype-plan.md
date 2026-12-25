@@ -119,6 +119,10 @@ of −1.9 [−5.4, 1.8], read as "both". The corrected run gives 2.0, 3.0 and �
 before listing on NSE (SpiceJet, for example). They count as new listings,
 because the rule uses NSE's own files.
 
-**Demergers not counted.** The plan said the number of demerger listings would
-be reported. No free source marks them, and they were not marked by hand, so
-the number is not reported. The write-up says so.
+**Demergers counted after results (25 Dec 2026).** The plan said the number of
+demerger listings would be reported. No free source marks them, so they were
+marked by hand from NSE's corporate-actions files after the results were in:
+38 of the 247 new-listing companies (44 of 256 joins) are demerger spin-offs,
+and 7 more listed through a merger scheme. The list is in
+jointype-demergers.csv. This is a count only; the split was not re-run, and
+the paper's numbers are unchanged.
