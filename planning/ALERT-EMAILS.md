@@ -98,14 +98,14 @@ results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
   `ALERT_SMTP_URL` and `finertia-api` has `ALERT_EMAILS=off` (revision
   `finertia-api-00037-msp`). Alerts still run nightly and show on the Scan
   page, marked as not emailed; the daily report is no longer emailed.
-  In its place, a free Cloud Monitoring policy, "Finertia nightly job
+  In its place, a Cloud Monitoring policy, "Finertia nightly job
   failed", emails the author's existing alert channel when a
   `finertia-prices` execution fails. It does not catch a run that never
   starts, or a partial load (the job fails only when more than half the
   tickers fail). The `finertia-alert-smtp` secret, the DNS records and the
   Zoho account are kept, so switching back on is the "Then Claude" steps
   above after buying a credit.
-- **25 Dec, later: the two gaps closed.** Three more free Cloud Monitoring
+- **25 Dec, later: the two gaps closed.** Three more Cloud Monitoring
   policies email the same channel:
   - "Finertia nightly job missing": no successful `finertia-prices` run in
     76 hours (covers the weekend). Tested on live data: the real job gives no
@@ -119,5 +119,37 @@ results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
     channel. It closes itself after 24 hours.
   - "Finertia nightly trigger failed": Cloud Scheduler logs an error for
     `finertia-prices-nightly` (none in the last 30 days).
-  Remaining gap: one missed weekday with no scheduler error is caught only
-  after 76 hours, not the next morning.
+  Remaining gap then: one missed weekday with no scheduler error was caught
+  only after 76 hours, not the next morning.
+- **25 Dec, evening: the weekday gap closed.** A fourth policy, "Finertia
+  nightly run skipped (weekday)", emails the same channel when the previous
+  weekday's run did not succeed. It is checked hourly, Tuesday to Saturday
+  from 02:00 UTC (07:30 IST); the run is due 22:30 UTC Monday to Friday and
+  takes about 21 minutes. The condition:
+
+  ```
+  absent_over_time(run_googleapis_com:job_completed_execution_count{monitored_resource="cloud_run_job",job_name="finertia-prices",result="succeeded"}[26h])
+    and on() (day_of_week() >= 2 and day_of_week() <= 6 and hour() >= 2)
+  ```
+
+  Tested three ways. At past times through the query API: the real job gives
+  no alert on any weekday morning from 22 to 25 Dec; a made-up job name
+  alerts on Tuesday, Friday and Saturday after 02:00 and stays quiet on
+  Sunday, Monday and Tuesday at 01:30. Replayed hourly from 10 Nov to 25 Dec
+  on the real job: it would have alerted every weekday until the job's first
+  successful run on 27 Nov, and never after it. End to end: a copy pointed at
+  a made-up job name opened an alert at 15:02 UTC on 25 Dec, four and a half
+  minutes after it was made, and was then deleted.
+  Known side effects: a failed run also triggers this the next morning, after
+  the "job failed" alert; while the job stays broken it re-alerts once a day.
+  The 76-hour policy stays as a backstop.
+- **Cost of these alerts (corrected 25 Dec).** They were called free above;
+  they are not quite. Google lists $0.10 a month for each alerting-policy
+  condition, charged from no sooner than 1 May 2026, plus $0.35 per million
+  time series returned for metric and PromQL conditions (log-match policies
+  have no time-series charge)
+  ([cost control](https://cloud.google.com/monitoring/alerts/cost-control),
+  [pricing](https://cloud.google.com/products/observability/pricing)).
+  The project has 7 conditions, so at most about $0.70 (about ₹60) a month;
+  the time-series charge for hourly checks of one job is well under a cent.
+  Whether this billing has started for the project was not checked.
