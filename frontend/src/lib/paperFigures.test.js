@@ -81,4 +81,10 @@ describe("paper page figures match numbers.tex", () => {
   it("the page is registered with its title and path", () => {
     expect(PAGE_META["writeup-paper"].path).toBe("/writeup/paper");
   });
+
+  it("links the repository the paper names, so readers can check it", () => {
+    const main = readFileSync(path.join(research, "paper", "main.tex"), "utf8");
+    const repo = main.match(/\\url\{(https:\/\/github\.com\/[^}]+)\}/)[1];
+    expect(summary).toContain(`](${repo})`);
+  });
 });

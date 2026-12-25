@@ -252,7 +252,7 @@ describe("ScanPage — evening alerts", () => {
     renderPage();
     const section = await screen.findByRole("region", { name: "Evening alerts" });
     expect(section).toHaveTextContent("It is not advice");
-    expect(section).toHaveTextContent("Emails are not switched on yet");
+    expect(section).toHaveTextContent("Emails are switched off");
     expect(within(section).getByText(/choose a saved rule and one of your lists/)).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("What to scan"), "r1");
     await userEvent.click(screen.getByRole("button", { name: /^Banks/ }));

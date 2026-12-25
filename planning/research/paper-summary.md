@@ -103,12 +103,13 @@ simple backtests are built.
 
 ## Checking it yourself
 
-The membership data and the code are in the project's public repository. So is
+The membership data and the code are in the project's
+[public repository](https://github.com/hulagerushikesh/Finertia). So is
 one command that downloads every public input and reproduces the paper's
 numbers from empty folders. On a fresh run it matched every India figure
 exactly. Eight analysis plans were written down and committed before any result
 in the later sections was computed.
 
-Finertia's Scan offers the Nifty 50 and the Nifty Next 50 as their members were
-at the time, next to today's lists, so you can see the difference on your own
-strategy.
+Finertia's [Scan](/scan) offers the Nifty 50 and the Nifty Next 50 as their
+members were at the time, next to today's lists, so you can see the difference
+on your own strategy.

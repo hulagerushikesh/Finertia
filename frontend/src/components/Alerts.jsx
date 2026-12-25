@@ -79,7 +79,7 @@ export default function Alerts({ state, rule, list, hasRules = true, hasLists = 
         it entered or exited.{" "}
         {emails
           ? "The result is emailed to your account's address once it is verified, and shown here."
-          : "Emails are not switched on yet; each evening's result shows here."}{" "}
+          : "Emails are switched off; each evening's result shows here."}{" "}
         It says what your own rule did on past prices. It is not advice.
       </p>
 
