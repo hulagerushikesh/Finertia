@@ -13,7 +13,8 @@ results show on the Scan page. Until this is done, nothing is emailed.
   30 Nov, over Resend, Brevo, Amazon SES and Gmail). It is an Indian company,
   and an account made at `zeptomail.zoho.in` keeps its data in India. It
   charges per email, with no monthly fee: one credit is 10,000 emails, the
-  first credit is free, and credits expire six months after purchase. It
+  first credit is free but lasts only one month (a bought credit lasts six
+  months; corrected 25 Dec, see Status). It
   sends over plain SMTP, so the code needs no change and another provider
   can replace it later.
 - **Sending address: `Finertia <alerts@hulage.in>`.** Replies go to
@@ -87,3 +88,20 @@ results and sends nothing), and `ALERT_EMAILS=off` on `finertia-api`.
   `finertia-api` (revision `finertia-api-00030-pg8`). Zoho's account review
   was submitted the same day; until it is approved, ZeptoMail allows 100
   emails a day, above the 90 cap.
+- **25 Dec: off, by the author's choice.** The free credit ends on 30 Dec
+  (Zoho's help page: a free credit lasts one month, a bought one six months).
+  In its month it sent about 5 emails a week, all the author's own daily
+  report; no member had turned on an alert, so no alert email ever went out.
+  Buying a credit (about ₹200–250 per six months, price not shown by Zoho,
+  and possibly blocked until Zoho's account review is finished) was not worth
+  it for that. The rollback above was applied: the job no longer has
+  `ALERT_SMTP_URL` and `finertia-api` has `ALERT_EMAILS=off` (revision
+  `finertia-api-00037-msp`). Alerts still run nightly and show on the Scan
+  page, marked as not emailed; the daily report is no longer emailed.
+  In its place, a free Cloud Monitoring policy, "Finertia nightly job
+  failed", emails the author's existing alert channel when a
+  `finertia-prices` execution fails. It does not catch a run that never
+  starts, or a partial load (the job fails only when more than half the
+  tickers fail). The `finertia-alert-smtp` secret, the DNS records and the
+  Zoho account are kept, so switching back on is the "Then Claude" steps
+  above after buying a credit.
