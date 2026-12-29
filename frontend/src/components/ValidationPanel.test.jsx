@@ -76,3 +76,21 @@ describe("ValidationPanel for a user's own rule", () => {
     expect(screen.getByTestId("dsr-sharpe-note")).toHaveTextContent("in the in-sample card above");
   });
 });
+
+describe("ValidationPanel — the checklist under the results", () => {
+  it("shows the six questions even with the working closed, naming the checks that answer them", () => {
+    localStorage.setItem("finertia-validation-working", "closed");
+    render(<ValidationPanel data={ruleValidation()} />);
+    const list = screen.getByTestId("trust-checklist");
+    expect(list.querySelectorAll("li")).toHaveLength(6);
+    expect(list).toHaveTextContent("Was the rule written down before the test");
+    expect(list).toHaveTextContent("“Against holding” above.");
+    expect(list).toHaveTextContent("members at the time");
+    expect(list).toHaveTextContent("It is still not a forecast.");
+  });
+
+  it("names the grid check for a built-in strategy", () => {
+    render(<ValidationPanel data={demoValidation} />);
+    expect(screen.getByTestId("trust-checklist")).toHaveTextContent("“Whole grid” above.");
+  });
+});

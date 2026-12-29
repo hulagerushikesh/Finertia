@@ -325,8 +325,10 @@ describe("ScanPage — how the stocks were chosen", () => {
     expect(within(note).getByRole("link", { name: "Read the paper" })).toHaveAttribute("href", "/writeup/paper");
     await userEvent.click(within(note).getByRole("button", { name: "Scan the members at the time instead." }));
     expect(screen.getByRole("button", { name: "Nifty 50, members at the time" })).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
+    // The link runs the scan itself; no second press of Run scan.
+    expect(api.runScan).toHaveBeenCalledTimes(2);
     expect(api.runScan).toHaveBeenLastCalledWith(expect.anything(), "nifty50_history", null, expect.any(Function));
+    expect(await screen.findByText(/Each company is tested only while it was in the Nifty 50/)).toBeInTheDocument();
   });
 
   it("offers the Next 50's members at the time from today's Next 50, and none for a US list", async () => {
@@ -338,7 +340,7 @@ describe("ScanPage — how the stocks were chosen", () => {
     expect(note).toHaveTextContent("about 14 points a year for an equal-weight Nifty Next 50");
     await userEvent.click(within(note).getByRole("button", { name: "Scan the members at the time instead." }));
     expect(screen.getByRole("button", { name: "Nifty Next 50, members at the time" })).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(screen.getByRole("button", { name: "Run scan" }));
+    expect(api.runScan).toHaveBeenCalledTimes(2);
     expect(api.runScan).toHaveBeenLastCalledWith(expect.anything(), "niftynext50_history", null, expect.any(Function));
     note = await screen.findByTestId("membership-note");
     expect(note).toHaveTextContent("S&P 500");

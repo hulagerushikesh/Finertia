@@ -2,6 +2,7 @@ import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import VerdictCard from "./VerdictCard";
+import TrustChecklist from "./TrustChecklist";
 import RollingWalkForward from "./RollingWalkForward";
 import { Stagger, StaggerItem } from "./motion";
 import MoreToggle from "./MoreToggle";
@@ -870,6 +871,10 @@ export default function ValidationPanel({ data }) {
       </p>
       </div>
       )}
+
+      <StaggerItem>
+        <TrustChecklist fixed={fixed} />
+      </StaggerItem>
     </Stagger>
   );
 }

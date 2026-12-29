@@ -174,12 +174,14 @@ export default function ScanPage() {
     ? `Your rule “${chosen.name}”`
     : STRATEGIES.find((s) => s.id === params.strategy)?.label || params.strategy;
 
-  async function handleRun() {
+  // The membership note's link passes its list in directly, since the state
+  // set beside the call has not landed yet when the scan starts.
+  async function handleRun(target = universe, list = listId) {
     setRunning(true);
     setError(null);
     try {
       setJobStatus(null);
-      setResult(await runScan({ ...params, mode: "single" }, universe, listId, setJobStatus));
+      setResult(await runScan({ ...params, mode: "single" }, target, list, setJobStatus));
     } catch (err) {
       setError(err.message || "The scan failed.");
     } finally {
@@ -257,7 +259,7 @@ export default function ScanPage() {
             {u.label}
           </button>
         ))}
-        <Button onClick={handleRun} disabled={running} className="ml-auto">
+        <Button onClick={() => handleRun()} disabled={running} className="ml-auto">
           {running ? <Spinner className="size-4" /> : null}
           {running ? "Scanning…" : "Run scan"}
         </Button>
@@ -335,6 +337,7 @@ export default function ScanPage() {
                 setUniverse(history);
                 setListId(null);
                 setResult(null);
+                handleRun(history, null);
               }}
             />
           </div>
