@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 /**
  * Six questions to ask of any backtest, Finertia's or anyone else's, with
@@ -35,7 +36,10 @@ export default function TrustChecklist({ fixed = false }) {
         ))}
       </ol>
       <p className="text-2xs text-graphite mt-3 leading-relaxed max-w-prose">
-        A rule that passes all six has passed a test of the past. It is still not a forecast.
+        A rule that passes all six has passed a test of the past. It is still not a forecast.{" "}
+        <Link to="/learn/judge-a-trading-rule" className="text-pencil hover:underline">
+          Take the seven-step course
+        </Link>
       </p>
     </section>
   );

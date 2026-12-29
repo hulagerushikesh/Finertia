@@ -305,6 +305,19 @@ export const PAGE_META = {
     imageAlt:
       "Nifty 50 as of 2011, three strategies on 43 stocks: 129 tested, 50 beat holding on the tuning years, 7 still ahead on unseen years, 4 passed the luck checks.",
   },
+  "learn-judge-a-trading-rule": {
+    name: "Guided course: judge a trading rule",
+    path: "/learn/judge-a-trading-rule",
+    type: "article",
+    published: "2026-12-29",
+    title: "Judge a trading rule in seven steps: a guided backtesting course · Finertia",
+    ogTitle: "Judge a trading rule in seven steps",
+    description:
+      "Seven short exercises on Reliance and a 200-day average rule, each opened in Finertia with one click. It turned ₹1 lakh into ₹3.04 lakh; holding gave ₹6.35 lakh.",
+    image: `${SITE}/og-writeup-nifty.png`,
+    imageAlt:
+      "Nifty 50 as of 2011, three strategies on 43 stocks: 129 tested, 50 beat holding on the tuning years, 7 still ahead on unseen years, 4 passed the luck checks.",
+  },
   "learn-trading-costs-backtest-india": {
     name: "Trading costs in an Indian backtest",
     path: "/learn/trading-costs-backtest-india",

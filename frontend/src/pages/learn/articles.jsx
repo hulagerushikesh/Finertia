@@ -14,6 +14,7 @@ import { Link } from "react-router-dom";
 import { DocSection as Section, Term } from "../../components/Prose";
 import { strategyPage } from "../../lib/strategyPages";
 import { DEMO_COST, NIFTY } from "../../lib/niftyFigures";
+import Course from "./course";
 
 const LINK = "text-pencil underline underline-offset-2";
 
@@ -1323,6 +1324,14 @@ export const ARTICLES = [
     lede:
       "STT, stamp duty, brokerage, the spread and tax on profits, set against Finertia’s Nifty 50 study run at half, default and double the cost. Where the result goes as costs rise.",
     Body: CostsIndia,
+  },
+  {
+    id: "judge-a-trading-rule",
+    eyebrow: "Course",
+    title: "Judge a trading rule in seven steps.",
+    lede:
+      "A guided course on one stock and one simple rule, then a rule of your own. Each step opens Finertia already set up and tells you the numbers you should see, so by the end you can tell a rule that beat holding from one that only made money.",
+    Body: Course,
   },
 ].map((a) => ({ ...a, path: `/learn/${a.id}` }));
 

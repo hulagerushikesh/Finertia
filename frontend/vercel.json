@@ -36,6 +36,7 @@
     { "source": "/learn/how-to-backtest-a-trading-strategy", "destination": "/learn-how-to-backtest-a-trading-strategy.html" },
     { "source": "/learn/macd-strategy-nifty-50", "destination": "/learn-macd-strategy-nifty-50.html" },
     { "source": "/learn/trading-costs-backtest-india", "destination": "/learn-trading-costs-backtest-india.html" },
+    { "source": "/learn/judge-a-trading-rule", "destination": "/learn-judge-a-trading-rule.html" },
     { "source": "/stocks", "destination": "/stocks.html" },
     { "source": "/stocks/aapl", "destination": "/stock-aapl.html" },
     { "source": "/stocks/msft", "destination": "/stock-msft.html" },

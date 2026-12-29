@@ -1,0 +1,319 @@
+{
+ "cost_model": "auto",
+ "end": "2024-12-31",
+ "holding_total_return": 5.3468,
+ "rules": {
+  "breakout": {
+   "cost": {
+    "assumed": 0.001312,
+    "breakeven": 0.016081,
+    "headroom": 12.2531,
+    "status": "measured"
+   },
+   "label": "Breakout",
+   "max_drawdown": -0.2895,
+   "members": {
+    "ahead_of_holding": 21,
+    "beat": [],
+    "beats_holding": 0,
+    "expected_by_chance": 3.6,
+    "made_money": 51,
+    "median_sharpe": 0.1546,
+    "ran": 77,
+    "skipped": 5,
+    "stocks": 82,
+    "survives_correction": 0,
+    "tested_against_holding": 72
+   },
+   "rule": {
+    "direction": "long",
+    "entry": {
+     "all": [
+      {
+       "left": {
+        "ind": "close"
+       },
+       "op": ">=",
+       "right": {
+        "ind": "highest",
+        "n": 50
+       }
+      }
+     ]
+    },
+    "exit": {
+     "all": [
+      {
+       "left": {
+        "ind": "close"
+       },
+       "op": "<=",
+       "right": {
+        "ind": "lowest",
+        "n": 20
+       }
+      }
+     ]
+    }
+   },
+   "today": {
+    "ahead_of_holding": 3,
+    "beat": [],
+    "beats_holding": 0,
+    "expected_by_chance": 2.5,
+    "made_money": 46,
+    "median_sharpe": 0.3158,
+    "ran": 50,
+    "skipped": 0,
+    "stocks": 50,
+    "survives_correction": 0,
+    "tested_against_holding": 50
+   },
+   "total_return": 1.106,
+   "trades": 50,
+   "validation": {
+    "badge": "Mixed",
+    "checks": {
+     "Above zero": "gain",
+     "Against holding": "loss",
+     "Every split": "warn",
+     "Timing vs luck": "loss",
+     "Unseen data": "warn"
+    },
+    "counted": 5,
+    "earlier": 0.9155,
+    "later": 0.0995,
+    "passed": 1,
+    "splits": 4,
+    "splits_held": 2,
+    "timing_p": 0.3892,
+    "vs_holding_a_year": -0.1427
+   }
+  },
+  "rsi_dip": {
+   "cost": {
+    "assumed": 0.001312,
+    "breakeven": 0.01309,
+    "headroom": 9.9737,
+    "status": "measured"
+   },
+   "label": "Buy the dip",
+   "max_drawdown": -0.3417,
+   "members": {
+    "ahead_of_holding": 22,
+    "beat": [
+     "BANKBARODA.NS",
+     "HINDPETRO.NS"
+    ],
+    "beats_holding": 2,
+    "expected_by_chance": 3.65,
+    "made_money": 35,
+    "median_sharpe": -0.0077,
+    "ran": 77,
+    "skipped": 5,
+    "stocks": 82,
+    "survives_correction": 0,
+    "tested_against_holding": 73
+   },
+   "rule": {
+    "direction": "long",
+    "entry": {
+     "all": [
+      {
+       "left": {
+        "ind": "rsi",
+        "n": 14
+       },
+       "op": "<",
+       "right": {
+        "value": 30
+       }
+      }
+     ]
+    },
+    "exit": {
+     "all": [
+      {
+       "left": {
+        "ind": "rsi",
+        "n": 14
+       },
+       "op": ">",
+       "right": {
+        "value": 50
+       }
+      }
+     ]
+    }
+   },
+   "today": {
+    "ahead_of_holding": 0,
+    "beat": [],
+    "beats_holding": 0,
+    "expected_by_chance": 2.5,
+    "made_money": 25,
+    "median_sharpe": -0.0003,
+    "ran": 50,
+    "skipped": 0,
+    "stocks": 50,
+    "survives_correction": 0,
+    "tested_against_holding": 50
+   },
+   "total_return": 0.3601,
+   "trades": 26,
+   "validation": {
+    "badge": "Not proven",
+    "checks": {
+     "Above zero": "faint",
+     "Against holding": "loss",
+     "Every split": "warn",
+     "Timing vs luck": "loss",
+     "Unseen data": "gain"
+    },
+    "counted": 4,
+    "earlier": 0.2855,
+    "later": 0.0581,
+    "passed": 1,
+    "splits": 4,
+    "splits_held": 2,
+    "timing_p": 0.3373,
+    "vs_holding_a_year": -0.1879
+   }
+  },
+  "rsi_fast": {
+   "cost": {
+    "assumed": 0.001312,
+    "breakeven": 0.001038,
+    "headroom": 0.7909,
+    "status": "measured"
+   },
+   "label": "Fast dip (RSI 2 days)",
+   "max_drawdown": -0.4258,
+   "rule": {
+    "direction": "long",
+    "entry": {
+     "all": [
+      {
+       "left": {
+        "ind": "rsi",
+        "n": 2
+       },
+       "op": "<",
+       "right": {
+        "value": 10
+       }
+      }
+     ]
+    },
+    "exit": {
+     "all": [
+      {
+       "left": {
+        "ind": "rsi",
+        "n": 2
+       },
+       "op": ">",
+       "right": {
+        "value": 70
+       }
+      }
+     ]
+    }
+   },
+   "total_return": -0.059,
+   "trades": 221
+  },
+  "sma200": {
+   "cost": {
+    "assumed": 0.001312,
+    "breakeven": 0.016208,
+    "headroom": 12.3501,
+    "status": "measured"
+   },
+   "label": "200-day average",
+   "max_drawdown": -0.2989,
+   "members": {
+    "ahead_of_holding": 24,
+    "beat": [],
+    "beats_holding": 0,
+    "expected_by_chance": 3.5,
+    "made_money": 56,
+    "median_sharpe": 0.2837,
+    "ran": 74,
+    "skipped": 8,
+    "stocks": 82,
+    "survives_correction": 0,
+    "tested_against_holding": 70
+   },
+   "rule": {
+    "direction": "long",
+    "entry": {
+     "all": [
+      {
+       "left": {
+        "ind": "close"
+       },
+       "op": ">",
+       "right": {
+        "ind": "sma",
+        "n": 200
+       }
+      }
+     ]
+    },
+    "exit": {
+     "all": [
+      {
+       "left": {
+        "ind": "close"
+       },
+       "op": "<",
+       "right": {
+        "ind": "sma",
+        "n": 200
+       }
+      }
+     ]
+    }
+   },
+   "today": {
+    "ahead_of_holding": 8,
+    "beat": [
+     "ETERNAL.NS"
+    ],
+    "beats_holding": 1,
+    "expected_by_chance": 2.5,
+    "made_money": 47,
+    "median_sharpe": 0.4931,
+    "ran": 50,
+    "skipped": 0,
+    "stocks": 50,
+    "survives_correction": 0,
+    "tested_against_holding": 50
+   },
+   "total_return": 2.0375,
+   "trades": 74,
+   "validation": {
+    "badge": "Not proven",
+    "checks": {
+     "Above zero": "gain",
+     "Against holding": "loss",
+     "Every split": "warn",
+     "Timing vs luck": "loss",
+     "Unseen data": "loss"
+    },
+    "counted": 5,
+    "earlier": 2.0557,
+    "later": -0.0066,
+    "passed": 1,
+    "splits": 4,
+    "splits_held": 2,
+    "timing_p": 0.7146,
+    "vs_holding_a_year": -0.0841
+   }
+  }
+ },
+ "slippage_bps": 2,
+ "start": "2015-01-01",
+ "ticker": "RELIANCE.NS"
+}
