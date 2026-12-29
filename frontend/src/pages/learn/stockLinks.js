@@ -78,6 +78,7 @@ const BUILDERS = {
   "how-to-backtest-a-trading-strategy": nifty,
   "macd-strategy-nifty-50": nifty,
   "trading-costs-backtest-india": nifty,
+  "judge-a-trading-rule": nifty,
   "walk-forward-validation": validation,
   "backtest-overfitting": validation,
   "sharpe-ratio": sharpe,

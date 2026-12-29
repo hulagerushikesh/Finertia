@@ -1,8 +1,12 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 import ValidationPanel from "./ValidationPanel";
 import demoValidation from "../demoValidation.json";
+
+// The checklist under the results links to the course, so the panel needs a router.
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 // The working opens with every section visible.
 beforeEach(() => {
