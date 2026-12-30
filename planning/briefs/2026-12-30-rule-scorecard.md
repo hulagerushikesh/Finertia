@@ -205,6 +205,6 @@ No clash with `DECISIONS.md`. The rest:
 1. Carry both `ran` and `tested_against_holding`; the card's "x of y" uses `tested_against_holding`, as the Scan page does.
 2. The shared verdict-card module mirrors `VerdictCard.jsx` in full (including "Overfit odds" and "Nothing to judge"). `build_course_figures.py` uses it; regenerate `courseFigures.json` locally and report any changed course figure to the team lead before committing it.
 3. Local timing before merge (AC32); staging timing after merge to main (AC33). Not a blocker if staging lacks stored prices; report it.
-4. **Cut from scope:** no `detail` block and no change to `/scan`. The card shows its lines; the existing "open in workspace / Scan" routes are enough. Drop any check that depends on it.
+4. **Cut from scope:** no `detail` block and no change to `/scan`. The card shows its lines; the existing "open in workspace / Scan" routes are enough. Drop any check that depends on it: **AC13, AC14 and AC17 are dropped**, and the `detail` block is removed from the contract.
 5. The card states that the scans use stored prices (and how many were skipped); no new handling.
 6. AC on the live site is checked after the author's deploy.
