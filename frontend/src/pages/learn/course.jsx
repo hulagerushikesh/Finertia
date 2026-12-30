@@ -279,7 +279,7 @@ export default function Course() {
             <div className="min-w-0">
               <p className="font-medium">Today&rsquo;s list</p>
               <p>
-                Made money on <strong>{base.today.made_money} of {base.today.ran}</strong>
+                Made money on <strong className="whitespace-nowrap">{base.today.made_money} of {base.today.ran}</strong>
               </p>
               <p>
                 Median Sharpe <strong>{base.today.median_sharpe.toFixed(2)}</strong>
@@ -288,7 +288,7 @@ export default function Course() {
             <div className="min-w-0">
               <p className="font-medium">Members at the time</p>
               <p>
-                Made money on <strong>{base.members.made_money} of {base.members.ran}</strong>
+                Made money on <strong className="whitespace-nowrap">{base.members.made_money} of {base.members.ran}</strong>
               </p>
               <p>
                 Median Sharpe <strong>{base.members.median_sharpe.toFixed(2)}</strong>
