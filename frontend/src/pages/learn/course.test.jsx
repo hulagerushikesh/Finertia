@@ -7,12 +7,14 @@
 import React from "react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import Course, { courseLink } from "./course";
 import { decodeParams } from "../../utils/permalink";
 import FIG from "../../lib/courseFigures.json";
+import { slug } from "../../lib/markdown";
 
 const tex = readFileSync(path.resolve(__dirname, "../../../../planning/research/paper/numbers.tex"), "utf8");
 const N = Object.fromEntries([...tex.matchAll(/\\newcommand\{\\(\w+)\}\{([^%{}\n]+)\}/g)].map((m) => [m[1], m[2]]));
@@ -76,6 +78,118 @@ describe("guided course", () => {
     expect(t).toContain(`returned ${N.retTlist}% a year`);
     expect(t).toContain(`at each point ${N.retPzero}%`);
     expect(t).toContain(`adds ${N.valGap} points a year (95% range ${lo} to ${hi})`);
+  });
+
+  describe("step 7", () => {
+    const step7 = () => {
+      page();
+      return document.getElementById("step-7");
+    };
+    const text = (el) => el.textContent.replace(/\s+/g, " ");
+    const range = (macro) => N[macro].replace(/[[\]]/g, "").split(", ");
+    const s = R.sma200;
+
+    it("compares the two step 4 scans of the 200-day rule from courseFigures.json", () => {
+      const box = within(step7()).getByTestId("expect");
+      const t = text(box);
+      expect(t).toContain("The 200-day rule");
+      expect(t).toContain(`${FIG.start.slice(0, 4)}–${FIG.end.slice(0, 4)}`);
+      expect(t).toContain("2015–2024");
+      const [today, members] = within(box).getByTestId("step7-compare").children;
+      expect(text(today)).toContain("Today’s list");
+      expect(text(today)).toContain(`Made money on ${s.today.made_money} of ${s.today.ran}`);
+      expect(text(today)).toContain(`Median Sharpe ${s.today.median_sharpe.toFixed(2)}`);
+      expect(text(members)).toContain("Members at the time");
+      expect(text(members)).toContain(`Made money on ${s.members.made_money} of ${s.members.ran}`);
+      expect(text(members)).toContain(`Median Sharpe ${s.members.median_sharpe.toFixed(2)}`);
+      // Today's values, as the author saw them live.
+      expect(text(today)).toContain("47 of 50");
+      expect(text(today)).toContain("0.49");
+      expect(text(members)).toContain("56 of 74");
+      expect(text(members)).toContain("0.28");
+    });
+
+    it("says the comparison is a hint, why, and what the paper changes", () => {
+      const caveat = text(within(step7()).getByTestId("step7-caveat"));
+      expect(caveat).toContain("This is a hint, not the measurement.");
+      expect(caveat).toContain("scored only while it was in the index, so the stocks cover different periods");
+      expect(caveat).toContain("changes only the list");
+    });
+
+    it("splits the gap into its two mistakes from numbers.tex", () => {
+      const t = text(step7());
+      expect(t).toContain(`Companies that left the index are missing from today’s list: ${N.valSurv} points a year`);
+      expect(t).toContain(`Companies are counted before they joined, often just after a strong run: ${N.valLook} points a year`);
+    });
+
+    it("prints each index figure with its own period from main.tex, both equal-weight", () => {
+      const main = readFileSync(path.resolve(__dirname, "../../../../planning/research/paper/main.tex"), "utf8");
+      const indices = main.slice(main.indexOf("\\label{sec:indices}"), main.indexOf("\\paragraph{Nifty Next 50"));
+      // The Nifty 50 window is the section's common window; the Nifty 500 one its "full" window.
+      const [, m1, y1, m2, y2] = indices.match(/compared over (\w+) (\d{4})--(\w+) (\d{4})/);
+      const fiftyPeriod = `${m1.slice(0, 3)} ${y1} – ${m2.slice(0, 3)} ${y2}`;
+      expect(fiftyPeriod).toBe("May 2016 – Dec 2025");
+      const [, f1, f2] = indices.match(/full\s+(\d{4})--(\d{4}) window/);
+      const fiveHundredPeriod = `${f1}–${f2}`;
+      expect(fiveHundredPeriod).toBe("2015–2025");
+
+      const [five, fifty] = within(step7()).getByTestId("step7-indices").querySelectorAll("li");
+      const [lo, hi] = range("ciGap");
+      expect(text(five)).toBe(`Nifty 500, equal-weight, ${fiveHundredPeriod}: ${N.valGap} points a year (95% range ${lo} to ${hi})`);
+      const [flo, fhi] = range("ixGapCiFifty");
+      expect(text(fifty)).toBe(`Nifty 50, equal-weight, ${fiftyPeriod}: ${N.ixGapFifty} points a year (95% range ${flo} to ${fhi})`);
+      expect(N.ixGapFifty).toBe("7.1");
+      expect([flo, fhi]).toEqual(["4.5", "10.2"]);
+    });
+
+    it("links to the paper page's section on other indices", () => {
+      const summary = readFileSync(path.resolve(__dirname, "../../../../planning/research/paper-summary.md"), "utf8");
+      const heading = summary.split("\n").find((l) => l === "## It is not just the Nifty 500");
+      expect(heading).toBeDefined();
+      const href = `/writeup/paper#${slug(heading.slice(3))}`;
+      const links = within(step7()).getAllByRole("link").map((a) => a.getAttribute("href"));
+      expect(links).toContain(href);
+      expect(href).toBe("/writeup/paper#it-is-not-just-the-nifty-500");
+    });
+
+    it("keeps the closing question and hides one answer in a closed details", () => {
+      const el = step7();
+      expect(text(el)).toContain("a website shows a strategy tested on “the Nifty 50 stocks” over ten years");
+      const details = within(el).getByTestId("step7-answer");
+      expect(details.tagName).toBe("DETAILS");
+      expect(details.hasAttribute("open")).toBe(false);
+      expect(details.querySelector("summary")).not.toBeNull();
+      expect(details.firstElementChild.tagName).toBe("SUMMARY");
+      expect(text(details)).toContain(
+        "Which list: the members today, or at the time? If today’s, how were companies that left handled?",
+      );
+    });
+
+    it("renders step 7 into static HTML with the answer closed", () => {
+      const html = renderToStaticMarkup(<MemoryRouter><Course /></MemoryRouter>);
+      const at = html.indexOf('id="step-7"');
+      const part = html.slice(at, html.indexOf('id="checklist"'));
+      expect(part).toContain("This is a hint, not the measurement.");
+      expect(part).toMatch(/<details[^>]*data-testid="step7-answer"[^>]*>/);
+      expect(part.match(/<details[^>]*>/)[0]).not.toMatch(/\bopen\b/);
+    });
+
+    it("matches Lesson 7 in planning/USER-LESSONS.md", () => {
+      const md = readFileSync(path.resolve(__dirname, "../../../../planning/USER-LESSONS.md"), "utf8");
+      const lesson = md.slice(md.indexOf("## Lesson 7"), md.indexOf("## The checklist to keep")).replace(/\s+/g, " ");
+      for (const v of [
+        `${s.today.made_money} of ${s.today.ran}`, `${s.members.made_money} of ${s.members.ran}`,
+        s.today.median_sharpe.toFixed(2), s.members.median_sharpe.toFixed(2),
+        N.valSurv, N.valLook, N.ixGapFifty, N.valGap,
+        "47 of 50", "56 of 74", "0.49", "0.28", "6.2", "4.6", "7.1", "10.8",
+        "2015–2024", "2015–2025", "May 2016 – Dec 2025",
+        "This is a hint, not the measurement.", "changes only the list",
+        "https://finertia.hulage.in/writeup/paper#it-is-not-just-the-nifty-500",
+        "Which list: the members today, or at the time? If today's, how were companies that left handled?",
+      ]) {
+        expect(lesson).toContain(v);
+      }
+    });
   });
 
   it("ends with the same six questions as the card under Validation", () => {
