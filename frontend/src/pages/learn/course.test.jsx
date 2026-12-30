@@ -65,6 +65,24 @@ describe("guided course", () => {
     expect(card.getByText("₹2.11 lakh")).toBeInTheDocument();
   });
 
+  // Brief 2026-12-30-rule-scorecard, AC15: step 5 points to the workspace
+  // button, and Lesson 5 in USER-LESSONS.md says the same.
+  it("step 5 says the workspace button fills the scorecard, and links there", () => {
+    page();
+    const step5 = document.getElementById("step-5");
+    expect(step5).toContainElement(screen.getByTestId("scorecard"));
+    const note = screen.getByTestId("scorecard-button-note");
+    expect(step5).toContainElement(note);
+    expect(note.textContent).toContain("Scorecard for this rule");
+    expect(note.textContent).toContain("uses 1 validation and 1 run");
+    const link = within(note).getByRole("link", { name: "Open the 200-day rule in the workspace" });
+    expect(link.getAttribute("href")).toBe(courseLink("dashboard", "sma200"));
+    const lessons = readFileSync(path.resolve(__dirname, "../../../../planning/USER-LESSONS.md"), "utf8");
+    const lesson5 = lessons.slice(lessons.indexOf("## Lesson 5"), lessons.indexOf("## Lesson 6"));
+    expect(lesson5).toContain("**Scorecard for this rule**");
+    expect(lesson5).toContain("1 validation and 1 run");
+  });
+
   it("shows the fast rule already past breakeven", () => {
     page();
     expect(R.rsi_fast.cost.headroom).toBeLessThan(1);

@@ -154,6 +154,24 @@ export async function runJob(start, onStatus) {
 export const validateStrategy = (params, onStatus) =>
   runJob(() => genStartValidation(send, { body: params }), onStatus);
 
+/**
+ * POST /api/v1/jobs/scorecard: the rule's scorecard as one job — backtest,
+ * validation and both Nifty 50 scans (brief 2026-12-30-rule-scorecard).
+ *
+ * Hand-written, with the generated client's signature, until the route is in
+ * api.gen.js. When it is, delete this and import `startScorecard as
+ * genStartScorecard` from "./api.gen" above with the others, so a renamed
+ * route breaks the build again.
+ */
+export const startScorecard = (sendFn, { body } = {}) => {
+  if (body === undefined) return Promise.reject(new Error('start_scorecard: "body" is required'));
+  return sendFn("POST", "/api/v1/jobs/scorecard", body);
+};
+
+/** The scorecard for the run on screen. Costs 1 validation and 1 run. */
+export const runScorecard = (params, onStatus) =>
+  runJob(() => startScorecard(send, { body: params }), onStatus);
+
 export const getPlans = () => genListPlans(send);
 
 export const getUsage = () => genMyUsage(send);
