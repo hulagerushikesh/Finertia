@@ -242,6 +242,16 @@ export default function Course() {
           {luck(R.rsi_dip.members.expected_by_chance)}, and none survived the correction for testing
           many stocks at once. That is what luck looks like, and it is the normal result.
         </p>
+        <p data-testid="scorecard-button-note">
+          Signed in, you can skip the copying. Run a backtest of your rule on an Indian stock in the
+          workspace and press <strong>Scorecard for this rule</strong>: it fills these same lines for
+          that rule and stock in one go, plus the cost headroom from step 6. It uses 1 validation
+          and 1 run. The two Nifty 50 lines describe the rule across the list, not the one stock.{" "}
+          <Link to={courseLink("dashboard", "sma200")} className={LINK}>
+            Open the 200-day rule in the workspace
+          </Link>
+          .
+        </p>
         <Question>fill in a column for your own rule. Does it clear both bars?</Question>
       </Section>
 
