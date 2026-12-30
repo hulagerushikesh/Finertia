@@ -113,8 +113,11 @@ export default function RuleScorecard({ state, onRetry, onOpenResults, scanTo, c
   if (!state) return null;
   const shell = cn("sheet p-5 sm:p-6 min-w-0", className);
 
-  // "starting" (sent, no answer yet), "queued" or "running".
-  if (state.status !== "done" && state.status !== "error") {
+  // "starting" (sent, no answer yet), "queued" or "running". A "done" with no
+  // result yet (the job's status heard before its result) is still waiting:
+  // the card never renders a finished state it cannot fill.
+  const finished = state.status === "done" && state.result;
+  if (!finished && state.status !== "error") {
     return (
       <section className={shell} aria-busy="true" data-testid="rule-scorecard">
         <p className="eyebrow mb-2">Scorecard for this rule</p>

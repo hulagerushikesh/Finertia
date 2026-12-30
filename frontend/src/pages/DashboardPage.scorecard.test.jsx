@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
   runPortfolio: vi.fn(),
   validatePortfolio: vi.fn(),
   runScorecard: vi.fn(),
+  resumeScorecard: vi.fn(),
   runScan: vi.fn(),
   getUsage: vi.fn(),
   listRules: vi.fn(() => Promise.resolve({ rules: [], max: 20 })),
@@ -59,10 +60,11 @@ async function run(ticker = "RELIANCE.NS") {
 }
 
 /** A job the test finishes by hand, reporting queued then running. */
-function heldJob() {
+function heldJob({ id = "j1" } = {}) {
   const job = {};
-  api.runScorecard.mockImplementation((cfg, onStatus) => {
+  api.runScorecard.mockImplementation((cfg, onStatus, onStart) => {
     job.onStatus = onStatus;
+    if (id) onStart?.({ id, status: "queued" });
     onStatus("queued");
     return new Promise((resolve, reject) => {
       job.finish = (r = REFERENCE) => resolve(r);
@@ -309,5 +311,118 @@ describe("which run the card belongs to (AC11)", () => {
     expect(screen.getByRole("heading", { name: "RELIANCE.NS" })).toBeInTheDocument();
     expect(screen.getByRole("button", BUTTON)).toBeEnabled();
     expect(screen.queryByTestId("rule-scorecard")).toBeNull();
+  });
+});
+
+describe("a scorecard still running when the user leaves (AC11, QA medium)", () => {
+  /** The resumed poll of a job sent earlier, finished by hand. */
+  function heldResume(status = "running") {
+    const r = {};
+    api.resumeScorecard.mockImplementation((id, onStatus) => {
+      r.id = id;
+      r.onStatus = onStatus;
+      onStatus(status);
+      return new Promise((resolve, reject) => {
+        r.finish = (x = REFERENCE) => resolve(x);
+        r.fail = (e) => reject(e);
+      });
+    });
+    return r;
+  }
+
+  async function leaveWhileRunning() {
+    const job = heldJob();
+    const first = renderPage();
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    await screen.findByText(/Waiting in line/);
+    first.unmount();
+    return job;
+  }
+
+  it("on return shows it working, the button disabled, and a click sends no second job", async () => {
+    await leaveWhileRunning();
+    const resumed = heldResume();
+    renderPage({ params: null });
+    expect(await screen.findByText(/^Working/)).toBeInTheDocument();
+    const button = screen.getByRole("button", BUTTON);
+    expect(button).toBeDisabled();
+    await userEvent.click(button);
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+    expect(api.resumeScorecard).toHaveBeenCalledOnce();
+    expect(resumed.id).toBe("j1");
+    resumed.finish();
+    expect(await screen.findByTestId("scorecard-holding")).toHaveTextContent("₹3.04 lakh");
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+  });
+
+  it("the first job finishing after the return is not overwritten, and the card is kept for the next visit", async () => {
+    const job = await leaveWhileRunning();
+    const resumed = heldResume();
+    const second = renderPage({ params: null });
+    await screen.findByText(/^Working/);
+    // The original poll (still running unmounted) finishes first.
+    job.finish();
+    await new Promise((r) => setTimeout(r, 20));
+    resumed.finish();
+    expect(await screen.findByTestId("scorecard-holding")).toBeInTheDocument();
+    second.unmount();
+
+    renderPage({ params: null });
+    expect(screen.getByTestId("scorecard-holding")).toHaveTextContent("₹3.04 lakh");
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+  });
+
+  it("a job the server no longer has (404) goes back to the button, with no charge claim", async () => {
+    await leaveWhileRunning();
+    const resumed = heldResume();
+    renderPage({ params: null });
+    await screen.findByText(/^Working/);
+    resumed.fail(Object.assign(new Error("No such job."), { status: 404 }));
+    await waitFor(() => expect(screen.queryByTestId("rule-scorecard")).toBeNull());
+    expect(screen.getByRole("button", BUTTON)).toBeEnabled();
+    expect(screen.queryByText(/Nothing is taken from your allowance/)).toBeNull();
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+  });
+
+  it("with no job id known (left before the server answered), it goes back to the button", async () => {
+    heldJob({ id: null });
+    const first = renderPage();
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    first.unmount();
+    renderPage({ params: null });
+    expect(screen.queryByTestId("rule-scorecard")).toBeNull();
+    expect(screen.getByRole("button", BUTTON)).toBeEnabled();
+    expect(api.resumeScorecard).not.toHaveBeenCalled();
+  });
+
+  it("a resumed job that finishes after a newer run is not shown on it", async () => {
+    await leaveWhileRunning();
+    const resumed = heldResume();
+    renderPage({ params: null });
+    await screen.findByText(/^Working/);
+    await userEvent.click(screen.getByRole("button", { name: "Run backtest on RELIANCE.NS" }));
+    await screen.findByRole("heading", { name: "RELIANCE.NS" });
+    await waitFor(() => expect(screen.queryByTestId("rule-scorecard")).toBeNull());
+    resumed.finish();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("rule-scorecard")).toBeNull();
+  });
+});
+
+describe("a 'done' status heard before the result (QA info)", () => {
+  it("keeps the working state until the result itself arrives", async () => {
+    const job = heldJob();
+    renderPage();
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    await screen.findByText(/Waiting in line/);
+    job.onStatus("done");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByTestId("rule-scorecard")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", BUTTON)).toBeDisabled();
+    job.finish();
+    expect(await screen.findByTestId("scorecard-holding")).toBeInTheDocument();
   });
 });

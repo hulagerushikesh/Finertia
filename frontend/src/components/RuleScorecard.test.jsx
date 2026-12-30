@@ -160,6 +160,12 @@ describe("RuleScorecard — waiting and failure (AC5, edge cases)", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/^Working/);
   });
 
+  it("a done state with no result yet shows the working state, never a half card", () => {
+    expect(() => show({ status: "done" })).not.toThrow();
+    expect(screen.getByTestId("rule-scorecard")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByTestId("scorecard-holding")).toBeNull();
+  });
+
   it("a failure shows the server's message and a retry", async () => {
     const onRetry = vi.fn();
     show({ status: "error", error: { message: "No stored prices for this index and range yet.", status: 503 } }, { onRetry });

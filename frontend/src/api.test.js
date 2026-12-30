@@ -145,6 +145,40 @@ describe("runScorecard", () => {
     }
   });
 
+  it("hands the started job to onStart, so a caller can resume it by id", async () => {
+    const { runScorecard } = await import("./api");
+    fetchMock.mockReturnValueOnce(reply(202, { id: "j9", kind: "scorecard", status: "done", result: { ticker: "X.NS" } }));
+    const started = [];
+    await expect(runScorecard({ ticker: "X.NS" }, undefined, (job) => started.push(job.id))).resolves.toEqual({ ticker: "X.NS" });
+    expect(started).toEqual(["j9"]);
+  });
+
+  it("resumeScorecard polls the job by id and sends no new job", async () => {
+    vi.useFakeTimers();
+    try {
+      const { resumeScorecard } = await import("./api");
+      fetchMock
+        .mockReturnValueOnce(reply(200, { id: "j1", kind: "scorecard", status: "running" }))
+        .mockReturnValueOnce(reply(200, { id: "j1", kind: "scorecard", status: "done", result: { ticker: "RELIANCE.NS" } }));
+      const statuses = [];
+      const done = resumeScorecard("j1", (s) => statuses.push(s));
+      await vi.runAllTimersAsync();
+      await expect(done).resolves.toEqual({ ticker: "RELIANCE.NS" });
+      const urls = fetchMock.mock.calls.map(([url, init]) => `${init.method} ${new URL(url).pathname}`);
+      expect(urls).toEqual(["GET /api/v1/jobs/j1", "GET /api/v1/jobs/j1"]);
+      expect(statuses).toEqual(["running", "done"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("resumeScorecard rejects with 404 for a job the server no longer has", async () => {
+    const { resumeScorecard } = await import("./api");
+    fetchMock.mockReturnValueOnce(reply(404, { detail: "No such job." }));
+    await expect(resumeScorecard("gone")).rejects.toMatchObject({ status: 404 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("rejects with the job's message and status when it fails while running", async () => {
     const { runScorecard } = await import("./api");
     fetchMock.mockReturnValueOnce(
