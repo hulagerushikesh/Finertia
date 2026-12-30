@@ -84,15 +84,44 @@ cost it already loses money.
 
 ## Lesson 7: the same trap, measured on 500 stocks
 
-Lesson 4 showed that testing on today's list flatters a rule. Open
-[the paper page](https://finertia.hulage.in/writeup/paper) and find how big that
-effect is when nothing but the list changes. Expected: an equal-weight portfolio
-of today's Nifty 500 returned 24.22% a year from 2015 to 2025; the companies
-actually in the index at each point returned 13.45%. **The shortcut adds 10.8
-points a year** (95% range 8.7 to 13.2).
+Start with your own two scans from Lesson 4. Expected, for the 200-day rule over
+2015–2024, the same set-up as Lesson 4:
+
+| | Today's list | Members at the time |
+|---|---|---|
+| Made money on | 47 of 50 | 56 of 74 |
+| Median Sharpe | 0.49 | 0.28 |
+
+This is a hint, not the measurement. In the second scan each company is scored
+only while it was in the index, so the stocks cover different periods. The
+paper's measurement changes only the list.
+
+Then open [the paper page](https://finertia.hulage.in/writeup/paper). Expected: an
+equal-weight portfolio of today's Nifty 500 returned 24.22% a year from 2015 to
+2025; the companies actually in the index at each point returned 13.45%. **The
+shortcut adds 10.8 points a year** (95% range 8.7 to 13.2). That gap is two
+mistakes added together:
+
+- Companies that left the index are missing from today's list: **6.2 points a
+  year**.
+- Companies are counted before they joined, often just after a strong run:
+  **4.6 points a year**.
+
+It is not only a Nifty 500 effect. The same shortcut, both portfolios equal-weight:
+
+- Nifty 500, equal-weight, 2015–2025: **10.8 points a year** (95% range 8.7 to 13.2).
+- Nifty 50, equal-weight, May 2016 – Dec 2025: **7.1 points a year** (95% range
+  4.5 to 10.2).
+
+The two cover different years, so they are not an exact like-for-like pair. The
+paper explains both in
+[It is not just the Nifty 500](https://finertia.hulage.in/writeup/paper#it-is-not-just-the-nifty-500).
 
 **Question:** if a website shows a strategy tested on "the Nifty 50 stocks" over
 the last ten years, what is the first thing you would ask?
+
+**One answer** (on the course page it stays hidden until opened): Which list: the
+members today, or at the time? If today's, how were companies that left handled?
 
 ## The checklist to keep
 

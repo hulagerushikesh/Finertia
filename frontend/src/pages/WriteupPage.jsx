@@ -1,5 +1,5 @@
-import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Rise } from "../components/motion";
 import { Block, inline, parse, slug } from "../lib/markdown";
 // Each page IS its Markdown file — the same file its reproduce script checks —
@@ -24,6 +24,25 @@ export default function WriteupPage({ name = "writeup" }) {
   const blocks = useMemo(() => parse(source), [source]);
 
   usePageTitle(name);
+
+  // A link such as /writeup/paper#it-is-not-just-the-nifty-500 lands on that
+  // heading. The page is loaded on demand, so the browser's own jump to the
+  // hash finds nothing; this runs once the headings are in the page, on a
+  // direct load and on in-app navigation. Without a hash nothing moves.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return undefined;
+    let id;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return undefined;
+    }
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, name]);
 
   // Title, then the italic meta line, then the body. The "Draft N, date" line
   // is for the repo; the page shows its date and its proof instead.

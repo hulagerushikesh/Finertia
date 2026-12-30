@@ -270,17 +270,87 @@ export default function Course() {
 
       <Section id="step-7" title="7. See the same trap on 500 stocks">
         <p>
-          Step 4 showed today&rsquo;s list flattering one rule. Finertia&rsquo;s{" "}
-          <Link to="/writeup/paper" className={LINK}>working paper</Link> measures the same effect on
-          the Nifty 500 with nothing but the list changed: from 2015 to 2025 an equal-weight
-          portfolio of today&rsquo;s list returned 24.22% a year, the companies actually in the
-          index at each point 13.45%. <strong>The shortcut adds 10.8 points a year</strong> (95% range
-          8.7 to 13.2).
+          Start with your own two scans from step 4. Put them side by side and today&rsquo;s list
+          looks kinder to the rule.
+        </p>
+        <Expect>
+          <p>The 200-day rule, {PERIOD}, the same set-up as step 4:</p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 my-2" data-testid="step7-compare">
+            <div className="min-w-0">
+              <p className="font-medium">Today&rsquo;s list</p>
+              <p>
+                Made money on <strong className="whitespace-nowrap">{base.today.made_money} of {base.today.ran}</strong>
+              </p>
+              <p>
+                Median Sharpe <strong>{base.today.median_sharpe.toFixed(2)}</strong>
+              </p>
+            </div>
+            <div className="min-w-0">
+              <p className="font-medium">Members at the time</p>
+              <p>
+                Made money on <strong className="whitespace-nowrap">{base.members.made_money} of {base.members.ran}</strong>
+              </p>
+              <p>
+                Median Sharpe <strong>{base.members.median_sharpe.toFixed(2)}</strong>
+              </p>
+            </div>
+          </div>
+          <p className="text-graphite" data-testid="step7-caveat">
+            This is a hint, not the measurement. In the second scan each company is scored only
+            while it was in the index, so the stocks cover different periods. The paper&rsquo;s
+            measurement below changes only the list.
+          </p>
+        </Expect>
+        <p>
+          Finertia&rsquo;s <Link to="/writeup/paper" className={LINK}>working paper</Link> measures
+          the same effect on the Nifty 500 with nothing but the list changed: from 2015 to 2025 an
+          equal-weight portfolio of today&rsquo;s list returned 24.22% a year, the companies actually
+          in the index at each point 13.45%. <strong>The shortcut adds 10.8 points a year</strong> (95%
+          range 8.7 to 13.2).
+        </p>
+        <p>That gap is two mistakes added together:</p>
+        <ul className="list-disc pl-5 flex flex-col gap-1">
+          <li>
+            Companies that left the index are missing from today&rsquo;s list: <strong>6.2 points a
+            year</strong>.
+          </li>
+          <li>
+            Companies are counted before they joined, often just after a strong run:{" "}
+            <strong>4.6 points a year</strong>.
+          </li>
+        </ul>
+        <p>It is not only a Nifty 500 effect. The same shortcut, both portfolios equal-weight:</p>
+        <ul className="list-disc pl-5 flex flex-col gap-1" data-testid="step7-indices">
+          <li>
+            Nifty 500, equal-weight, 2015–2025: <strong>10.8 points a year</strong> (95% range 8.7 to
+            13.2)
+          </li>
+          <li>
+            Nifty 50, equal-weight, May 2016 – Dec 2025: <strong>7.1 points a year</strong> (95% range
+            4.5 to 10.2)
+          </li>
+        </ul>
+        <p>
+          The two cover different years, so they are not an exact like-for-like pair. The paper
+          explains both in{" "}
+          <Link to="/writeup/paper#it-is-not-just-the-nifty-500" className={LINK}>
+            It is not just the Nifty 500
+          </Link>
+          .
         </p>
         <Question>
           a website shows a strategy tested on &ldquo;the Nifty 50 stocks&rdquo; over ten years.
           What is the first thing you ask?
         </Question>
+        <details className="sheet px-4 py-3 text-sm text-foreground" data-testid="step7-answer">
+          <summary className="cursor-pointer font-medium text-pencil">
+            Show one answer (try your own first)
+          </summary>
+          <p className="mt-2">
+            Which list: the members today, or at the time? If today&rsquo;s, how were companies that
+            left handled?
+          </p>
+        </details>
       </Section>
 
       <Section id="checklist" title="The checklist to keep">
