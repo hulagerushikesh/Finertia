@@ -10,8 +10,10 @@ It does three things, all against the emulators only (it refuses otherwise):
    with a users/{uid} profile like the one RegisterPage writes. The admin's
    role is set here because the security rules forbid a client from setting
    its own role — the same reason prod's admin was set in the console.
-2. Writes synthetic prices (AAPL, MSFT and the example tickers) into the `prices` collection, one complete
-   document per year from one batch, so data.py serves them as cache and no
+2. Writes synthetic prices (AAPL, MSFT, the example tickers, and every stock
+   in today's Nifty 50 and in its members at the time, for the scorecard's
+   two scans) into the `prices` collection, one complete document per year
+   from one batch, so data.py serves them as cache and no
    run ever reaches Yahoo. Deterministic (seeded), so results are stable.
 3. Is idempotent: re-running against a live emulator reuses existing users.
 """
@@ -30,6 +32,7 @@ from firebase_admin import auth, firestore  # noqa: E402
 
 from firebase_admin_init import _get_app, emulator_mode  # noqa: E402
 from price_store import COLLECTION, doc_id, frame_to_doc  # noqa: E402
+import universes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 USERS = json.loads((ROOT / "e2e/fixtures/users.json").read_text())
@@ -37,10 +40,17 @@ USERS = json.loads((ROOT / "e2e/fixtures/users.json").read_text())
 # examples use (frontend/src/data/sampleStrategies.json), so running an
 # example end to end never reaches Yahoo either.
 _SAMPLES = json.loads((ROOT / "frontend/src/data/sampleStrategies.json").read_text())["samples"]
+# The scorecard (api/routes/scorecard.py) scans both Nifty 50 lists from the
+# store, so every stock in them is seeded too; members the list marks as no
+# longer priced stay unpriced, as in production.
+NIFTY50 = set(universes.load("nifty50")["tickers"]) | {
+    c["ticker"] for c in universes.load("nifty50_history")["companies"] if c["priced"]
+}
 TICKERS = sorted(
     {"AAPL", "MSFT"}
     | {s["params"]["ticker"] for s in _SAMPLES if "ticker" in s["params"]}
     | {t for s in _SAMPLES for t in s["params"].get("tickers", [])}
+    | NIFTY50
 )
 FIRST_YEAR = 2015
 

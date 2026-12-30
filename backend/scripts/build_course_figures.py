@@ -4,7 +4,10 @@ The course walks a reader through one stock and a few simple rules, and tells
 them what they should see at each step. Those expected numbers are produced
 here, by the same functions the API calls (backtest `_compute`, validation
 `_validate_single`, and the scan's `scan_one` + `summarise`), so the page can
-never describe a result the engine does not give.
+never describe a result the engine does not give. The card's own logic (the
+verdict count and badge, the cost line, the scan's rows) is `scorecard.py`,
+shared with the workspace's scorecard button, so the course and the app
+cannot disagree.
 
     cd backend && PYTHONPATH=. .venv/bin/python scripts/build_course_figures.py          # rewrite the JSON
     cd backend && PYTHONPATH=. .venv/bin/python scripts/build_course_figures.py --check  # exit 1 if it would change
@@ -27,6 +30,7 @@ from api import core  # noqa: E402
 from api.routes.backtests import _compute  # noqa: E402
 from api.routes.validations import _validate_single  # noqa: E402
 from scan import scan_one, summarise  # noqa: E402
+from scorecard import cost_line, earlier_later, holding_total_return, r4, scan_tasks, verdict_card  # noqa: E402
 from schemas import BacktestRequest, ScanRequest, ValidateRequest  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "courseFigures.json"
@@ -67,57 +71,11 @@ RULES = {
     },
 }
 
-# VerdictCard.jsx: each check's verdict -> tone. Only "gain" counts as passed,
-# "faint" is not counted at all.
-TONES = {
-    "wf": {"held_up": "gain", "weakened": "warn", "overfit": "loss", "failed": "loss", "inconclusive": "faint"},
-    "rolling": {"consistent": "gain", "regime_dependent": "warn", "failed": "loss"},
-    "deflated": {"significant": "gain", "marginal": "warn", "not_significant": "loss", "noise": "loss",
-                 "inconclusive": "faint"},
-    "snooping": {"grid_beats_benchmark": "gain", "weak_evidence": "warn", "no_evidence": "loss"},
-}
-
-
-def verdict_card(d):
-    """The count and badge VerdictCard.jsx shows for a user's own rule."""
-    wf = d["walk_forward"]
-    tones = {"Unseen data": TONES["wf"].get(wf.get("verdict"), "faint")}
-    r = d.get("rolling_walk_forward")
-    if r and r.get("computable") is not False:
-        tones["Every split"] = TONES["rolling"].get(r["verdict"], "faint")
-    if (wf.get("deflated") or {}).get("computable"):
-        tones["Above zero"] = TONES["deflated"].get(wf["deflated"]["verdict"], "faint")
-    if (wf.get("snooping") or {}).get("computable"):
-        tones["Against holding"] = TONES["snooping"].get(wf["snooping"]["verdict"], "faint")
-    if d.get("permutation"):
-        tones["Timing vs luck"] = "gain" if d["permutation"]["significant"] else "loss"
-    counted = [t for t in tones.values() if t != "faint"]
-    passed = counted.count("gain")
-    failed = counted.count("loss")
-    if tones["Unseen data"] == "loss" or failed * 2 >= len(counted):
-        badge = "Not proven"
-    elif failed or counted.count("warn"):
-        badge = "Mixed"
-    else:
-        badge = "Holds up"
-    return {"passed": passed, "counted": len(counted), "badge": badge, "checks": tones}
-
 
 def scan(rule, which, frames):
     req = ScanRequest(universe=which, rule=rule, **SETUP)
     u = universes.load(which)
-    tasks, unpriced = [(t, None, None) for t in u["tickers"]], []
-    if "companies" in u:  # members at the time: one task per membership spell (api/routes/scans.py)
-        tasks = []
-        for c in u["companies"]:
-            for a, b in c["spells"]:
-                lo, hi = max(a, req.start), min(b or req.end, req.end)
-                if lo >= hi:
-                    continue
-                if not c["priced"]:
-                    unpriced.append(c["ticker"])
-                    continue
-                tasks.append((c["ticker"], lo, hi))
+    tasks, unpriced = scan_tasks(u, req.start, req.end)  # one task per membership spell, as POST /scan
     rows = []
     for t, lo, hi in tasks:
         try:
@@ -127,21 +85,13 @@ def scan(rule, which, frames):
             rows.append({"ticker": t, "status": "skipped", "reason": str(e)})
             continue
         rows.append(scan_one(req, t, frames[t], lo, hi))
-    rows += [{"ticker": x, "status": "skipped", "reason": "unpriced"} for x in unpriced]
+    rows += [{**x, "status": "skipped", "reason": "unpriced"} for x in unpriced]
     s = summarise(rows)
     keep = ("stocks", "ran", "skipped", "made_money", "ahead_of_holding", "tested_against_holding",
             "beats_holding", "expected_by_chance", "survives_correction", "median_sharpe")
     out = {k: (round(s[k], 4) if isinstance(s[k], float) else s[k]) for k in keep}
     out["beat"] = sorted(r["ticker"] for r in rows if r.get("status") == "ok" and r.get("beats_holding"))
     return out
-
-
-def r4(x):
-    return None if x is None else round(float(x), 4)
-
-
-def r6(x):  # costs are fractions of a trade; six places keep whole basis points exact
-    return None if x is None else round(float(x), 6)
 
 
 def build():
@@ -156,17 +106,14 @@ def build():
         entry = {
             "label": spec["label"], "rule": rule,
             "total_return": r4(m["total_return"]), "trades": m["num_trades"], "max_drawdown": r4(m["max_drawdown"]),
-            "cost": {"assumed": r6(cs["assumed_cost"]), "breakeven": r6(cs.get("breakeven_cost")),
-                     "headroom": r4(cs.get("headroom")),
-                     "status": cs["status"]},
+            "cost": cost_line(cs),
         }
         if spec["validate"]:
             v = _validate_single(ValidateRequest(ticker=TICKER, rule=rule, **SETUP))
             wf, rw = v["walk_forward"], v["rolling_walk_forward"]
             entry["validation"] = {
                 **verdict_card(v),
-                "earlier": r4(wf["best_in_sample"]["total_return"]),
-                "later": r4(wf["best_out_of_sample"]["total_return"]),
+                **earlier_later(v),
                 "splits_held": rw.get("verdict_counts", {}).get("held_up", 0), "splits": rw.get("n_folds"),
                 "vs_holding_a_year": r4(wf["snooping"]["best"]["excess_return_annualised"]),
                 "timing_p": r4(v["permutation"]["p_value"]),
@@ -175,10 +122,8 @@ def build():
             entry["today"] = scan(rule, "nifty50", frames)
             entry["members"] = scan(rule, "nifty50_history", frames)
         out["rules"][key] = entry
-    first, last = float(prices["Close"].iloc[0]), float(prices["Close"].iloc[-1])
     # Holding, as the backtest reports it (same bars, no costs on a buy-and-hold).
-    out["holding_total_return"] = r4(full["equity_curve"][-1]["benchmark"] / full["equity_curve"][0]["benchmark"] - 1) \
-        if full.get("equity_curve") and "benchmark" in full["equity_curve"][0] else r4(last / first - 1)
+    out["holding_total_return"] = holding_total_return(full, prices)
     return out
 
 

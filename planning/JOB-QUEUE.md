@@ -5,7 +5,10 @@ of [PRODUCT-PLAN.md](PRODUCT-PLAN.md)._
 
 Validations and index scans now go through `POST /jobs/validate`,
 `POST /jobs/portfolio-validate` and `POST /jobs/scan`; the page asks `GET /jobs/{id}` until the job
-is done. Where the work runs is `JOB_QUEUE` on the service:
+is done. Since 30 Dec, `POST /jobs/scorecard` (your rule's scorecard,
+`backend/api/routes/scorecard.py`) is one job that runs a backtest, a validation and both
+Nifty 50 scans; it holds one of the two places while it runs, costs one validation and one
+run (recorded only when the card is done), and takes one `validate_limiter` token. Where the work runs is `JOB_QUEUE` on the service:
 
 | `JOB_QUEUE` | Where a validation runs | Used by |
 |---|---|---|

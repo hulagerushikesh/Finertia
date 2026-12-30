@@ -11,6 +11,7 @@ from api import core
 from api.core import enforce_quota, inject_user, record_run, scan_limiter
 from data import PARTIAL_YEAR_TTL, NotCachedError, _MemoryCache, cached_ohlcv_many
 from scan import scan_one, summarise
+from scorecard import scan_tasks
 from api.routes import watchlists
 from schemas import WATCHLIST, ScanRequest
 from timing import step
@@ -53,6 +54,18 @@ def _admit(authorization, req):
 
 
 def _scan(req: ScanRequest, uid: str, profile: dict) -> dict:
+    """The scan, counted as one run."""
+    body = compute_scan(req, uid)
+    db = core.get_db()
+    batch = db.batch()
+    record_run(db, uid, profile, batch=batch)
+    batch.commit()
+    return body
+
+
+def compute_scan(req: ScanRequest, uid: str) -> dict:
+    """The scan's work and its body, recording nothing: the scorecard runs
+    two of these inside one job that counts as one run."""
     started = time.time()
 
     if req.universe == WATCHLIST:
@@ -61,23 +74,12 @@ def _scan(req: ScanRequest, uid: str, profile: dict) -> dict:
         universe = {"title": wl["name"], "as_of": str(wl.get("updatedAt") or "")[:10], "tickers": wl["tickers"]}
     else:
         universe = universes.load(req.universe)
-    tickers = universe["tickers"]
     # One task per row: (ticker, member_from, member_to). A today's-list scan
     # tests each stock over the whole range; a point-in-time scan tests each
-    # company only while it was a member, one row per membership spell.
-    tasks, unpriced = [(t, None, None) for t in tickers], []
-    if "companies" in universe:
-        tasks = []
-        for c in universe["companies"]:
-            for a, b in c["spells"]:
-                lo, hi = max(a, req.start), min(b or req.end, req.end)
-                if lo >= hi:
-                    continue
-                if not c["priced"]:
-                    unpriced.append({"ticker": c["ticker"], "name": c["name"], "member_from": lo, "member_to": hi})
-                    continue
-                tasks.append((c["ticker"], lo, hi))
-        tickers = sorted({t for t, _, _ in tasks})
+    # company only while it was a member, one row per membership spell
+    # (scorecard.scan_tasks, shared with the scorecard and the course).
+    tasks, unpriced = scan_tasks(universe, req.start, req.end)
+    tickers = sorted({t for t, _, _ in tasks}) if "companies" in universe else universe["tickers"]
 
     # Closes already in this instance's scan cache; the rest in one batched
     # read from the store.
@@ -110,11 +112,6 @@ def _scan(req: ScanRequest, uid: str, profile: dict) -> dict:
     summary = summarise(rows)
     if summary["ran"] == 0:
         raise HTTPException(status_code=503, detail="No stored prices for this index and range yet.")
-
-    db = core.get_db()
-    batch = db.batch()
-    record_run(db, uid, profile, batch=batch)
-    batch.commit()
 
     return {
         "universe": req.universe,

@@ -520,3 +520,11 @@ export const deleteAlert = (send, args) =>
  */
 export const getJob = (send, args) =>
   call(send, "GET", "/api/v1/jobs/{job_id}", args, {"id": "get_job", "path": ["job_id"], "query": [], "required": ["job_id"], "body": false});
+
+/**
+ * POST /api/v1/jobs/scorecard: Your rule's scorecard as a job: answered at once with the job; the
+ * @param {(method: string, url: string, body?: *) => Promise<*>} send
+ * @param {{body: ValidateRequest}} args
+ */
+export const startScorecard = (send, args) =>
+  call(send, "POST", "/api/v1/jobs/scorecard", args, {"id": "start_scorecard", "path": [], "query": [], "required": ["body"], "body": true});
