@@ -31,6 +31,7 @@ import {
   saveWatchlist as genSaveWatchlist,
   startPortfolioValidation as genStartPortfolioValidation,
   startScan as genStartScan,
+  startScorecard as genStartScorecard,
   startValidation as genStartValidation,
   updateAlert as genUpdateAlert,
   updateRule as genUpdateRule,
@@ -128,15 +129,34 @@ export const runBacktest = (params) => genRunBacktest(send, { body: params });
  * the job, and this asks after it until it is done, so a busy moment means
  * waiting in line rather than a refusal. `onStatus` hears "queued", "running"
  * and "done". Resolves with the result; a failed job rejects like a failed
- * request did, with the server's message and status.
+ * request did, with the server's message and status. `onStart` hears the job
+ * itself as soon as the server accepts it, so a caller can remember its id
+ * and pick it up again with `resumeJob` (the workspace does, for a scorecard
+ * still running when the user leaves).
  */
 export const JOB_WAIT = { firstMs: 1000, laterMs: 2500, slowAfterMs: 15000, giveUpMs: 10 * 60 * 1000 };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function runJob(start, onStatus) {
-  const began = Date.now();
-  let job = await start();
+export async function runJob(start, onStatus, onStart) {
+  const job = await start();
+  onStart?.(job);
   onStatus?.(job.status);
+  return pollJob(job, onStatus);
+}
+
+/**
+ * Follow a job already started (and paid for) by its id: GET /api/v1/jobs/{id}
+ * until it is done, with no new submission. A job the server no longer knows
+ * rejects with status 404.
+ */
+export async function resumeJob(jobId, onStatus) {
+  const job = await genGetJob(send, { job_id: jobId });
+  onStatus?.(job.status);
+  return pollJob(job, onStatus);
+}
+
+async function pollJob(job, onStatus) {
+  const began = Date.now();
   while (job.status === "queued" || job.status === "running") {
     const waited = Date.now() - began;
     if (waited > JOB_WAIT.giveUpMs) throw new Error("This is taking far longer than it should. Try again later.");
@@ -153,6 +173,13 @@ export async function runJob(start, onStatus) {
 
 export const validateStrategy = (params, onStatus) =>
   runJob(() => genStartValidation(send, { body: params }), onStatus);
+
+/** The scorecard for the run on screen. Costs 1 validation and 1 run. */
+export const runScorecard = (params, onStatus, onStart) =>
+  runJob(() => genStartScorecard(send, { body: params }), onStatus, onStart);
+
+/** Pick up a scorecard job sent earlier, by its id. Sends no new job. */
+export const resumeScorecard = (jobId, onStatus) => resumeJob(jobId, onStatus);
 
 export const getPlans = () => genListPlans(send);
 

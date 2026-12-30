@@ -1,0 +1,94 @@
+{
+ "_about": "Validation payloads and the card each must give. Read by backend/tests/test_scorecard.py (scorecard.verdict_card) and by the frontend's Vitest for VerdictCard.jsx (readChecks and the badge), so the course, the scorecard and the Validation tab count the same checks the same way. Change all three together.",
+ "cases": [
+  {
+   "name": "a rule with five checks (the 200-day rule on Reliance, 2015-2024)",
+   "payload": {
+    "strategy": "rules",
+    "walk_forward": {
+     "verdict": "overfit",
+     "deflated": {"computable": true, "verdict": "significant"},
+     "overfitting": {"computable": false, "reason": "Only one parameter combination fits this period, so there was no selection to test."},
+     "snooping": {"computable": true, "verdict": "no_evidence"}
+    },
+    "rolling_walk_forward": {"verdict": "regime_dependent", "n_folds": 4},
+    "permutation": {"significant": false, "p_value": 0.7146}
+   },
+   "expected": {
+    "passed": 1, "counted": 5, "badge": "Not proven",
+    "checks": {"Unseen data": "loss", "Every split": "warn", "Above zero": "gain", "Against holding": "loss", "Timing vs luck": "loss"}
+   }
+  },
+  {
+   "name": "a built-in strategy with all six checks, Overfit odds included",
+   "payload": {
+    "strategy": "momentum",
+    "walk_forward": {
+     "verdict": "held_up",
+     "deflated": {"computable": true, "verdict": "marginal"},
+     "overfitting": {"computable": true, "verdict": "acceptable"},
+     "snooping": {"computable": true, "verdict": "grid_beats_benchmark"}
+    },
+    "rolling_walk_forward": {"verdict": "consistent"},
+    "permutation": {"significant": true}
+   },
+   "expected": {
+    "passed": 5, "counted": 6, "badge": "Mixed",
+    "checks": {"Unseen data": "gain", "Every split": "gain", "Search correction": "warn", "Overfit odds": "gain", "Whole grid": "gain", "Timing vs luck": "gain"}
+   }
+  },
+  {
+   "name": "every counted check passes, one inconclusive and one unknown verdict are not counted",
+   "payload": {
+    "strategy": "macd",
+    "walk_forward": {
+     "verdict": "held_up",
+     "deflated": {"computable": true, "verdict": "inconclusive"},
+     "overfitting": {"computable": true, "verdict": "robust"},
+     "snooping": {"computable": true, "verdict": "something_new"}
+    },
+    "rolling_walk_forward": {"computable": true, "verdict": "consistent"},
+    "permutation": {"significant": true}
+   },
+   "expected": {
+    "passed": 4, "counted": 4, "badge": "Holds up",
+    "checks": {"Unseen data": "gain", "Every split": "gain", "Search correction": "faint", "Overfit odds": "gain", "Whole grid": "faint", "Timing vs luck": "gain"}
+   }
+  },
+  {
+   "name": "an inconclusive unseen-data check, half the counted checks failing",
+   "payload": {
+    "strategy": "rules",
+    "walk_forward": {
+     "verdict": "inconclusive",
+     "deflated": {"computable": true, "verdict": "inconclusive"},
+     "snooping": {"computable": false}
+    },
+    "rolling_walk_forward": {"verdict": "failed"},
+    "permutation": {"significant": true}
+   },
+   "expected": {
+    "passed": 1, "counted": 2, "badge": "Not proven",
+    "checks": {"Unseen data": "faint", "Every split": "loss", "Above zero": "faint", "Timing vs luck": "gain"}
+   }
+  },
+  {
+   "name": "zero counted checks: nothing to judge",
+   "payload": {
+    "strategy": "bollinger",
+    "walk_forward": {
+     "verdict": "inconclusive",
+     "deflated": {"computable": false},
+     "overfitting": {"computable": false},
+     "snooping": {"computable": false}
+    },
+    "rolling_walk_forward": {"computable": false, "reason": "too short"},
+    "permutation": null
+   },
+   "expected": {
+    "passed": 0, "counted": 0, "badge": "Nothing to judge",
+    "checks": {"Unseen data": "faint"}
+   }
+  }
+ ]
+}

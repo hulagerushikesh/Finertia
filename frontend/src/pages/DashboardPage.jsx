@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { Link2, Check, Download, ScanLine } from "lucide-react";
+import { Link2, Check, Download, ScanLine, ClipboardList } from "lucide-react";
 import ConfigPanel, { DEFAULTS, STRATEGIES } from "../components/ConfigPanel";
 import SavedRules from "../components/SavedRules";
 import { HeadlineMetrics, MoreMetrics } from "../components/MetricsGrid";
@@ -18,12 +18,15 @@ import BenchmarkTest from "../components/BenchmarkTest";
 import CostSensitivity from "../components/CostSensitivity";
 import AnnualReturnsChart from "../components/AnnualReturnsChart";
 import PortfolioLegs from "../components/PortfolioLegs";
+import RuleScorecard, { isCompleteScorecard } from "../components/RuleScorecard";
 import Spinner from "../components/Spinner";
 import SampleStrategies from "../components/SampleStrategies";
 import { sampleFor } from "../lib/samples";
 import { Badge } from "@/components/ui/badge";
 import { Rise, Stagger, StaggerItem, EASE_OUT } from "../components/motion";
-import { runBacktest, validateStrategy, runPortfolio, validatePortfolio, getUsage } from "../api";
+import {
+  runBacktest, validateStrategy, runPortfolio, validatePortfolio, getUsage, runScorecard, resumeScorecard,
+} from "../api";
 import { exportEquityCurve, exportTrades, exportMetrics } from "../utils/csv";
 import { encodeParams, decodeParams, permalinkFor, shareLinkFor } from "../utils/permalink";
 import { useToast } from "../hooks/useToast";
@@ -53,6 +56,9 @@ const WF_STAMP = {
   inconclusive: ["Inconclusive", "faint"],
 };
 
+/** The scorecard covers Indian stocks only (backend fees.INDIAN_SUFFIXES). */
+export const isIndianTicker = (t) => /\.(NS|BO)$/i.test(t || "");
+
 /** Whether a single-stock run held its short signals as cash (backend
  * schemas.BacktestRequest.long_only_for). Links from before the setting meant
  * both sides, so a missing value is "both". */
@@ -61,6 +67,26 @@ export function longOnly(p) {
   const sides = p.sides || "both";
   if (sides === "auto") return /\.(NS|BO)$/i.test(p.ticker || "");
   return sides === "long";
+}
+
+/** A scorecard job sent and not yet answered. */
+const inFlight = (c) => Boolean(c) && ["starting", "queued", "running"].includes(c.status);
+/** A scorecard with its result in hand; a "done" without one is still waiting. */
+const finished = (c) => Boolean(c) && c.status === "done" && Boolean(c.result);
+
+/**
+ * What of the scorecard on screen to keep for the next visit: a finished one,
+ * or a job still in flight with its id (it is already paid for, so the next
+ * visit picks it up instead of offering to send it again). A job whose id is
+ * not known yet, or one that failed, is not kept. `stored` is what the store
+ * holds now: a finished card for the same run, saved by a poll that ran on
+ * after the page was left, is never overwritten by the in-flight entry.
+ */
+export function scorecardToKeep(c, stored) {
+  if (finished(c)) return c;
+  if (!inFlight(c) || !c.jobId) return null;
+  if (finished(stored) && stored.cfg === c.cfg) return stored;
+  return { status: c.status === "starting" ? "queued" : c.status, jobId: c.jobId, cfg: c.cfg };
 }
 
 export default function DashboardPage() {
@@ -105,6 +131,15 @@ export default function DashboardPage() {
   // free user's allowance).
   const validatingNow = useRef(false);
   const [copied, setCopied] = useState(false);
+  // The rule's scorecard for the run on screen: { status, result?, error?,
+  // jobId?, cfg }, where `cfg` is the ranParams it was asked for. A finished
+  // one, or one still in flight with its job id, is kept for the next visit
+  // (scorecardToKeep); an in-flight one is picked up again on return.
+  const [scorecard, setScorecard] = useState(() => scorecardToKeep(kept?.scorecard, null));
+  // The config a scorecard is being made for, so a double click (or Radix's
+  // double event) never sends a second job — and a newer run can still ask.
+  const scorecardFor = useRef(null);
+  const resumeOnMount = useRef(scorecard);
   // The free plan's monthly validations, { limit, remaining }, or null when
   // the account has no cap (admin-granted) or the allowance is off. A hint
   // only; the API enforces the limit.
@@ -168,13 +203,17 @@ export default function DashboardPage() {
     setResult(null);
     setValidation(null);
     setRanParams(null);
+    setScorecard(null);
   }, [params.mode]);
 
   // Keep what is on screen for the next visit. Results that arrive after the
   // user has left are saved by the handlers below, which still run unmounted.
   useEffect(() => {
-    saveWorkspace(uid, { params, result, ranParams, validation, tab });
-  }, [uid, params, result, ranParams, validation, tab]);
+    saveWorkspace(uid, {
+      params, result, ranParams, validation, tab,
+      scorecard: scorecardToKeep(scorecard, loadWorkspace(uid)?.scorecard),
+    });
+  }, [uid, params, result, ranParams, validation, tab, scorecard]);
 
   async function handleRun() {
     setError(null);
@@ -183,8 +222,10 @@ export default function DashboardPage() {
       const data = isPortfolio ? await runPortfolio(params) : await runBacktest(params);
       // Saved first: if the user left mid-run, the state setters below land
       // on an unmounted page and only this survives to the next visit.
-      saveWorkspace(uid, { result: data, ranParams: params, validation: null, tab: "results" });
+      saveWorkspace(uid, { result: data, ranParams: params, validation: null, tab: "results", scorecard: null });
       setResult(data);
+      // A scorecard belongs to the run it was made for.
+      setScorecard(null);
       // Freeze the config this result came from; validation will read it.
       setRanParams(params);
       // Previous validation belongs to the previous config.
@@ -237,6 +278,95 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleScorecard() {
+    // The run on screen, never the edited panel (as for validation).
+    const cfg = ranParams || params;
+    if (scorecardFor.current === cfg) return;
+    setScorecard({ status: "starting", cfg });
+    await followScorecard(cfg, (onStatus, onStart) => runScorecard(cfg, onStatus, onStart));
+  }
+
+  // Back on the page while the scorecard job sent last time is still going:
+  // follow that job by its id (GET only, no new job and no second charge).
+  useEffect(() => {
+    const c = resumeOnMount.current;
+    if (!inFlight(c) || !c.jobId || scorecardFor.current === c.cfg) return;
+    followScorecard(c.cfg, (onStatus) => resumeScorecard(c.jobId, onStatus), { resumed: true });
+    // Once, for what the store held on arrival.
+  }, []);
+
+  /**
+   * Follow one scorecard job for `cfg` to its end. `job(onStatus, onStart)`
+   * sends it (or, `resumed`, picks up one sent earlier). The handlers keep
+   * running if the page is left, and write to the store only while `cfg` is
+   * still the run there.
+   */
+  async function followScorecard(cfg, job, { resumed = false } = {}) {
+    scorecardFor.current = cfg;
+    // Only onto the run it was made for: a newer run, a mode switch or an
+    // older job finishing late must not put this card on another result.
+    const forThisRun = () => loadWorkspace(uid)?.ranParams === cfg;
+    const storedHere = () => {
+      const c = loadWorkspace(uid)?.scorecard;
+      return c && c.cfg === cfg ? c : null;
+    };
+    const update = (next) => setScorecard((c) => (c && c.cfg === cfg ? { ...c, ...next, cfg } : c));
+    let jobId = null;
+    const onStart = (started) => {
+      jobId = started.id;
+      update({ jobId });
+    };
+    const onStatus = (status) => {
+      // "done" is set only with the result in hand, below: a card marked
+      // done before its result arrives would have nothing to show.
+      if (status !== "queued" && status !== "running") return;
+      update({ status });
+      // Kept as it goes, so leaving now cannot lose a job already paid for.
+      if (jobId && forThisRun() && !finished(storedHere())) {
+        saveWorkspace(uid, { scorecard: { status, jobId, cfg } });
+      }
+    };
+    // Drop an in-flight entry for this run from the store (never a finished card).
+    const forget = () => {
+      if (inFlight(storedHere())) saveWorkspace(uid, { scorecard: null });
+    };
+    try {
+      const data = await job(onStatus, onStart);
+      if (!isCompleteScorecard(data)) {
+        forget();
+        update({
+          status: "error",
+          error: { message: "The scorecard came back incomplete, so nothing is shown. Try again." },
+        });
+        return;
+      }
+      if (typeof data.free_validations_remaining === "number") {
+        setAllowance((a) => a && { ...a, remaining: data.free_validations_remaining });
+      }
+      if (!forThisRun()) return;
+      saveWorkspace(uid, { scorecard: { status: "done", result: data, cfg } });
+      update({ status: "done", result: data });
+    } catch (err) {
+      if (resumed && err.status === 404) {
+        // The server no longer has the job. If the first poll already got
+        // its card, show that; otherwise back to the button, with no claim
+        // either way about what was charged.
+        const got = storedHere();
+        if (finished(got)) {
+          update({ status: "done", result: got.result });
+        } else {
+          forget();
+          setScorecard((c) => (c && c.cfg === cfg ? null : c));
+        }
+        return;
+      }
+      forget();
+      update({ status: "error", error: { message: err.message || "The scorecard could not be made.", status: err.status } });
+    } finally {
+      if (scorecardFor.current === cfg) scorecardFor.current = null;
+    }
+  }
+
   // Fills the panel only; the user presses Run, so choosing an example never
   // spends a run on its own.
   function handlePickSample(sample) {
@@ -254,6 +384,10 @@ export default function DashboardPage() {
     }
     setTab(next);
   }
+
+  const scorecardBusy = Boolean(scorecard) && !finished(scorecard) && scorecard.status !== "error";
+  const offerScorecard =
+    Boolean(uid) && !resultIsPortfolio && shown.mode !== "portfolio" && isIndianTicker(shown.ticker);
 
   const strategyLabel =
     STRATEGIES.find((s) => s.id === (result?.strategy || shown.strategy))?.label || shown.strategy;
@@ -419,6 +553,23 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <div className="flex flex-col items-end">
+                  {offerScorecard && (
+                    <div className="flex flex-wrap items-center justify-end gap-x-2" data-testid="scorecard-offer">
+                      <span className="text-2xs text-faint" data-testid="scorecard-cost-note">
+                        Uses 1 validation and 1 run.
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-graphite"
+                        onClick={handleScorecard}
+                        disabled={scorecardBusy}
+                      >
+                        <ClipboardList className="size-3.5" />
+                        Scorecard for this rule
+                      </Button>
+                    </div>
+                  )}
                   {shown.mode !== "portfolio" && (
                     <Button
                       variant="ghost"
@@ -436,6 +587,15 @@ export default function DashboardPage() {
                   </Button>
                   </div>
                 </div>
+
+                {offerScorecard && scorecard && (
+                  <RuleScorecard
+                    state={scorecard}
+                    onRetry={handleScorecard}
+                    onOpenResults={() => setTab("results")}
+                    scanTo={{ pathname: "/scan", state: { params: shown } }}
+                  />
+                )}
 
                 {/* Results / Validation switcher. A basket goes to
                     /api/portfolio/validate: the grid is scored on the book and

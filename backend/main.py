@@ -33,6 +33,7 @@ from api.routes import (
     runs,
     saved_rules,
     scans,
+    scorecard,
     sharing,
     validations,
     watchlists,
@@ -199,7 +200,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 # /share/card.png is a literal path and no other router has /share/{x}.
 ROUTERS = (
     meta, me, payments, backtests, sharing, validations, portfolios, compare, runs, admin, scans, saved_rules,
-    watchlists, alerts, jobs,
+    watchlists, alerts, jobs, scorecard,
 )
 for module in ROUTERS:
     app.include_router(module.router, prefix="/api/v1")

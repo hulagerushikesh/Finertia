@@ -38,6 +38,11 @@ and change only what a lesson asks.
    Nifty 50, then "Scan the members at the time instead" and Run scan again.
 3. Fill in your column. The two example columns are already worked out, so if you
    pick one of those you can check your screen against it.
+4. **Or let the workspace fill it.** Signed in, after a backtest on an Indian stock,
+   press **Scorecard for this rule** (beside "Scan an index with this set-up"). One
+   click fills the same lines for that rule and stock, plus the cost headroom from
+   Lesson 6, and uses 1 validation and 1 run. The two Nifty 50 lines describe the
+   rule across the list, not the one stock.
 
 | Test | Your rule | 200-day average | Buy the dip | Breakout |
 |---|---|---|---|---|

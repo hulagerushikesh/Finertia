@@ -118,3 +118,84 @@ describe("apiBase", () => {
     expect(apiBase(undefined, { hostname: "localhost", origin: "http://localhost:5174" })).toBe("http://localhost:8000");
   });
 });
+
+// The rule's scorecard (brief 2026-12-30-rule-scorecard): one job, polled
+// like a validation.
+describe("runScorecard", () => {
+  it("sends one POST to /api/v1/jobs/scorecard with the params, then polls the job", async () => {
+    vi.useFakeTimers();
+    try {
+      const { runScorecard } = await import("./api");
+      fetchMock
+        .mockReturnValueOnce(reply(202, { id: "j1", kind: "scorecard", status: "queued" }))
+        .mockReturnValueOnce(reply(200, { id: "j1", kind: "scorecard", status: "running" }))
+        .mockReturnValueOnce(reply(200, { id: "j1", kind: "scorecard", status: "done", result: { ticker: "RELIANCE.NS" } }));
+      const statuses = [];
+      const done = runScorecard({ ticker: "RELIANCE.NS", mode: "single" }, (s) => statuses.push(s));
+      await vi.runAllTimersAsync();
+      await expect(done).resolves.toEqual({ ticker: "RELIANCE.NS" });
+
+      const urls = fetchMock.mock.calls.map(([url, init]) => `${init.method} ${new URL(url).pathname}`);
+      expect(urls).toEqual(["POST /api/v1/jobs/scorecard", "GET /api/v1/jobs/j1", "GET /api/v1/jobs/j1"]);
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ ticker: "RELIANCE.NS", mode: "single" });
+      expect(urls.some((u) => /jobs\/(validate|scan)/.test(u))).toBe(false);
+      expect(statuses).toEqual(["queued", "running", "done"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("hands the started job to onStart, so a caller can resume it by id", async () => {
+    const { runScorecard } = await import("./api");
+    fetchMock.mockReturnValueOnce(reply(202, { id: "j9", kind: "scorecard", status: "done", result: { ticker: "X.NS" } }));
+    const started = [];
+    await expect(runScorecard({ ticker: "X.NS" }, undefined, (job) => started.push(job.id))).resolves.toEqual({ ticker: "X.NS" });
+    expect(started).toEqual(["j9"]);
+  });
+
+  it("resumeScorecard polls the job by id and sends no new job", async () => {
+    vi.useFakeTimers();
+    try {
+      const { resumeScorecard } = await import("./api");
+      fetchMock
+        .mockReturnValueOnce(reply(200, { id: "j1", kind: "scorecard", status: "running" }))
+        .mockReturnValueOnce(reply(200, { id: "j1", kind: "scorecard", status: "done", result: { ticker: "RELIANCE.NS" } }));
+      const statuses = [];
+      const done = resumeScorecard("j1", (s) => statuses.push(s));
+      await vi.runAllTimersAsync();
+      await expect(done).resolves.toEqual({ ticker: "RELIANCE.NS" });
+      const urls = fetchMock.mock.calls.map(([url, init]) => `${init.method} ${new URL(url).pathname}`);
+      expect(urls).toEqual(["GET /api/v1/jobs/j1", "GET /api/v1/jobs/j1"]);
+      expect(statuses).toEqual(["running", "done"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("resumeScorecard rejects with 404 for a job the server no longer has", async () => {
+    const { resumeScorecard } = await import("./api");
+    fetchMock.mockReturnValueOnce(reply(404, { detail: "No such job." }));
+    await expect(resumeScorecard("gone")).rejects.toMatchObject({ status: 404 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("rejects with the job's message and status when it fails while running", async () => {
+    const { runScorecard } = await import("./api");
+    fetchMock.mockReturnValueOnce(
+      reply(202, { id: "j2", status: "failed", error: "No stored prices for this index and range yet.", error_status: 503 }),
+    );
+    await expect(runScorecard({ ticker: "RELIANCE.NS" })).rejects.toMatchObject({
+      message: "No stored prices for this index and range yet.",
+      status: 503,
+    });
+  });
+
+  it("passes a refusal at submit through, as for validation", async () => {
+    const { runScorecard } = await import("./api");
+    fetchMock.mockReturnValueOnce(
+      reply(400, { detail: "The scorecard is for Indian stocks only (symbols ending .NS or .BO)." }),
+    );
+    await expect(runScorecard({ ticker: "AAPL" })).rejects.toMatchObject({ status: 400 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+});

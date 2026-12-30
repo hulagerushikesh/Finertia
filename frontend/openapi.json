@@ -2041,6 +2041,61 @@
           }
         }
       }
+    },
+    "/api/v1/jobs/scorecard": {
+      "post": {
+        "summary": "Start Scorecard",
+        "description": "Your rule's scorecard as a job: answered at once with the job; the\ncard arrives on GET /jobs/{id}. Indian stocks only. Costs one validation\nand one run, taken only when the card is done.",
+        "operationId": "start_scorecard",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
