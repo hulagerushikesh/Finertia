@@ -275,6 +275,12 @@ export default function Course() {
           <strong>{R.rsi_fast.cost.headroom.toFixed(1)}×</strong>: at the assumed cost it already loses
           money.
         </p>
+        <p data-testid="compare-note">
+          To compare the 200-day rule with the 2-day RSI rule, press <strong>Scorecard for this rule</strong> on
+          the 200-day run, then <strong>Keep to compare</strong>, run the second rule and press Scorecard
+          again: the two cards show side by side. It uses one validation per card, and the kept card is
+          lost on a reload.
+        </p>
         <Question>which number in that box would worry you, and why?</Question>
       </Section>
 
