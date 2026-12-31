@@ -165,7 +165,8 @@ describe("while it runs (AC5)", () => {
     expect(api.runScorecard).toHaveBeenCalledOnce();
     job.finish();
     expect(await screen.findByTestId("scorecard-holding")).toBeInTheDocument();
-    expect(button).toBeEnabled();
+    // A finished card for this run is on screen: pressing again would only charge for the same card.
+    expect(button).toBeDisabled();
   });
 });
 

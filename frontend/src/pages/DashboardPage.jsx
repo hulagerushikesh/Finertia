@@ -609,7 +609,7 @@ export default function DashboardPage() {
                         size="sm"
                         className="text-graphite"
                         onClick={handleScorecard}
-                        disabled={scorecardBusy}
+                        disabled={scorecardBusy || Boolean(current)}
                       >
                         <ClipboardList className="size-3.5" />
                         Scorecard for this rule
