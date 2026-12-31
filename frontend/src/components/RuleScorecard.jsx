@@ -104,12 +104,75 @@ function Group({ title, note, children, testId }) {
 
 const linkCls = "text-pencil hover:underline text-xs";
 
+/*
+ * Each line's value, for one result. The single card and the comparison both
+ * print these, so the two always read the same and no column is styled apart
+ * from the other: the only colour that depends on a figure is the validation
+ * badge and its check dots (marked data-tone).
+ */
+function HoldingValue({ r }) {
+  return (
+    <>
+      ₹1 lakh became <strong className="text-foreground font-medium">{lakh(r.holding.rule_total_return)}</strong> with
+      the rule over {plural(r.holding.trades, "trade", "trades")}; holding the stock, it became{" "}
+      <strong className="text-foreground font-medium">{lakh(r.holding.holding_total_return)}</strong>.
+    </>
+  );
+}
+
+function ValidationValue({ r }) {
+  const v = r.verdict;
+  const checks = Object.entries(v.checks || {});
+  return (
+    <>
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <span>
+          {v.passed} of {v.counted} checks passed
+        </span>
+        <Badge size="sm" variant={BADGE_TONE[v.badge] || "faint"} data-tone="badge">
+          {v.badge}
+        </Badge>
+      </span>
+      {checks.length > 0 && (
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5" aria-label="Checks">
+          {checks.map(([name, tone]) => (
+            <li key={name} className="inline-flex items-center gap-1.5 text-xs">
+              <span
+                className={cn("h-1.5 w-1.5 rounded-full", TONE_DOT[tone] || TONE_DOT.faint)}
+                aria-hidden="true"
+                data-tone="dot"
+              />
+              {name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+const splitText = (r) => `${pct(r.verdict.earlier)} → ${pct(r.verdict.later)}`;
+
+/** Rows skipped by the two scans, and how many of them had no stored prices. */
+export function storedText(r) {
+  const skipped = r.today.skipped + r.members.skipped;
+  const unpriced = r.today.unpriced + r.members.unpriced;
+  return skipped > 0
+    ? `${plural(skipped, "row was", "rows were")} skipped${unpriced > 0 ? `, ${unpriced} of them because no stored prices exist` : ""}.`
+    : "No stock was skipped.";
+}
+
+const keepNoteCls = "text-xs text-graphite leading-relaxed max-w-prose";
+
 /**
  * `state` is { status: "queued" | "running" | "done" | "error", result?, error? }.
  * `onOpenResults` shows the Results tab; `scanTo` is a router location for the
  * Scan page on this set-up (it does not run anything until pressed there).
+ * A finished card offers "Keep to compare" when `onKeep` is given; `kept`
+ * marks it as the kept card, with `onRemoveKept` (brief
+ * 2026-12-31-compare-two-rules).
  */
-export default function RuleScorecard({ state, onRetry, onOpenResults, scanTo, className }) {
+export default function RuleScorecard({ state, onRetry, onOpenResults, scanTo, onKeep, kept = false, onRemoveKept, className }) {
   if (!state) return null;
   const shell = cn("sheet p-5 sm:p-6 min-w-0", className);
 
@@ -164,10 +227,6 @@ export default function RuleScorecard({ state, onRetry, onOpenResults, scanTo, c
   }
 
   const r = state.result;
-  const v = r.verdict;
-  const checks = Object.entries(v.checks || {});
-  const skipped = r.today.skipped + r.members.skipped;
-  const unpriced = r.today.unpriced + r.members.unpriced;
 
   return (
     <section className={shell} aria-labelledby="scorecard-heading" data-testid="rule-scorecard">
@@ -190,32 +249,13 @@ export default function RuleScorecard({ state, onRetry, onOpenResults, scanTo, c
             </button>
           }
         >
-          ₹1 lakh became <strong className="text-foreground font-medium">{lakh(r.holding.rule_total_return)}</strong> with
-          the rule over {plural(r.holding.trades, "trade", "trades")}; holding the stock, it became{" "}
-          <strong className="text-foreground font-medium">{lakh(r.holding.holding_total_return)}</strong>.
+          <HoldingValue r={r} />
         </Line>
         <Line label="Validation checks" testId="scorecard-validation">
-          <span className="inline-flex flex-wrap items-center gap-2">
-            <span>
-              {v.passed} of {v.counted} checks passed
-            </span>
-            <Badge size="sm" variant={BADGE_TONE[v.badge] || "faint"}>
-              {v.badge}
-            </Badge>
-          </span>
-          {checks.length > 0 && (
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5" aria-label="Checks">
-              {checks.map(([name, tone]) => (
-                <li key={name} className="inline-flex items-center gap-1.5 text-xs">
-                  <span className={cn("h-1.5 w-1.5 rounded-full", TONE_DOT[tone] || TONE_DOT.faint)} aria-hidden="true" />
-                  {name}
-                </li>
-              ))}
-            </ul>
-          )}
+          <ValidationValue r={r} />
         </Line>
         <Line label="Earlier part → later part" testId="scorecard-split">
-          {pct(v.earlier)} → {pct(v.later)}
+          {splitText(r)}
         </Line>
         <Line
           label="Cost headroom"
@@ -245,10 +285,7 @@ export default function RuleScorecard({ state, onRetry, onOpenResults, scanTo, c
 
       <div className="mt-4 border-t border-border pt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <p className="text-xs text-graphite max-w-prose leading-relaxed" data-testid="scorecard-stored">
-          The scans use Finertia&rsquo;s stored nightly prices.{" "}
-          {skipped > 0
-            ? `${plural(skipped, "row was", "rows were")} skipped${unpriced > 0 ? `, ${unpriced} of them because no stored prices exist` : ""}.`
-            : "No stock was skipped."}
+          The scans use Finertia&rsquo;s stored nightly prices. {storedText(r)}
         </p>
         {scanTo && (
           <Link to={scanTo.pathname} state={scanTo.state} className={linkCls}>
@@ -256,6 +293,170 @@ export default function RuleScorecard({ state, onRetry, onOpenResults, scanTo, c
           </Link>
         )}
       </div>
+
+      {kept ? (
+        <div className="mt-4 border-t border-border pt-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="scorecard-kept">
+          <Badge size="sm" variant="outline">
+            Kept to compare
+          </Badge>
+          <p className={cn(keepNoteCls, "flex-1 min-w-[12rem]")}>
+            Now change the rule, run the backtest on the same stock and dates, and press Scorecard for this
+            rule: the two cards then show side by side. The kept card is lost on a reload.
+          </p>
+          <Button variant="outline" size="sm" onClick={onRemoveKept}>
+            Remove kept card
+          </Button>
+        </div>
+      ) : (
+        onKeep && (
+          <div className="mt-4 border-t border-border pt-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="scorecard-keep">
+            <Button variant="outline" size="sm" onClick={onKeep}>
+              Keep to compare
+            </Button>
+            <p className={cn(keepNoteCls, "flex-1 min-w-[12rem]")}>
+              Holds this card while you try another rule on the same stock and dates. Keeping it sends
+              nothing and uses nothing; it is lost on a reload.
+            </p>
+          </div>
+        )
+      )}
     </section>
+  );
+}
+
+const SIDES = [
+  { key: "a", tag: "Kept rule" },
+  { key: "b", tag: "This run's rule" },
+];
+
+// Label, then the two values: three columns from md up; below that the label
+// with each value under it, tagged with its rule. Both value cells share one
+// class list, whatever they hold (AC20).
+const ROW = "grid md:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_minmax(0,1fr)] gap-x-6 gap-y-2";
+const VALUE = "min-w-0 text-sm text-graphite leading-relaxed break-words";
+const TAG = "block md:sr-only text-2xs font-mono uppercase tracking-wider text-faint mb-0.5";
+
+function CompareLine({ label, testId, render }) {
+  return (
+    <li className={cn(ROW, "py-3 border-t border-border first:border-t-0")} data-testid={testId}>
+      <p className="text-sm font-medium text-foreground">{label}</p>
+      {SIDES.map((s) => (
+        <div key={s.key} className={VALUE} data-testid={`${testId}-${s.key}`}>
+          <span className={TAG}>{s.tag}</span>
+          {render(s.key)}
+        </div>
+      ))}
+    </li>
+  );
+}
+
+/**
+ * Two scorecards on the same set-up, side by side: the kept one (rule A) and
+ * the run on screen (rule B). `kept` and `current` are { result, cfg }, and
+ * `words` gives each rule in words. Same lines, same order and the same
+ * labels as one card; no difference is computed, nothing is highlighted, and
+ * neither column is named ahead of the other. It sends nothing: both cards
+ * are already paid for.
+ */
+export function RuleComparison({ kept, current, words, onRemoveKept, className }) {
+  const pick = { a: kept.result, b: current.result };
+  const ticker = current.result.ticker;
+  return (
+    <section
+      className={cn("sheet p-5 sm:p-6 min-w-0", className)}
+      aria-labelledby="comparison-heading"
+      data-testid="rule-comparison"
+    >
+      <p className="eyebrow mb-2">Two scorecards side by side</p>
+      <h3 id="comparison-heading" className="font-display text-xl font-semibold text-foreground break-words">
+        {ticker} · {current.result.start} → {current.result.end}
+      </h3>
+      <p className="text-xs text-graphite mt-1.5 max-w-prose leading-relaxed" data-testid="comparison-past">
+        These cards describe what each rule did on past prices. This is not a forecast and not advice, and it does
+        not rate either rule.
+      </p>
+
+      <div className={cn(ROW, "mt-5 border-t border-border pt-3")} data-testid="comparison-heads">
+        <p className="hidden md:block eyebrow">The rules</p>
+        {SIDES.map((s) => (
+          <div key={s.key} className="min-w-0" data-testid={`comparison-head-${s.key}`}>
+            <p className="eyebrow">{s.tag}</p>
+            <p className="text-sm font-medium text-foreground leading-snug break-words mt-1">{words[s.key]}</p>
+          </div>
+        ))}
+      </div>
+
+      <Group title={`About ${ticker}`} testId="comparison-stock">
+        <CompareLine label="Rule against holding" testId="comparison-holding" render={(k) => <HoldingValue r={pick[k]} />} />
+        <CompareLine label="Validation checks" testId="comparison-validation" render={(k) => <ValidationValue r={pick[k]} />} />
+        <CompareLine label="Earlier part → later part" testId="comparison-split" render={(k) => splitText(pick[k])} />
+        <CompareLine label="Cost headroom" testId="comparison-cost" render={(k) => costText(pick[k].cost)} />
+      </Group>
+
+      <Group
+        title="The rule across the Nifty 50"
+        testId="comparison-scans"
+        note={`These two lines run each rule on every Nifty 50 stock. They describe each rule across the list, not ${ticker}, and they are the same whether or not ${ticker} is in it.`}
+      >
+        <CompareLine label="Today's Nifty 50" testId="comparison-today" render={(k) => scanLineText(pick[k].today)} />
+        <CompareLine label="Members at the time" testId="comparison-members" render={(k) => scanLineText(pick[k].members)} />
+      </Group>
+
+      <div className={cn(ROW, "mt-4 border-t border-border pt-3")} data-testid="comparison-stored">
+        <p className="text-xs text-graphite leading-relaxed">The scans use Finertia&rsquo;s stored nightly prices.</p>
+        {SIDES.map((s) => (
+          <p key={s.key} className="min-w-0 text-xs text-graphite leading-relaxed break-words" data-testid={`comparison-stored-${s.key}`}>
+            <span className={TAG}>{s.tag}</span>
+            {storedText(pick[s.key])}
+          </p>
+        ))}
+      </div>
+
+      <div className="mt-4 border-t border-border pt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className={cn(keepNoteCls, "flex-1 min-w-[12rem]")}>
+          The kept card is shown again as it was made; nothing was run again for it. It is lost on a reload.
+        </p>
+        <Button variant="outline" size="sm" onClick={onRemoveKept}>
+          Remove kept card
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The one line that says a card is kept, on any result where neither the
+ * comparison nor the mismatch message shows it (AC4).
+ */
+export function KeptCardLine({ kept, words, onRemoveKept }) {
+  return (
+    <div
+      className="sheet px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0"
+      data-testid="kept-card-line"
+    >
+      <p className="flex-1 min-w-[12rem] text-sm text-graphite leading-relaxed break-words">
+        <span className="font-medium text-foreground">Kept to compare: </span>
+        {kept.result.ticker}, {kept.result.start} → {kept.result.end}. {words}
+      </p>
+      <Button variant="outline" size="sm" onClick={onRemoveKept}>
+        Remove kept card
+      </Button>
+    </div>
+  );
+}
+
+/** The set-ups differ: say how, in words, and keep the kept card (AC12). */
+export function KeptMismatch({ text, onRemoveKept }) {
+  return (
+    <div
+      className="sheet border-l-2 border-l-warn px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0"
+      role="status"
+      data-testid="kept-mismatch"
+    >
+      <p className="flex-1 min-w-[12rem] text-sm text-foreground leading-relaxed break-words">{text}</p>
+      <Button variant="outline" size="sm" onClick={onRemoveKept}>
+        Remove kept card
+      </Button>
+    </div>
   );
 }

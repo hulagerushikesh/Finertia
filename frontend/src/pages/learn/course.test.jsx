@@ -83,6 +83,25 @@ describe("guided course", () => {
     expect(lesson5).toContain("1 validation and 1 run");
   });
 
+  // Brief 2026-12-31-compare-two-rules, AC27.
+  it("says in step 6 and Lesson 6 how to compare the 200-day and 2-day RSI rules, typing no new figure", () => {
+    page();
+    const note = screen.getByTestId("compare-note");
+    expect(document.getElementById("step-6")).toContainElement(note);
+    const t = note.textContent.replace(/\s+/g, " ");
+    for (const s of ["compare the 200-day rule with the 2-day RSI rule", "Scorecard for this rule", "Keep to compare",
+      "run the second rule and press Scorecard again", "one validation per card", "lost on a reload"]) {
+      expect(t).toContain(s);
+    }
+    // No figure beyond the rules' own names.
+    expect(t.replace(/200-day|2-day/g, "")).not.toMatch(/\d/);
+    const lessons = readFileSync(path.resolve(__dirname, "../../../../planning/USER-LESSONS.md"), "utf8");
+    const lesson6 = lessons.slice(lessons.indexOf("## Lesson 6"), lessons.indexOf("## Lesson 7")).replace(/\s+/g, " ");
+    for (const s of ["compare the 200-day rule with the 2-day RSI rule", "**Keep to compare**", "one validation per card", "lost on a reload"]) {
+      expect(lesson6).toContain(s);
+    }
+  });
+
   it("shows the fast rule already past breakeven", () => {
     page();
     expect(R.rsi_fast.cost.headroom).toBeLessThan(1);

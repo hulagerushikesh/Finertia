@@ -38,7 +38,8 @@ import DashboardPage, { isIndianTicker } from "./DashboardPage";
 import { AuthContext } from "../context/AuthContext";
 import { DEFAULTS } from "../components/ConfigPanel";
 import { clearWorkspace, saveWorkspace } from "../lib/workspaceStore";
-import { REFERENCE } from "../test/scorecardFixture";
+import { REFERENCE, RSI_FAST, COURSE_CFG, RSI_FAST_CFG } from "../test/scorecardFixture";
+import { courseLink } from "./learn/course";
 
 const RELIANCE = { ...DEFAULTS, ticker: "RELIANCE.NS" };
 const BUTTON = { name: "Scorecard for this rule" };
@@ -164,7 +165,8 @@ describe("while it runs (AC5)", () => {
     expect(api.runScorecard).toHaveBeenCalledOnce();
     job.finish();
     expect(await screen.findByTestId("scorecard-holding")).toBeInTheDocument();
-    expect(button).toBeEnabled();
+    // A finished card for this run is on screen: pressing again would only charge for the same card.
+    expect(button).toBeDisabled();
   });
 });
 
@@ -424,5 +426,363 @@ describe("a 'done' status heard before the result (QA info)", () => {
     expect(screen.getByRole("button", BUTTON)).toBeDisabled();
     job.finish();
     expect(await screen.findByTestId("scorecard-holding")).toBeInTheDocument();
+  });
+});
+
+/* ---- Compare two rules (brief 2026-12-31-compare-two-rules) ---- */
+
+const SMA = { ...DEFAULTS, ...COURSE_CFG };
+const RSI = { ...DEFAULTS, ...RSI_FAST_CFG };
+const KEEP = { name: "Keep to compare" };
+const REMOVE = { name: "Remove kept card" };
+
+/** The scorecard job answers with the card of the rule it was sent, a new
+ * object each time as a parsed response is. */
+function answerByRule() {
+  api.runScorecard.mockImplementation((cfg) =>
+    Promise.resolve(structuredClone(JSON.stringify(cfg.rule) === JSON.stringify(SMA.rule) ? REFERENCE : RSI_FAST)),
+  );
+}
+
+/** Run, press Scorecard and wait for the finished card. */
+async function scorecardFor(ticker = "RELIANCE.NS") {
+  await run(ticker);
+  await userEvent.click(screen.getByRole("button", BUTTON));
+  await screen.findByTestId(/^(scorecard|comparison)-holding$/);
+}
+
+/** Keep the 200-day card, then leave the page. */
+async function keepTheSmaCard() {
+  answerByRule();
+  const first = renderPage({ params: SMA });
+  await scorecardFor();
+  await userEvent.click(screen.getByRole("button", KEEP));
+  first.unmount();
+}
+
+describe("keeping a card (AC1, AC2, AC3)", () => {
+  it("a finished card offers Keep; keeping sends nothing and shows the card once, marked kept", async () => {
+    answerByRule();
+    renderPage({ params: SMA });
+    await run();
+    expect(screen.queryByRole("button", KEEP)).toBeNull();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    await screen.findByTestId("scorecard-holding");
+    const usage = api.getUsage.mock.calls.length;
+    await userEvent.click(screen.getByRole("button", KEEP));
+    expect(screen.getAllByTestId("rule-scorecard")).toHaveLength(1);
+    expect(screen.queryByTestId("rule-comparison")).toBeNull();
+    expect(screen.getByTestId("scorecard-kept")).toHaveTextContent("Kept to compare");
+    expect(screen.getByRole("button", REMOVE)).toBeInTheDocument();
+    // AC3: one kept at a time.
+    expect(screen.queryByRole("button", KEEP)).toBeNull();
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+    expect(api.getUsage.mock.calls.length).toBe(usage);
+    expect(api.validateStrategy).not.toHaveBeenCalled();
+  });
+
+  it("after removal, a finished card offers Keep again", async () => {
+    answerByRule();
+    renderPage({ params: SMA });
+    await scorecardFor();
+    await userEvent.click(screen.getByRole("button", KEEP));
+    await userEvent.click(screen.getByRole("button", REMOVE));
+    expect(screen.getByRole("button", KEEP)).toBeInTheDocument();
+    expect(screen.getByTestId("scorecard-holding")).toHaveTextContent("₹3.04 lakh");
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the comparison on the workspace (AC14, AC26, AC28)", () => {
+  it("keep the 200-day card, run the 2-day RSI rule, press Scorecard: both show, for two scorecard jobs in all", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: RSI });
+    await scorecardFor();
+    const view = await screen.findByTestId("rule-comparison");
+    expect(screen.queryByTestId("rule-scorecard")).toBeNull();
+    expect(within(view).getByTestId("comparison-holding-a")).toHaveTextContent("₹3.04 lakh with the rule over 74 trades");
+    expect(within(view).getByTestId("comparison-holding-b")).toHaveTextContent("₹0.94 lakh with the rule over 221 trades");
+    expect(within(view).getByTestId("comparison-holding-a")).toHaveTextContent("₹6.35 lakh");
+    expect(within(view).getByTestId("comparison-holding-b")).toHaveTextContent("₹6.35 lakh");
+    expect(within(view).getByTestId("comparison-cost-a")).toHaveTextContent("12.4× headroom");
+    expect(within(view).getByTestId("comparison-cost-b")).toHaveTextContent("0.8× headroom");
+    expect(within(view).getByTestId("comparison-head-a")).toHaveTextContent("Price is above SMA (200 days)");
+    expect(within(view).getByTestId("comparison-head-b")).toHaveTextContent("RSI (2 days) is below 10");
+    expect(screen.queryByTestId("kept-card-line")).toBeNull();
+    expect(api.runScorecard).toHaveBeenCalledTimes(2);
+    expect(api.validateStrategy).not.toHaveBeenCalled();
+    expect(api.runScan).not.toHaveBeenCalled();
+    expect(api.resumeScorecard).not.toHaveBeenCalled();
+  });
+
+  it("the same rule kept and run again gives two identical columns", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: SMA });
+    await scorecardFor();
+    await screen.findByTestId("rule-comparison");
+    expect(screen.getByTestId("comparison-holding-a").textContent.replace("Kept rule", ""))
+      .toBe(screen.getByTestId("comparison-holding-b").textContent.replace("This run's rule", ""));
+  });
+});
+
+describe("how long the kept card lasts (AC6, AC7)", () => {
+  it("survives editing the rule and a new backtest, which still removes the current card", async () => {
+    answerByRule();
+    renderPage({ params: SMA });
+    await scorecardFor();
+    await userEvent.click(screen.getByRole("button", KEEP));
+    const days = screen.getAllByLabelText("Entry condition 1 right: days")[0];
+    await userEvent.clear(days);
+    await userEvent.type(days, "100");
+    expect(screen.getByTestId("scorecard-kept")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Run backtest on RELIANCE.NS" }));
+    await waitFor(() => expect(screen.queryByTestId("rule-scorecard")).toBeNull());
+    expect(screen.getByTestId("kept-card-line")).toHaveTextContent("Price is above SMA (200 days)");
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    const view = await screen.findByTestId("rule-comparison");
+    expect(within(view).getByTestId("comparison-head-b")).toHaveTextContent("Price is above SMA (100 days)");
+  });
+
+  it("survives switching to portfolio mode and back, with its one line", async () => {
+    answerByRule();
+    renderPage({ params: SMA });
+    await scorecardFor();
+    await userEvent.click(screen.getByRole("button", KEEP));
+    if (!screen.queryByRole("button", { name: "Portfolio" })) {
+      await userEvent.click(screen.getByRole("button", { name: /Advanced/ }));
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Portfolio" }));
+    expect(await screen.findByTestId("kept-card-line")).toHaveTextContent("RELIANCE.NS");
+    await userEvent.click(screen.getByRole("button", { name: "One ticker" }));
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+  });
+
+  it("survives leaving the page and coming back, shown as the kept card", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: null });
+    expect(screen.getByTestId("scorecard-kept")).toBeInTheDocument();
+    expect(screen.getAllByTestId("rule-scorecard")).toHaveLength(1);
+  });
+
+  it("survives a History re-run (location.state.params)", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: RSI });
+    expect(screen.getByTestId("kept-card-line")).toHaveTextContent("Price is above SMA (200 days)");
+  });
+
+  it("survives arriving by a course link (URL parameters)", async () => {
+    await keepTheSmaCard();
+    renderPage({ entry: courseLink("dashboard", "rsi_fast") });
+    // The run left on screen is still the kept one until Run is pressed.
+    expect(screen.getByTestId("scorecard-kept")).toBeInTheDocument();
+    await run();
+    expect(screen.getByTestId("kept-card-line")).toHaveTextContent("Kept to compare: RELIANCE.NS");
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    expect(await screen.findByTestId("comparison-head-b")).toHaveTextContent("RSI (2 days)");
+  });
+});
+
+describe("memory only (AC8)", () => {
+  it("writes nothing to localStorage or sessionStorage and nothing to the server", async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    await keepTheSmaCard();
+    const stored = [localStorage, sessionStorage].flatMap((s) => Object.keys(s).map((k) => s.getItem(k))).join(" ");
+    expect(stored).not.toMatch(/beats_holding|holding_total_return|RELIANCE/);
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+  });
+
+  it("is gone after sign-out (clearWorkspace) and for another account", async () => {
+    await keepTheSmaCard();
+    const other = renderPage({ uid: "u2", params: RSI });
+    expect(screen.queryByTestId("kept-card-line")).toBeNull();
+    other.unmount();
+    clearWorkspace();
+    renderPage({ params: RSI });
+    expect(screen.queryByTestId("kept-card-line")).toBeNull();
+  });
+
+  it("goes when the signed-in account changes while the page is open", async () => {
+    await keepTheSmaCard();
+    const view = renderPage({ params: RSI });
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+    view.rerender(
+      <AuthContext.Provider value={{ user: null }}>
+        <MemoryRouter initialEntries={[{ pathname: "/dashboard", state: { params: RSI } }]}>
+          <DashboardPage />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    await waitFor(() => expect(screen.queryByTestId("kept-card-line")).toBeNull());
+  });
+});
+
+describe("the kept line on any result (AC4, AC5)", () => {
+  it("shows on a US result", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: DEFAULTS });
+    await run("AAPL");
+    expect(screen.getByTestId("kept-card-line")).toHaveTextContent("RELIANCE.NS");
+  });
+
+  it("shows on a portfolio result", async () => {
+    await keepTheSmaCard();
+    api.runPortfolio.mockResolvedValue({ ...demo, tickers: ["RELIANCE.NS", "TCS.NS"], aligned_bars: 100, legs: [] });
+    renderPage({ params: { ...DEFAULTS, mode: "portfolio", tickers: ["RELIANCE.NS", "TCS.NS"] } });
+    await userEvent.click(screen.getAllByRole("button", { name: "Run portfolio" })[0]);
+    await screen.findByRole("heading", { name: "RELIANCE.NS · TCS.NS" });
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+  });
+
+  it("Remove kept card from the line sends nothing", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: RSI });
+    await run();
+    await userEvent.click(within(screen.getByTestId("kept-card-line")).getByRole("button", REMOVE));
+    expect(screen.queryByTestId("kept-card-line")).toBeNull();
+    expect(api.runScorecard).toHaveBeenCalledOnce();
+  });
+
+  it("Remove kept card from the comparison leaves the current card as it is", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: RSI });
+    await scorecardFor();
+    await screen.findByTestId("rule-comparison");
+    await userEvent.click(screen.getByRole("button", REMOVE));
+    expect(screen.queryByTestId("rule-comparison")).toBeNull();
+    expect(screen.getByTestId("scorecard-holding")).toHaveTextContent("₹0.94 lakh");
+    expect(screen.getByRole("button", KEEP)).toBeInTheDocument();
+    expect(api.runScorecard).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a different set-up (AC12, AC13)", () => {
+  it("shows the current card alone under a message naming the difference, then compares a matching card", async () => {
+    await keepTheSmaCard();
+    const other = renderPage({ params: { ...RSI, ticker: "TCS.NS" } });
+    await scorecardFor("TCS.NS");
+    expect(screen.getByTestId("kept-mismatch")).toHaveTextContent(
+      "No comparison: the stock differs (kept RELIANCE.NS, this card TCS.NS). The kept card is still kept.",
+    );
+    expect(screen.queryByTestId("rule-comparison")).toBeNull();
+    expect(screen.getAllByTestId("rule-scorecard")).toHaveLength(1);
+    expect(screen.queryByTestId("kept-card-line")).toBeNull();
+    expect(screen.queryByRole("button", KEEP)).toBeNull();
+    other.unmount();
+
+    renderPage({ params: RSI });
+    await scorecardFor();
+    expect(await screen.findByTestId("rule-comparison")).toBeInTheDocument();
+    expect(screen.getByTestId("comparison-head-a")).toHaveTextContent("SMA (200 days)");
+  });
+
+  it("names two differences, and Remove kept card from the message keeps the current card", async () => {
+    await keepTheSmaCard();
+    renderPage({ params: { ...RSI, start: "2016-01-01", stop_loss: 0.05 } });
+    await scorecardFor();
+    const msg = screen.getByTestId("kept-mismatch");
+    expect(msg).toHaveTextContent("the start date differs (kept 2015-01-01, this card 2016-01-01)");
+    expect(msg).toHaveTextContent("the stop-loss differs (kept off, this card 5%)");
+    expect(msg.textContent).not.toMatch(/start:|stop_loss|cost_model/);
+    await userEvent.click(within(msg).getByRole("button", REMOVE));
+    expect(screen.queryByTestId("kept-mismatch")).toBeNull();
+    expect(screen.getByTestId("scorecard-holding")).toBeInTheDocument();
+    expect(api.runScorecard).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("while rule B is made (AC23, AC24, AC25)", () => {
+  it("keeps the kept card, shows the usual waiting text, and a second click sends nothing", async () => {
+    await keepTheSmaCard();
+    const job = heldJob();
+    renderPage({ params: RSI });
+    await run();
+    const button = screen.getByRole("button", BUTTON);
+    await userEvent.click(button);
+    expect(await screen.findByText(/Waiting in line/)).toBeInTheDocument();
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+    expect(button).toBeDisabled();
+    await userEvent.click(button);
+    expect(api.runScorecard).toHaveBeenCalledTimes(2);
+    job.finish(RSI_FAST);
+    expect(await screen.findByTestId("rule-comparison")).toBeInTheDocument();
+  });
+
+  it("leaving during B and coming back resumes by job id, and the comparison appears when it finishes", async () => {
+    await keepTheSmaCard();
+    heldJob({ id: "j2" });
+    const first = renderPage({ params: RSI });
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    await screen.findByText(/Waiting in line/);
+    first.unmount();
+
+    const resumed = {};
+    api.resumeScorecard.mockImplementation((id, onStatus) => {
+      resumed.id = id;
+      onStatus("running");
+      return new Promise((resolve) => {
+        resumed.finish = () => resolve(RSI_FAST);
+      });
+    });
+    renderPage({ params: null });
+    expect(await screen.findByText(/^Working/)).toBeInTheDocument();
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+    resumed.finish();
+    expect(await screen.findByTestId("rule-comparison")).toBeInTheDocument();
+    expect(api.resumeScorecard).toHaveBeenCalledOnce();
+    expect(resumed.id).toBe("j2");
+    expect(api.runScorecard).toHaveBeenCalledTimes(2);
+  });
+
+  it("a failed B leaves the kept card; Try again compares against it", async () => {
+    await keepTheSmaCard();
+    api.runScorecard
+      .mockRejectedValueOnce(Object.assign(new Error("No stored prices for this index and range yet."), { status: 503 }))
+      .mockResolvedValueOnce(RSI_FAST);
+    renderPage({ params: RSI });
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    const card = await screen.findByRole("alert");
+    expect(card).toHaveTextContent("No stored prices");
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+    await userEvent.click(within(card).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByTestId("rule-comparison")).toBeInTheDocument();
+    expect(screen.getByTestId("comparison-head-a")).toHaveTextContent("SMA (200 days)");
+  });
+
+  it("an incomplete B leaves the kept card", async () => {
+    await keepTheSmaCard();
+    api.runScorecard.mockResolvedValue({ ...RSI_FAST, members: undefined });
+    renderPage({ params: RSI });
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    expect(await screen.findByText(/came back incomplete/)).toBeInTheDocument();
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+  });
+
+  it("a B the server no longer has (404 on resume) goes back to the button, the kept card still kept", async () => {
+    await keepTheSmaCard();
+    heldJob({ id: "j2" });
+    const first = renderPage({ params: RSI });
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    await screen.findByText(/Waiting in line/);
+    first.unmount();
+    api.resumeScorecard.mockRejectedValue(Object.assign(new Error("No such job."), { status: 404 }));
+    renderPage({ params: null });
+    await waitFor(() => expect(screen.queryByTestId("rule-scorecard")).toBeNull());
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
+    expect(screen.getByRole("button", BUTTON)).toBeEnabled();
+  });
+
+  it("a 402 for B shows the allowance message; the kept card stays", async () => {
+    await keepTheSmaCard();
+    api.runScorecard.mockRejectedValue(Object.assign(new Error("You have used your 10 validations for this month."), { status: 402 }));
+    renderPage({ params: RSI });
+    await run();
+    await userEvent.click(screen.getByRole("button", BUTTON));
+    expect(await screen.findByText("You have used your 10 validations for this month.")).toBeInTheDocument();
+    expect(screen.getByTestId("kept-card-line")).toBeInTheDocument();
   });
 });

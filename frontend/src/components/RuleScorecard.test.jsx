@@ -8,9 +8,12 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import RuleScorecard, { isCompleteScorecard, scanLineText, costText } from "./RuleScorecard";
+import RuleScorecard, {
+  isCompleteScorecard, scanLineText, costText, RuleComparison, KeptCardLine, KeptMismatch,
+} from "./RuleScorecard";
 import FIG from "../lib/courseFigures.json";
-import { REFERENCE } from "../test/scorecardFixture";
+import { REFERENCE, RSI_FAST, COURSE_CFG, RSI_FAST_CFG } from "../test/scorecardFixture";
+import { ruleInWords } from "../lib/ruleWords";
 
 const S = FIG.rules.sma200;
 
@@ -187,5 +190,193 @@ describe("RuleScorecard — waiting and failure (AC5, edge cases)", () => {
     expect(isCompleteScorecard({ ...REFERENCE, members: { ...REFERENCE.members, beats_holding: undefined } })).toBe(false);
     expect(isCompleteScorecard({ ...REFERENCE, cost: { ...REFERENCE.cost, headroom: null } })).toBe(false);
     expect(isCompleteScorecard({ ...REFERENCE, cost: { status: "no_trades", assumed: 0.001, breakeven: null, headroom: null } })).toBe(true);
+  });
+});
+
+/* ---- Compare two rules (brief 2026-12-31-compare-two-rules) ---- */
+
+const A = { result: REFERENCE, cfg: COURSE_CFG };
+const B = { result: RSI_FAST, cfg: RSI_FAST_CFG };
+const compare = (kept = A, current = B, props = {}) =>
+  render(
+    <MemoryRouter>
+      <RuleComparison
+        kept={kept}
+        current={current}
+        words={{ a: ruleInWords(kept.cfg), b: ruleInWords(current.cfg) }}
+        onRemoveKept={() => {}}
+        {...props}
+      />
+    </MemoryRouter>,
+  );
+const cell = (line, side) => screen.getByTestId(`comparison-${line}-${side}`).textContent.replace(/\s+/g, " ");
+const LINES = ["holding", "validation", "split", "cost", "today", "members"];
+
+describe("Keep to compare on one card (AC1, AC2)", () => {
+  it("a finished card offers it; waiting, running and failed ones do not", () => {
+    const onKeep = vi.fn();
+    const { rerender } = show(done(), { onKeep });
+    expect(screen.getByRole("button", { name: "Keep to compare" })).toBeInTheDocument();
+    for (const state of [{ status: "queued" }, { status: "running" }, { status: "done" }, { status: "error", error: { message: "x", status: 503 } }]) {
+      rerender(<MemoryRouter><RuleScorecard state={state} onKeep={onKeep} /></MemoryRouter>);
+      expect(screen.queryByRole("button", { name: "Keep to compare" })).toBeNull();
+    }
+  });
+
+  it("a kept card is marked kept, with Remove kept card and no Keep", async () => {
+    const onRemoveKept = vi.fn();
+    show(done(), { kept: true, onRemoveKept, onKeep: vi.fn() });
+    expect(screen.getByTestId("scorecard-kept")).toHaveTextContent("Kept to compare");
+    expect(screen.queryByRole("button", { name: "Keep to compare" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Remove kept card" }));
+    expect(onRemoveKept).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the comparison view (AC14, AC15, AC28)", () => {
+  it("shows each line label once, with rule A and rule B, in the single card's order and groups", () => {
+    compare();
+    const view = screen.getByTestId("rule-comparison");
+    const labels = [...view.querySelectorAll("li > p:first-child")].map((p) => p.textContent);
+    expect(labels).toEqual([
+      "Rule against holding", "Validation checks", "Earlier part → later part", "Cost headroom",
+      "Today's Nifty 50", "Members at the time",
+    ]);
+    const stock = within(screen.getByTestId("comparison-stock"));
+    expect(stock.getByText("About RELIANCE.NS")).toBeInTheDocument();
+    for (const l of ["holding", "validation", "split", "cost"]) expect(stock.getByTestId(`comparison-${l}`)).toBeInTheDocument();
+    const scans = within(screen.getByTestId("comparison-scans"));
+    expect(scans.getByText("The rule across the Nifty 50")).toBeInTheDocument();
+    for (const l of ["today", "members"]) expect(scans.getByTestId(`comparison-${l}`)).toBeInTheDocument();
+  });
+
+  it("reads the course's sourced figures for both rules", () => {
+    compare();
+    expect(cell("holding", "a")).toContain("₹3.04 lakh with the rule over 74 trades");
+    expect(cell("holding", "b")).toContain("₹0.94 lakh with the rule over 221 trades");
+    expect(cell("holding", "a")).toContain("it became ₹6.35 lakh");
+    expect(cell("holding", "b")).toContain("it became ₹6.35 lakh");
+    expect(cell("cost", "a")).toContain("12.4× headroom");
+    expect(cell("cost", "b")).toContain("breaks even at 10 bps: 0.8× headroom");
+  });
+
+  it("heads each column with its rule in words (AC16)", () => {
+    compare();
+    expect(screen.getByTestId("comparison-head-a")).toHaveTextContent(
+      "Enter when Price is above SMA (200 days); exit when Price is below SMA (200 days).",
+    );
+    expect(screen.getByTestId("comparison-head-b")).toHaveTextContent(
+      "Enter when RSI (2 days) is below 10; exit when RSI (2 days) is above 70.",
+    );
+  });
+
+  it("marks each value with its rule, for the stacked phone layout (AC29)", () => {
+    compare();
+    for (const l of LINES) {
+      expect(cell(l, "a")).toMatch(/^Kept rule/);
+      expect(cell(l, "b")).toMatch(/^This run's rule/);
+    }
+  });
+});
+
+describe("no rating in the comparison (AC18, AC19, AC20)", () => {
+  const PAST =
+    "These cards describe what each rule did on past prices. This is not a forecast and not advice, and it does not rate either rule.";
+
+  it("says both cards describe the past and that neither is rated", () => {
+    compare();
+    expect(screen.getByTestId("comparison-past").textContent.replace(/\s+/g, " ")).toBe(PAST);
+  });
+
+  it("uses no ranking words or arrows outside that sentence, and shows no computed difference", () => {
+    compare();
+    const body = screen.getByTestId("rule-comparison").textContent.replace(/\s+/g, " ").replace(PAST, "");
+    expect(body).not.toMatch(
+      /\b(better|worse|best|worst|winner|wins|score|grade|rank|higher|lower|difference|outperform|recommend)\b/i,
+    );
+    expect(body).not.toMatch(/[▲▼↑↓]/);
+    // No figure that is A minus B (₹3.04 − ₹0.94 = ₹2.10; 221 − 74 = 147).
+    expect(body).not.toMatch(/2\.10|147 trades|11\.6×/);
+    // Two badges, one per card, each the validation's own.
+    expect(screen.getAllByText(/^(Holds up|Mixed|Not proven|Nothing to judge)$/)).toHaveLength(2);
+  });
+
+  /** A cell's elements and classes, ignoring the badge and check dots. */
+  function skeleton(el) {
+    const walk = (n) =>
+      `<${n.tagName}${n.dataset.tone ? "" : ` ${n.className}`}>${[...n.children].map(walk).join("")}`;
+    return walk(el).replace(/\s+/g, " ");
+  }
+
+  it("styles A and B alike on every line, whichever is larger; swapping swaps the text only", () => {
+    const first = compare();
+    const one = LINES.map((l) => [skeleton(screen.getByTestId(`comparison-${l}-a`)), skeleton(screen.getByTestId(`comparison-${l}-b`))]);
+    const texts = LINES.map((l) => [cell(l, "a"), cell(l, "b")]);
+    for (const [a, b] of one) expect(a).toBe(b.replace("This run's rule", "Kept rule"));
+    first.unmount();
+
+    compare(B, A);
+    LINES.forEach((l, i) => {
+      // Same structure and classes per line (the validation cell has the
+      // same number of checks in both fixtures).
+      expect(skeleton(screen.getByTestId(`comparison-${l}-a`))).toBe(one[i][0]);
+      expect(cell(l, "a").replace("Kept rule", "")).toBe(texts[i][1].replace("This run's rule", ""));
+      expect(cell(l, "b").replace("This run's rule", "")).toBe(texts[i][0].replace("Kept rule", ""));
+    });
+  });
+});
+
+describe("each column's own notes (AC21, AC22, edge cases)", () => {
+  it("keeps each card's skipped and unpriced note", () => {
+    compare();
+    expect(cell("stored", "a")).toContain("8 rows were skipped.");
+    expect(cell("stored", "b")).toContain("8 rows were skipped, 1 of them because no stored prices exist.");
+  });
+
+  it("has no Results tab or Scan links", () => {
+    compare();
+    const view = screen.getByTestId("rule-comparison");
+    expect(within(view).queryByText(/See it on the Results tab|See Cost tolerance|Open Scan/)).toBeNull();
+    expect(within(view).queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("an unprofitable or no-trade cost, or an unmeasured split, reads in its own column only", () => {
+    const b = {
+      ...B,
+      result: {
+        ...RSI_FAST,
+        cost: { assumed: 0.001312, breakeven: null, headroom: null, status: "no_trades" },
+        verdict: { ...RSI_FAST.verdict, earlier: null, later: null },
+      },
+    };
+    compare(A, b);
+    expect(cell("cost", "b")).toContain("never trades in this period");
+    expect(cell("cost", "a")).toContain("12.4× headroom");
+    expect(cell("split", "b")).toContain("not measured → not measured");
+    expect(cell("split", "a")).not.toContain("not measured");
+    expect(screen.getByTestId("rule-comparison").textContent).not.toMatch(/NaN|undefined|null/);
+  });
+
+  it("removes the kept card from the view on request", async () => {
+    const onRemoveKept = vi.fn();
+    compare(A, B, { onRemoveKept });
+    await userEvent.click(screen.getByRole("button", { name: "Remove kept card" }));
+    expect(onRemoveKept).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the kept line and the mismatch message (AC4, AC12)", () => {
+  it("the line names the kept stock and rule in words", () => {
+    render(<KeptCardLine kept={A} words={ruleInWords(A.cfg)} onRemoveKept={() => {}} />);
+    expect(screen.getByTestId("kept-card-line")).toHaveTextContent(
+      "Kept to compare: RELIANCE.NS, 2015-01-01 → 2024-12-31. Enter when Price is above SMA (200 days)",
+    );
+    expect(screen.getByRole("button", { name: "Remove kept card" })).toBeInTheDocument();
+  });
+
+  it("the mismatch message carries its text and Remove kept card", () => {
+    render(<KeptMismatch text="No comparison: x." onRemoveKept={() => {}} />);
+    expect(screen.getByTestId("kept-mismatch")).toHaveTextContent("No comparison: x.");
+    expect(screen.getByRole("button", { name: "Remove kept card" })).toBeInTheDocument();
   });
 });

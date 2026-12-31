@@ -18,7 +18,10 @@ import BenchmarkTest from "../components/BenchmarkTest";
 import CostSensitivity from "../components/CostSensitivity";
 import AnnualReturnsChart from "../components/AnnualReturnsChart";
 import PortfolioLegs from "../components/PortfolioLegs";
-import RuleScorecard, { isCompleteScorecard } from "../components/RuleScorecard";
+import RuleScorecard, {
+  isCompleteScorecard, RuleComparison, KeptCardLine, KeptMismatch,
+} from "../components/RuleScorecard";
+import { ruleInWords } from "../lib/ruleWords";
 import Spinner from "../components/Spinner";
 import SampleStrategies from "../components/SampleStrategies";
 import { sampleFor } from "../lib/samples";
@@ -31,8 +34,9 @@ import { exportEquityCurve, exportTrades, exportMetrics } from "../utils/csv";
 import { encodeParams, decodeParams, permalinkFor, shareLinkFor } from "../utils/permalink";
 import { useToast } from "../hooks/useToast";
 import { useAuth } from "../hooks/useAuth";
-import { loadWorkspace, saveWorkspace } from "../lib/workspaceStore";
+import { loadWorkspace, saveWorkspace, loadKeptCard, saveKeptCard } from "../lib/workspaceStore";
 import { feature } from "../lib/features";
+import { longOnly, setupDifferences, mismatchText } from "../lib/sameSetup";
 import { withTickerHint } from "../lib/tickerHint";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -59,15 +63,8 @@ const WF_STAMP = {
 /** The scorecard covers Indian stocks only (backend fees.INDIAN_SUFFIXES). */
 export const isIndianTicker = (t) => /\.(NS|BO)$/i.test(t || "");
 
-/** Whether a single-stock run held its short signals as cash (backend
- * schemas.BacktestRequest.long_only_for). Links from before the setting meant
- * both sides, so a missing value is "both". */
-export function longOnly(p) {
-  if (!p || p.strategy === "rules") return false;
-  const sides = p.sides || "both";
-  if (sides === "auto") return /\.(NS|BO)$/i.test(p.ticker || "");
-  return sides === "long";
-}
+// Moved to lib/sameSetup, where the comparison of two scorecards also reads it.
+export { longOnly };
 
 /** A scorecard job sent and not yet answered. */
 const inFlight = (c) => Boolean(c) && ["starting", "queued", "running"].includes(c.status);
@@ -140,6 +137,18 @@ export default function DashboardPage() {
   // double event) never sends a second job — and a newer run can still ask.
   const scorecardFor = useRef(null);
   const resumeOnMount = useRef(scorecard);
+  // The card kept by "Keep to compare", { result, cfg }: memory only, one at
+  // a time, and read apart from the workspace so a History re-run or a course
+  // link keeps it (brief 2026-12-31-compare-two-rules). Keeping, removing and
+  // comparing send nothing; each card was paid for when it was made.
+  const [keptCard, setKeptCard] = useState(() => loadKeptCard(uid));
+  const keptFor = useRef(uid);
+  useEffect(() => {
+    // Another account (or none, after sign-out) never sees this one's card.
+    if (keptFor.current === uid) return;
+    keptFor.current = uid;
+    setKeptCard(loadKeptCard(uid));
+  }, [uid]);
   // The free plan's monthly validations, { limit, remaining }, or null when
   // the account has no cap (admin-granted) or the allowance is off. A hint
   // only; the API enforces the limit.
@@ -389,6 +398,34 @@ export default function DashboardPage() {
   const offerScorecard =
     Boolean(uid) && !resultIsPortfolio && shown.mode !== "portfolio" && isIndianTicker(shown.ticker);
 
+  // "Keep to compare": the finished card on screen becomes the kept one, as it
+  // is. Nothing is sent and nothing is recalculated.
+  function handleKeep() {
+    if (!finished(scorecard) || keptCard) return;
+    const card = { result: scorecard.result, cfg: scorecard.cfg };
+    saveKeptCard(uid, card);
+    setKeptCard(card);
+  }
+  function handleRemoveKept() {
+    saveKeptCard(uid, null);
+    setKeptCard(null);
+  }
+
+  // How the kept card shows beside the run on screen. "self": the card on
+  // screen is the kept one; "compare": a later card on the same set-up;
+  // "mismatch": a later card on another set-up (no columns, say why);
+  // "line": anything else, where one line says a card is kept.
+  const current = offerScorecard && finished(scorecard) ? scorecard : null;
+  let keptView = null;
+  let keptDiffs = [];
+  if (keptCard) {
+    if (current && current.result === keptCard.result) keptView = "self";
+    else if (current) {
+      keptDiffs = setupDifferences(keptCard.cfg, current.cfg);
+      keptView = keptDiffs.length ? "mismatch" : "compare";
+    } else keptView = "line";
+  }
+
   const strategyLabel =
     STRATEGIES.find((s) => s.id === (result?.strategy || shown.strategy))?.label || shown.strategy;
   const stamp = validation ? WF_STAMP[validation.walk_forward.verdict] || WF_STAMP.inconclusive : null;
@@ -437,6 +474,15 @@ export default function DashboardPage() {
                 )}
               </AlertDescription>
             </Alert>
+          )}
+
+          {/* A kept card that nothing below shows: one line, on any result
+              (a US stock or a portfolio too) and on the empty panel after a
+              mode switch, so it is never kept out of sight. */}
+          {keptView === "line" && (
+            <div className="mb-5">
+              <KeptCardLine kept={keptCard} words={ruleInWords(keptCard.cfg)} onRemoveKept={handleRemoveKept} />
+            </div>
           )}
 
           <AnimatePresence mode="wait" initial={false}>
@@ -563,7 +609,7 @@ export default function DashboardPage() {
                         size="sm"
                         className="text-graphite"
                         onClick={handleScorecard}
-                        disabled={scorecardBusy}
+                        disabled={scorecardBusy || Boolean(current)}
                       >
                         <ClipboardList className="size-3.5" />
                         Scorecard for this rule
@@ -588,13 +634,31 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                {offerScorecard && scorecard && (
-                  <RuleScorecard
-                    state={scorecard}
-                    onRetry={handleScorecard}
-                    onOpenResults={() => setTab("results")}
-                    scanTo={{ pathname: "/scan", state: { params: shown } }}
+                {keptView === "compare" ? (
+                  <RuleComparison
+                    kept={keptCard}
+                    current={current}
+                    words={{ a: ruleInWords(keptCard.cfg), b: ruleInWords(current.cfg) }}
+                    onRemoveKept={handleRemoveKept}
                   />
+                ) : (
+                  offerScorecard &&
+                  scorecard && (
+                    <>
+                      {keptView === "mismatch" && (
+                        <KeptMismatch text={mismatchText(keptDiffs)} onRemoveKept={handleRemoveKept} />
+                      )}
+                      <RuleScorecard
+                        state={scorecard}
+                        onRetry={handleScorecard}
+                        onOpenResults={() => setTab("results")}
+                        scanTo={{ pathname: "/scan", state: { params: shown } }}
+                        onKeep={keptCard ? undefined : handleKeep}
+                        kept={keptView === "self"}
+                        onRemoveKept={handleRemoveKept}
+                      />
+                    </>
+                  )
                 )}
 
                 {/* Results / Validation switcher. A basket goes to

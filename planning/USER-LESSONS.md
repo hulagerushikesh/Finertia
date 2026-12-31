@@ -85,6 +85,11 @@ RSI (2 days) below 10 in, above 70 out. Expected: 221 trades, ₹1 lakh becomes
 ₹0.94 lakh, breakeven 10 bps, **0.8× headroom**, shown in red: at the assumed
 cost it already loses money.
 
+To compare the 200-day rule with the 2-day RSI rule, press **Scorecard for this
+rule** on the 200-day run, then **Keep to compare**, run the second rule and press
+Scorecard again: the two cards show side by side. It uses one validation per card,
+and the kept card is lost on a reload.
+
 **Question:** which number on this box would worry you, and why?
 
 ## Lesson 7: the same trap, measured on 500 stocks
