@@ -21,6 +21,23 @@ export function saveWorkspace(uid, patch) {
   saved = { uid, state: { ...base, ...patch } };
 }
 
+/**
+ * The scorecard kept by "Keep to compare": { result, cfg }, one at a time
+ * (brief 2026-12-31-compare-two-rules). Held apart from the workspace because
+ * a History re-run starts the workspace afresh but keeps this card (AC7).
+ * Memory only and keyed by uid, like the workspace, and cleared with it.
+ */
+let keptCard = null; // { uid, card }
+
+export function loadKeptCard(uid) {
+  return keptCard && keptCard.uid === uid ? keptCard.card : null;
+}
+
+export function saveKeptCard(uid, card) {
+  keptCard = card ? { uid, card } : null;
+}
+
 export function clearWorkspace() {
   saved = null;
+  keptCard = null;
 }
